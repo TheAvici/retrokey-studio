@@ -1,0 +1,101 @@
+/* Uygulama iskeleti: başlık çubuğu, sol menü, üst bilgi şeridi, klavye sahnesi, panel */
+.app { display: grid; grid-template-rows: var(--titlebar-h) 1fr; height: 100vh; }
+
+/* ---- Başlık çubuğu (sürüklenebilir) ---- */
+.titlebar {
+  -webkit-app-region: drag;
+  display: flex; align-items: center; gap: 12px;
+  padding-left: 14px;
+  background: var(--grey-700);
+  color: var(--cream-100);
+  border-bottom: 2px solid var(--line);
+}
+.titlebar .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-weight: 600; letter-spacing: .18em; font-size: 12px; }
+.titlebar .brand-mark { width: 22px; height: 22px; }
+.titlebar .stripes { display: flex; gap: 3px; margin-left: 4px; }
+.titlebar .stripes i { display: block; width: 18px; height: 4px; border-radius: 2px; }
+.titlebar .stripes i:nth-child(1) { background: var(--orange); }
+.titlebar .stripes i:nth-child(2) { background: var(--cream-300); }
+.titlebar .stripes i:nth-child(3) { background: var(--grey-400); }
+.titlebar .spacer { flex: 1; }
+.titlebar .mode-pill { -webkit-app-region: no-drag; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--grey-500); color: var(--cream-200); }
+.titlebar .mode-pill.mock { background: #6b4a1f; border-color: var(--orange); color: #ffe2cc; }
+.win-controls { display: flex; height: 100%; -webkit-app-region: no-drag; }
+.win-controls button { width: 46px; height: 100%; border: 0; background: transparent; color: var(--cream-200); display: grid; place-items: center; cursor: pointer; }
+.win-controls button:hover { background: var(--grey-600); }
+.win-controls button.close:hover { background: var(--red); }
+.win-controls svg { width: 12px; height: 12px; }
+
+/* ---- Gövde ---- */
+.body { display: grid; grid-template-columns: var(--nav-w) 1fr; min-height: 0; }
+
+/* ---- Sol menü ---- */
+.nav {
+  background: var(--grey-600);
+  border-right: 2px solid var(--line);
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  padding: 10px 8px;
+}
+.nav button {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 4px 8px; border: 2px solid transparent; border-radius: var(--radius);
+  background: transparent; color: var(--cream-200); cursor: pointer;
+  font-size: 11px; font-weight: 500; letter-spacing: .02em;
+}
+.nav button svg { width: 24px; height: 24px; }
+.nav button:hover { background: var(--grey-500); }
+.nav button.active { background: var(--cream-100); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-sm); }
+.nav button.active svg { color: var(--orange); }
+.nav .grow { flex: 1; }
+.nav .ver { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--grey-300); }
+
+/* ---- Ana alan ---- */
+.main { display: grid; grid-template-rows: auto auto 1fr; min-height: 0; min-width: 0; }
+
+.topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 20px;
+  border-bottom: 2px solid var(--line-soft);
+}
+.topbar h1 { margin: 0; font-family: var(--font-mono); font-size: 20px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.topbar .sub { color: var(--text-soft); font-size: 13px; }
+.topbar .spacer { flex: 1; }
+
+.device-chip {
+  display: flex; align-items: center; gap: 12px; padding: 6px 12px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.device-chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #00000022; }
+.device-chip .dot.warn { background: var(--orange); }
+.device-chip .name { font-weight: 600; font-size: 13px; }
+.device-chip .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); }
+.battery { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; }
+.battery .cell { width: 26px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; position: relative; padding: 1px; }
+.battery .cell::after { content: ''; position: absolute; right: -5px; top: 2px; width: 3px; height: 4px; background: var(--ink); border-radius: 0 1px 1px 0; }
+.battery .fill { height: 100%; background: var(--green); border-radius: 1px; }
+.battery .fill.low { background: var(--red); }
+
+.profile-bar { display: flex; align-items: center; gap: 8px; }
+
+/* ---- Klavye sahnesi ---- */
+.stage {
+  position: relative;
+  padding: 18px 20px 14px;
+  display: flex; justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 120%, #00000014, transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 23px, #00000008 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, #00000008 23px 24px);
+  border-bottom: 2px solid var(--line-soft);
+}
+.stage-tools { position: absolute; left: 20px; top: 14px; display: flex; gap: 6px; flex-direction: column; }
+.stage-legend { position: absolute; right: 20px; top: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); text-align: right; line-height: 1.6; }
+
+/* ---- Sayfa paneli ---- */
+.page { overflow: auto; padding: 18px 20px 28px; min-height: 0; }
+.page-grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); align-items: start; }
+.span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+@media (max-width: 1320px) {
+  .span-3 { grid-column: span 6; } .span-4 { grid-column: span 6; } .span-5, .span-7 { grid-column: span 12; }
+}

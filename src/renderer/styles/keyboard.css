@@ -1,0 +1,85 @@
+/* Klavye modeli. 1u = --u piksel. */
+.kb {
+  --u: clamp(40px, calc((100vh - 470px) / 5.6), 58px);
+  --gap: calc(var(--u) * 0.06);
+  position: relative;
+  padding: calc(var(--u) * 0.28) calc(var(--u) * 0.32) calc(var(--u) * 0.34);
+  border-radius: calc(var(--u) * 0.32);
+  background:
+    linear-gradient(180deg, #f4eedf 0%, #e6dcc4 55%, #d9ceb3 100%);
+  border: 2px solid var(--line);
+  box-shadow:
+    inset 0 2px 0 #fffaf0,
+    inset 0 -4px 0 #c2b79b,
+    6px 8px 0 var(--grey-700),
+    0 18px 40px #0000002e;
+}
+.kb-top { display: flex; align-items: center; gap: 14px; height: calc(var(--u) * 0.62); margin-bottom: calc(var(--u) * 0.16); padding: 0 calc(var(--u) * 0.08); }
+.kb-leds { display: flex; gap: 12px; }
+.kb-led { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; color: #8b836f; }
+.kb-led i { width: 7px; height: 7px; border-radius: 50%; background: #b9ae95; border: 1px solid #8b836f; }
+.kb-led.on i { background: var(--orange); box-shadow: 0 0 6px var(--orange); border-color: var(--orange-dark); }
+.kb-plate-text { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: .32em; color: #a59b83; }
+.kb-screen {
+  height: 100%; aspect-ratio: 2 / 1; padding: 3px; border-radius: 5px;
+  background: #2f2e2a; border: 2px solid var(--line); box-shadow: inset 0 0 0 2px #00000055;
+}
+.kb-screen canvas { width: 100%; height: 100%; display: block; border-radius: 2px; image-rendering: pixelated; background: #0b0d0c; }
+
+.kb-deck {
+  position: relative;
+  width: calc(var(--cols) * var(--u));
+  height: calc(var(--rows) * var(--u));
+  padding: 0; border-radius: 6px;
+  background: #2c2b28;
+  box-shadow: inset 0 0 0 3px #1c1b19, 0 0 0 2px var(--line);
+}
+
+.key {
+  --led: #000000;
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: var(--u);
+  padding: var(--gap);
+  border: 0; background: transparent; cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+/* LED ışığının tuş kenarından taşması */
+.key::before {
+  content: ''; position: absolute; inset: calc(var(--gap) * 0.5);
+  border-radius: 7px; background: var(--led);
+  filter: blur(3px); opacity: .95;
+  transition: background .12s linear;
+}
+.cap {
+  position: relative; display: block; width: 100%; height: 100%;
+  border-radius: 6px;
+  border: 1.5px solid #3a3833;
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-top) 62%, var(--cap-side) 100%);
+  box-shadow:
+    inset 0 -3px 0 var(--cap-side),
+    inset 0 1px 0 #ffffff66,
+    0 0 0 1px color-mix(in srgb, var(--led) 55%, transparent);
+  color: var(--cap-ink);
+  transition: transform .06s, box-shadow .12s;
+}
+.k-alpha { --cap-top: #efe7d4; --cap-side: #d3c8ad; --cap-ink: #3b3934; }
+.k-mod { --cap-top: #a7a294; --cap-side: #8a8578; --cap-ink: #2b2a27; }
+.k-accent { --cap-top: #e0662b; --cap-side: #b84f1c; --cap-ink: #fff6ec; }
+.legend { position: absolute; left: 8%; top: 9%; right: 8%; bottom: 20%; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; pointer-events: none; }
+.legend .main { font-family: var(--font-ui); font-weight: 600; font-size: calc(var(--u) * 0.24); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.key.long .legend .main { font-size: calc(var(--u) * 0.17); letter-spacing: .02em; }
+.legend .sub { font-size: calc(var(--u) * 0.16); opacity: .6; line-height: 1; min-height: 1px; }
+.tag { position: absolute; right: 4px; bottom: 5px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; padding: 0 3px; border-radius: 3px; background: var(--teal); color: #fff; pointer-events: none; }
+
+.key:hover .cap { transform: translateY(-1px); box-shadow: inset 0 -3px 0 var(--cap-side), inset 0 1px 0 #ffffff66, 0 0 0 2px var(--teal); }
+.key.sel .cap { box-shadow: inset 0 -3px 0 var(--cap-side), 0 0 0 2.5px var(--orange), 0 0 0 5px #fff8; }
+.key.sel::after { content: ''; position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); border: 1.5px solid #fff; z-index: 2; }
+.key.changed .cap { outline: 2px dashed var(--teal); outline-offset: -5px; }
+.key.press .cap { animation: keypress .22s ease-out; }
+@keyframes keypress { 30% { transform: translateY(2px); } }
+.kb[data-mode='paint'] .key { cursor: crosshair; }
+.kb[data-mode='view'] .key { cursor: default; }
+.kb[data-mode='view'] .key:hover .cap { transform: none; }

@@ -1,0 +1,4 @@
+/* Sayfaya özgü stiller. Her sayfa kendi bölümünü kullanır. */
+
+/* ---- Yer tutucu ---- */
+.placeholder { padding: 30px; text-align: center; color: var(--text-soft); }

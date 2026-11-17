@@ -1,0 +1,61 @@
+{
+  "name": "retrokey-studio",
+  "productName": "RetroKey Studio",
+  "version": "0.1.0",
+  "description": "VGN X68 (SUBOR X68) icin resmi olmayan retro temali klavye yapilandirma uygulamasi",
+  "main": "src/main/main.js",
+  "type": "module",
+  "author": "RetroKey Studio",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "start:mock": "electron . --mock",
+    "test": "node --test \"test/**/*.test.js\"",
+    "dist": "electron-builder --win nsis portable",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "node-hid": "3.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/vt323": "^5.3.0",
+    "electron": "45.3.4",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.retrokey.studio",
+    "productName": "RetroKey Studio",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/node-hid/**"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "RetroKey Studio",
+      "artifactName": "RetroKey-Studio-Kurulum-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "RetroKey-Studio-Tasinabilir-${version}.exe"
+    }
+  }
+}

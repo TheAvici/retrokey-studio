@@ -1,0 +1,150 @@
+// Electron ana süreç: pencere, güvenli IPC, profil deposu, cihaz yöneticisi.
+import { app, BrowserWindow, ipcMain, dialog, shell, Menu } from 'electron';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { DeviceManager } from '../device/deviceManager.js';
+import { readDescriptor } from '../device/realDevice.js';
+import { ProfileStore } from './profileStore.js';
+import { serializeProfile, parseProfile, normalizeProfile } from '../shared/profile.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..', '..');
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let win;
+const manager = new DeviceManager();
+let store;
+const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
+const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true };
+
+async function readAppSettings() {
+  try { return { ...DEFAULT_APP_SETTINGS, ...JSON.parse(await fs.readFile(settingsFile(), 'utf8')) }; } catch { return { ...DEFAULT_APP_SETTINGS }; }
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1360, height: 860, minWidth: 1180, minHeight: 760,
+    frame: false, backgroundColor: '#e9e2d0', show: false,
+    title: 'RetroKey Studio',
+    icon: path.join(ROOT, 'build', 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
+    },
+  });
+  win.once('ready-to-show', () => win.show());
+  win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
+  // Dış bağlantılar sistem tarayıcısında açılsın, uygulama içinde gezinme olmasın
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  if (process.argv.includes('--devtools')) win.webContents.openDevTools({ mode: 'detach' });
+}
+
+const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
+
+function wire() {
+  const dev = () => manager.active;
+  manager.mock.on('log', (e) => send('device:log', e));
+  manager.mock.on('battery', (b) => send('device:battery', b));
+
+  const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...args) => {
+    try { return { ok: true, data: await fn(...args) }; }
+    catch (err) { return { ok: false, error: err?.message || String(err), code: err?.code }; }
+  });
+
+  handle('app:info', async () => ({
+    version: app.getVersion(), electron: process.versions.electron, userData: app.getPath('userData'),
+    mode: manager.mode,
+  }));
+  handle('app:getSettings', readAppSettings);
+  handle('app:setSettings', async (patch) => {
+    const cur = await readAppSettings();
+    const next = { ...cur };
+    if (Number.isInteger(patch?.displayWidth) && patch.displayWidth >= 32 && patch.displayWidth <= 480) next.displayWidth = patch.displayWidth;
+    if (Number.isInteger(patch?.displayHeight) && patch.displayHeight >= 32 && patch.displayHeight <= 480) next.displayHeight = patch.displayHeight;
+    if (['rgb565le', 'rgb565be'].includes(patch?.pixelFormat)) next.pixelFormat = patch.pixelFormat;
+    if (typeof patch?.animations === 'boolean') next.animations = patch.animations;
+    if (['light', 'dark'].includes(patch?.theme)) next.theme = patch.theme;
+    await fs.writeFile(settingsFile(), JSON.stringify(next, null, 2), 'utf8');
+    return next;
+  });
+  handle('app:openDoc', async (name) => {
+    const allowed = { arastirma: 'docs/ARASTIRMA.md', protokol: 'docs/PROTOKOL.md' };
+    if (!allowed[name]) throw new Error('Bilinmeyen belge');
+    const p = app.isPackaged ? path.join(process.resourcesPath, allowed[name]) : path.join(ROOT, allowed[name]);
+    const err = await shell.openPath(p);
+    if (err) throw new Error(err);
+  });
+
+  handle('win:minimize', () => win.minimize());
+  handle('win:toggleMaximize', () => (win.isMaximized() ? win.unmaximize() : win.maximize()));
+  handle('win:close', () => win.close());
+
+  handle('device:info', () => dev().getInfo());
+  handle('device:state', () => dev().getState());
+  handle('device:apply', async (section, data) => {
+    const map = { lighting: 'applyLighting', keymap: 'applyKeymap', macros: 'applyMacros', display: 'applyDisplay', settings: 'applySettings' };
+    if (!map[section]) throw new Error('Bilinmeyen bölüm');
+    await dev()[map[section]](data);
+    return dev().getState();
+  });
+  handle('device:applyProfile', async (p) => {
+    const { profile } = normalizeProfile(p);
+    await dev().applyProfile(profile);
+    return dev().getState();
+  });
+  handle('device:syncTime', () => dev().syncTime(new Date()));
+  handle('device:factoryReset', () => dev().factoryReset());
+  handle('device:log', () => manager.mock.log.slice(-200));
+  handle('device:scan', () => manager.scan());
+  handle('device:readDescriptor', (p) => readDescriptor(String(p)));
+  handle('device:setMockConnection', (mode) => {
+    if (!['usb', '2.4g', 'bt'].includes(mode)) throw new Error('Geçersiz mod');
+    manager.mock.setConnection(mode);
+    return manager.mock.getInfo();
+  });
+
+  handle('profiles:list', () => store.list());
+  handle('profiles:load', (id) => store.load(id));
+  handle('profiles:save', (p) => store.save(p));
+  handle('profiles:remove', (id) => store.remove(id));
+  handle('profiles:rename', (id, name) => store.rename(id, name));
+  handle('profiles:getActive', async () => (await store.getMeta()).active || null);
+  handle('profiles:setActive', async (id) => (await store.setMeta({ active: id })).active);
+  handle('profiles:export', async (p) => {
+    const { profile } = normalizeProfile(p);
+    const res = await dialog.showSaveDialog(win, {
+      title: 'Profili dışa aktar', defaultPath: `${profile.name}.retrokey.json`,
+      filters: [{ name: 'RetroKey profili', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePath) return null;
+    await fs.writeFile(res.filePath, serializeProfile(profile), 'utf8');
+    return res.filePath;
+  });
+  handle('profiles:import', async () => {
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Profil içe aktar', properties: ['openFile'],
+      filters: [{ name: 'RetroKey profili', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePaths[0]) return null;
+    const st = await fs.stat(res.filePaths[0]);
+    if (st.size > 30 * 1024 * 1024) throw new Error('Dosya çok büyük (30 MB sınırı)');
+    return parseProfile(await fs.readFile(res.filePaths[0], 'utf8'));
+  });
+}
+
+app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null);
+  store = new ProfileStore(path.join(app.getPath('userData'), 'profiles'));
+  await store.init();
+  wire();
+  createWindow();
+});
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('window-all-closed', async () => { await manager.dispose(); app.quit(); });

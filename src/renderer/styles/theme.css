@@ -1,0 +1,94 @@
+/* RetroKey Studio — retro tema. Renkler klavyenin krem/gri/turuncu retro renk düzeninden. */
+@font-face { font-family: 'Plex Sans'; font-weight: 400; src: url('../fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Sans'; font-weight: 400; src: url('../fonts/ibm-plex-sans-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Sans'; font-weight: 500; src: url('../fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Sans'; font-weight: 500; src: url('../fonts/ibm-plex-sans-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Sans'; font-weight: 600; src: url('../fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Sans'; font-weight: 600; src: url('../fonts/ibm-plex-sans-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Sans'; font-weight: 700; src: url('../fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Sans'; font-weight: 700; src: url('../fonts/ibm-plex-sans-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; src: url('../fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; src: url('../fonts/ibm-plex-mono-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('../fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('../fonts/ibm-plex-mono-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; src: url('../fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; src: url('../fonts/ibm-plex-mono-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'Pixel'; font-weight: 400; src: url('../fonts/vt323-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pixel'; font-weight: 400; src: url('../fonts/vt323-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+:root {
+  /* Kasa ve tuş renkleri */
+  --cream-50: #f7f2e6;
+  --cream-100: #efe8d6;
+  --cream-200: #e5dcc6;
+  --cream-300: #d8cfb8;
+  --cream-400: #c6bca3;
+  --grey-300: #b8b4a8;
+  --grey-400: #9c978a;
+  --grey-500: #7a766b;
+  --grey-600: #5e5b54;
+  --grey-700: #43413c;
+  --ink: #2b2a27;
+  --ink-soft: #55524b;
+  --orange: #e0662b;
+  --orange-dark: #b84f1c;
+  --orange-soft: #f3c6a8;
+  --teal: #4c6a7a;
+  --green: #5f8a4e;
+  --red: #b3412f;
+
+  /* Anlamsal belirteçler */
+  --bg: var(--cream-200);
+  --bg-deep: var(--cream-300);
+  --panel: var(--cream-50);
+  --panel-alt: var(--cream-100);
+  --line: var(--grey-700);
+  --line-soft: var(--cream-400);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --accent: var(--orange);
+  --accent-ink: #ffffff;
+  --focus: var(--teal);
+  --shadow: 3px 3px 0 var(--grey-700);
+  --shadow-sm: 2px 2px 0 var(--grey-700);
+  --radius: 6px;
+  --radius-sm: 4px;
+
+  --font-ui: 'Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Plex Mono', Consolas, monospace;
+  --font-pixel: 'Pixel', 'Plex Mono', monospace;
+
+  --nav-w: 92px;
+  --titlebar-h: 38px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #23221f;
+  --bg-deep: #1b1a18;
+  --panel: #2e2c28;
+  --panel-alt: #37352f;
+  --line: #0f0f0e;
+  --line-soft: #4a4740;
+  --text: #efe8d6;
+  --text-soft: #b8b1a0;
+  --shadow: 3px 3px 0 #0f0f0e;
+  --shadow-sm: 2px 2px 0 #0f0f0e;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--orange-soft); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--grey-300); border: 2px solid var(--panel); border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
