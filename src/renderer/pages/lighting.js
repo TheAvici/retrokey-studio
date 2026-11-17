@@ -1,7 +1,460 @@
-// Aydınlatma sayfası (yer tutucu)
+// Aydınlatma sayfası: efekt seçimi, parlaklık/hız/yön/renk, yan ışık ve tuş tuş boyama.
+import { KEYS, KEY_BY_ID, LAYOUT_WIDTH } from '../../shared/layout.js';
+import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, hexToRgb, rgbToHex } from '../../shared/effects.js';
+import { defaultProfile } from '../../shared/profile.js';
+import { $, $$, h, esc, icon, slider, segmented, toggle } from '../components/ui.js';
+import { colorPicker } from '../components/colorPicker.js';
+
+const TOOLS = [
+  { id: 'brush', name: 'Fırça', icon: 'brush', key: 'B', hint: 'Tuşa tıklayın ya da basılı tutup sürükleyerek boyayın.' },
+  { id: 'select', name: 'Seçim', icon: 'select', key: 'S', hint: 'Tuşları seçin (sürükleyerek çoklu seçim), sonra “Seçilene uygula”. Esc seçimi temizler.' },
+  { id: 'bucket', name: 'Kova', icon: 'bucket', key: 'K', hint: 'Bir tuşa tıklayınca tüm klavye boyanır. Seçim varsa yalnızca seçili tuşlar boyanır.' },
+  { id: 'picker', name: 'Damlalık', icon: 'picker', key: 'D', hint: 'Bir tuşa tıklayın; rengi fırça rengi olur ve fırçaya dönülür.' },
+];
+
+const ARROWS = new Set(['up', 'down', 'left', 'right']);
+const GROUPS = [
+  { id: 'all', name: 'Tümü', test: () => true },
+  { id: 'alpha', name: 'Harfler', test: (k) => k.kind === 'alpha' },
+  { id: 'mod', name: 'Değiştiriciler', test: (k) => k.kind === 'mod' },
+  { id: 'accent', name: 'Vurgu', test: (k) => k.kind === 'accent' },
+  { id: 'arrows', name: 'Ok tuşları', test: (k) => ARROWS.has(k.id) },
+  { id: 'numrow', name: 'Sayı satırı', test: (k) => k.y === 0 && k.kind === 'alpha' },
+];
+
+// Gün batımı: soldan sağa kehribar → turuncu → kiremit → mor
+const SUNSET_STOPS = [[0, '#f7c948'], [0.38, '#e0662b'], [0.68, '#b3412f'], [1, '#5b3a8c']];
+function sunsetAt(t) {
+  for (let i = 1; i < SUNSET_STOPS.length; i++) {
+    const [t1, c1] = SUNSET_STOPS[i];
+    if (t <= t1) {
+      const [t0, c0] = SUNSET_STOPS[i - 1];
+      const a = hexToRgb(c0), b = hexToRgb(c1), f = (t - t0) / (t1 - t0);
+      return rgbToHex(a.map((v, j) => v + (b[j] - v) * f));
+    }
+  }
+  return SUNSET_STOPS[SUNSET_STOPS.length - 1][1];
+}
+const fillAll = (c) => Object.fromEntries(KEYS.map((k) => [k.id, c]));
+const PRESETS = [
+  { id: 'retro', name: 'Retro', make: () => ({ ...defaultProfile().lighting.perKey }) },
+  { id: 'sunset', name: 'Gün batımı', make: () => Object.fromEntries(KEYS.map((k) => [k.id, sunsetAt((k.x + k.w / 2) / LAYOUT_WIDTH)])) },
+  { id: 'mono', name: 'Tek renk', make: (c) => fillAll(c) },
+  { id: 'off', name: 'Kapalı', make: () => fillAll('#000000') },
+];
+
+/** Efekt kutucuklarındaki küçük önizleme şeridi (CSS). --c = ana renk. */
+const SPECTRUM = '#ff3b30, #ffcc00, #4cd964, #34c3eb, #3b5bff, #c13bff, #ff3b30';
+const HINTS = {
+  off: 'repeating-linear-gradient(135deg, #2b2a27 0 6px, #3a3834 6px 12px)',
+  static: 'var(--c)',
+  breath: 'linear-gradient(90deg, #1c1b19, var(--c) 50%, #1c1b19)',
+  spectrum: `linear-gradient(90deg, ${SPECTRUM})`,
+  wave: 'repeating-linear-gradient(90deg, #1c1b19 0, var(--c) 14px, #1c1b19 28px)',
+  rainbow: `repeating-linear-gradient(110deg, ${SPECTRUM.split(', ').slice(0, 6).map((c, i) => `${c} ${i * 8}px ${i * 8 + 8}px`).join(', ')})`,
+  reactive: 'radial-gradient(circle at 28% 50%, var(--c) 0 5px, transparent 9px), radial-gradient(circle at 70% 50%, var(--c) 0 3px, transparent 7px), #1c1b19',
+  ripple: 'repeating-radial-gradient(circle at 50% 50%, var(--c) 0 2px, #1c1b19 3px 8px)',
+  rain: 'repeating-linear-gradient(90deg, #1c1b19 0 7px, var(--c) 7px 9px, #1c1b19 9px 15px), #1c1b19',
+  stars: 'radial-gradient(circle at 15% 35%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 45% 70%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 75% 30%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 90% 75%, var(--c) 0 1.5px, transparent 2.5px), #1c1b19',
+  snake: 'linear-gradient(90deg, #1c1b19 0 35%, color-mix(in srgb, var(--c) 30%, #1c1b19) 45%, var(--c) 70%, #1c1b19 70%)',
+  scan: 'linear-gradient(90deg, #1c1b19 30%, var(--c) 50%, #1c1b19 70%)',
+  pulse: 'radial-gradient(circle at 50% 50%, #1c1b19 0 18%, var(--c) 26%, #1c1b19 38%)',
+  cross: 'linear-gradient(90deg, transparent 46%, var(--c) 46% 54%, transparent 54%), linear-gradient(0deg, transparent 38%, var(--c) 38% 62%, transparent 62%), #1c1b19',
+  spiral: `conic-gradient(from 0deg at 50% 50%, ${SPECTRUM})`,
+  fire: 'linear-gradient(0deg, #ffc83c, #e6460a 55%, #2a0500)',
+  aurora: 'linear-gradient(100deg, #10302a, #2fbf8f 30%, #2a8c9c 55%, #7a5fd0 80%, #10302a)',
+  gradient: 'linear-gradient(90deg, rgb(255,120,40), rgb(120,40,160))',
+};
+
+/** Bir satırdaki tuş renklerinden keskin geçişli şerit üretir. */
+function keyStrip(perKey, row = 2) {
+  const keys = KEYS.filter((k) => k.y === row);
+  return `linear-gradient(90deg, ${keys.map((k) => {
+    const a = (k.x / LAYOUT_WIDTH) * 100, b = ((k.x + k.w) / LAYOUT_WIDTH) * 100;
+    const c = perKey?.[k.id] || '#000000';
+    return `${c} ${a.toFixed(2)}% ${b.toFixed(2)}%`;
+  }).join(', ')})`;
+}
+
+const capsText = (e) => [e.color && 'renk', e.speed && 'hız', e.direction && 'yön'].filter(Boolean).join(' · ') || 'sabit desen';
+const UNDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+const REDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>';
+const HISTORY_MAX = 50;
+
+// Sayfa yeniden açıldığında araç ve fırça rengi korunur.
+const prefs = { tool: 'brush', paintColor: '#e0662b' };
+let active = null; // mount sırasında oluşturulan denetleyici (onKeyPointer vb. için)
+
 export default {
   id: 'lighting', title: 'Aydınlatma', short: 'Işık', icon: 'light', subtitle: 'Efektler, renkler ve tuş tuş boyama',
-  async mount(root) {
-    root.innerHTML = '<div class="card placeholder">Bu sayfa hazırlanıyor…</div>';
+
+  async mount(root, ctx) {
+    const { store, kb } = ctx;
+    const L = () => store.profile.lighting;
+    const history = { undo: [], redo: [] };
+    const selection = new Set();
+    let pending = false;          // değişiklik yapıldı, henüz cihaza gönderilmedi
+    let stroke = null;            // { recorded:boolean } fırça darbesi
+    let selDrag = 'add';          // seçim sürüklemesi: ekle / çıkar
+    let lastDir = null, lastEffect = null;
+
+    const wrap = h(`
+      <div class="pg-lighting page-grid">
+        <div class="card span-12 lt-head">
+          <div class="lt-readout lcd" aria-live="polite"><span class="lt-eff"></span><span class="lt-params"></span></div>
+          <div class="lt-status" role="status"><i></i><span></span></div>
+        </div>
+
+        <section class="card span-7 lt-effects">
+          <h2>Efekt <span class="right">${EFFECTS.length} efekt</span></h2>
+          <div class="tiles lt-tiles" role="radiogroup" aria-label="Işık efekti"></div>
+          <p class="hint">Önizleme yaklaşık bir canlandırmadır; gerçek efekti klavyenin kendi yazılımı üretir.</p>
+        </section>
+
+        <section class="card span-5 lt-controls">
+          <h2>Ayarlar</h2>
+          <div class="lt-field"><span class="label">Parlaklık</span><div class="lt-bright"></div></div>
+          <div class="lt-field lt-speed"><span class="label">Hız <em class="lt-note">bu efektte yok</em></span><div class="lt-speed-slot"></div></div>
+          <div class="lt-field lt-dir"><span class="label">Yön</span><div class="lt-dir-slot"></div></div>
+          <div class="lt-field lt-color"><span class="label">Ana renk</span><div class="lt-color-slot"></div></div>
+          <p class="hint lt-color-none">Bu efekt kendi renk düzenini kullanır; ana renk seçilmez.</p>
+          <hr class="sep">
+          <div class="lt-field lt-side">
+            <div class="row between"><span class="label lt-side-title">Yan ışık</span><span class="lt-side-toggle"></span></div>
+            <div class="lt-side-slot"></div>
+          </div>
+        </section>
+
+        <section class="card span-12 lt-paint">
+          <h2>Tuş tuş boyama <span class="right lt-hover"></span></h2>
+          <div class="lt-paint-off">
+            <div class="lt-cta-art" aria-hidden="true"></div>
+            <div class="lt-cta-text">
+              <p>Her tuşa ayrı renk vermek için <b>Tuş Tuş (Özel)</b> efektine geçin. Daha önce boyadığınız renkler korunur.</p>
+              <button type="button" class="btn primary lt-go-custom">${icon('brush')}<span>Tuş tuş boyamaya geç</span></button>
+            </div>
+          </div>
+          <div class="lt-paint-on">
+            <div class="lt-col lt-col-tools">
+              <span class="label">Araç</span>
+              <div class="lt-tools" role="radiogroup" aria-label="Boyama aracı"></div>
+              <p class="hint lt-tool-hint"></p>
+              <div class="lt-selbox">
+                <span class="badge lt-selcount"></span>
+                <button type="button" class="btn sm primary lt-apply-sel">Seçilene uygula</button>
+                <button type="button" class="btn sm ghost lt-clear-sel">Seçimi temizle</button>
+              </div>
+              <span class="label">Geçmiş</span>
+              <div class="row">
+                <button type="button" class="btn sm lt-undo" title="Geri al (Ctrl+Z)">${UNDO_SVG}<span>Geri al</span></button>
+                <button type="button" class="btn sm lt-redo" title="Yinele (Ctrl+Y)">${REDO_SVG}<span>Yinele</span></button>
+                <span class="lt-kbd">Ctrl+Z</span>
+              </div>
+            </div>
+            <div class="lt-col lt-col-color">
+              <span class="label">Fırça rengi</span>
+              <div class="lt-brush-slot"></div>
+            </div>
+            <div class="lt-col lt-col-groups">
+              <span class="label">Hızlı gruplar</span>
+              <div class="lt-groups"></div>
+              <p class="hint lt-group-hint"></p>
+              <span class="label">Hazır desenler</span>
+              <div class="lt-presets"></div>
+            </div>
+          </div>
+        </section>
+      </div>`);
+    root.appendChild(wrap);
+    const q = (s) => $(s, wrap);
+
+    // ---------- yardımcılar ----------
+    const perKey = () => L().perKey;
+    function setLighting(fn) { store.update('lighting', fn); }
+
+    function pushHistory() {
+      history.undo.push({ ...perKey() });
+      if (history.undo.length > HISTORY_MAX) history.undo.shift();
+      history.redo.length = 0;
+      renderHistory();
+    }
+    function restore(from, to) {
+      const snap = from.pop();
+      if (!snap) return;
+      to.push({ ...perKey() });
+      setLighting((l) => { Object.assign(l.perKey, snap); });
+      renderHistory();
+    }
+    const undo = () => restore(history.undo, history.redo);
+    const redo = () => restore(history.redo, history.undo);
+
+    /** ids tuşlarını renge boyar. record: geçmişe kaydet. Değişiklik olduysa true. */
+    function paint(ids, color, { record = true } = {}) {
+      const pk = perKey();
+      const changed = ids.filter((id) => id in KEY_BY_ID && pk[id] !== color);
+      if (!changed.length) return false;
+      if (record) pushHistory();
+      setLighting((l) => { for (const id of changed) l.perKey[id] = color; });
+      return true;
+    }
+    function applyMap(map) {
+      const pk = perKey();
+      if (!KEYS.some((k) => pk[k.id] !== map[k.id])) return;
+      pushHistory();
+      setLighting((l) => { for (const k of KEYS) l.perKey[k.id] = map[k.id]; });
+    }
+
+    function setPaintColor(c, { fromPicker = false } = {}) {
+      prefs.paintColor = c;
+      if (!fromPicker) brushPicker.set(c);
+      renderPresets();
+    }
+
+    // ---------- üst bilgi + durum ----------
+    function renderReadout() {
+      const l = L(), e = EFFECT_BY_ID[l.effect] || EFFECTS[0];
+      const parts = [`PARLAKLIK %${l.brightness}`];
+      if (e.speed) parts.push(`HIZ ${l.speed}/5`);
+      if (e.direction) parts.push(`YÖN ${(DIRECTIONS.find((d) => d.id === l.direction)?.name || '').toLocaleUpperCase('tr-TR')}`);
+      if (l.sideLight.enabled) parts.push('YAN IŞIK');
+      q('.lt-eff').textContent = e.name.toLocaleUpperCase('tr-TR');
+      q('.lt-params').textContent = parts.join(' · ');
+    }
+    function renderStatus() {
+      const busy = pending || store.applying > 0;
+      const st = q('.lt-status');
+      st.dataset.state = busy ? 'busy' : 'ok';
+      $('span', st).textContent = busy ? 'Uygulanıyor…' : 'Klavyeye uygulandı';
+      st.title = store.device?.kind === 'mock' ? 'Sahte cihaz: gerçek klavyeye hiçbir şey gönderilmez.' : '';
+    }
+
+    // ---------- efekt kutucukları ----------
+    const tilesBox = q('.lt-tiles');
+    for (const e of EFFECTS) {
+      const t = h(`<button type="button" class="tile lt-tile" role="radio" data-id="${e.id}" title="${esc(e.name)}">
+        <span class="swatch lt-sw"></span>
+        <span class="lt-tname">${esc(e.name)}</span>
+        <span class="lt-caps">${esc(capsText(e))}</span>
+      </button>`);
+      if (HINTS[e.id]) $('.lt-sw', t).style.background = HINTS[e.id];
+      t.onclick = () => { if (L().effect !== e.id) setLighting((l) => { l.effect = e.id; }); };
+      tilesBox.appendChild(t);
+    }
+    const customSw = $('.lt-tile[data-id="custom"] .lt-sw', tilesBox);
+
+    // ---------- ayarlar ----------
+    const bright = slider({ min: 0, max: 100, value: L().brightness, unit: '%', onInput: (v) => setLighting((l) => { l.brightness = v; }) });
+    q('.lt-bright').appendChild(bright);
+    const speed = slider({ min: 1, max: 5, value: L().speed, unit: '/5', onInput: (v) => setLighting((l) => { l.speed = v; }) });
+    q('.lt-speed-slot').appendChild(speed);
+    const speedInput = $('input', speed);
+    speedInput.setAttribute('aria-label', 'Hız');
+    $('input', bright).setAttribute('aria-label', 'Parlaklık');
+    const dirSeg = segmented(DIRECTIONS, L().direction, (v) => setLighting((l) => { l.direction = v; }));
+    q('.lt-dir-slot').appendChild(dirSeg);
+    lastDir = L().direction;
+
+    const mainPicker = colorPicker({
+      value: L().color,
+      onInput: (c) => setLighting((l) => { l.color = c; }),
+    });
+    q('.lt-color-slot').appendChild(mainPicker);
+
+    const sideToggle = toggle('Açık', L().sideLight.enabled, (v) => setLighting((l) => { l.sideLight.enabled = v; }));
+    q('.lt-side-toggle').appendChild(sideToggle);
+    const sidePicker = colorPicker({
+      value: L().sideLight.color, compact: true,
+      onInput: (c) => setLighting((l) => { l.sideLight.color = c; }),
+    });
+    q('.lt-side-slot').appendChild(sidePicker);
+
+    // ---------- tuş tuş boyama ----------
+    q('.lt-go-custom').onclick = () => setLighting((l) => { l.effect = 'custom'; });
+    q('.lt-cta-art').style.background = keyStrip(defaultProfile().lighting.perKey, 1);
+
+    const toolsBox = q('.lt-tools');
+    for (const t of TOOLS) {
+      const b = h(`<button type="button" class="lt-tool" role="radio" data-tool="${t.id}" title="${esc(t.name)}">${icon(t.icon)}<span>${esc(t.name)}</span></button>`);
+      b.onclick = () => setTool(t.id);
+      toolsBox.appendChild(b);
+    }
+
+    const brushPicker = colorPicker({
+      value: prefs.paintColor,
+      onInput: (c) => setPaintColor(c, { fromPicker: true }),
+      onChange: (c) => setPaintColor(c, { fromPicker: true }),
+    });
+    q('.lt-brush-slot').appendChild(brushPicker);
+
+    const groupsBox = q('.lt-groups');
+    for (const g of GROUPS) {
+      const ids = KEYS.filter(g.test).map((k) => k.id);
+      const b = h(`<button type="button" class="btn sm lt-group" data-group="${g.id}">${esc(g.name)}<span class="lt-count">${ids.length}</span></button>`);
+      b.onclick = (ev) => {
+        if (prefs.tool === 'select') {
+          if (!(ev.ctrlKey || ev.shiftKey)) selection.clear();
+          ids.forEach((id) => selection.add(id));
+          renderSelection();
+        } else {
+          paint(ids, prefs.paintColor);
+        }
+      };
+      groupsBox.appendChild(b);
+    }
+
+    const presetsBox = q('.lt-presets');
+    for (const p of PRESETS) {
+      const b = h(`<button type="button" class="lt-preset" data-preset="${p.id}"><span class="lt-strip"></span><span class="lt-pname">${esc(p.name)}</span></button>`);
+      b.onclick = () => applyMap(p.make(prefs.paintColor));
+      presetsBox.appendChild(b);
+    }
+    function renderPresets() {
+      for (const p of PRESETS) $(`.lt-preset[data-preset="${p.id}"] .lt-strip`, presetsBox).style.background = keyStrip(p.make(prefs.paintColor));
+    }
+
+    q('.lt-apply-sel').onclick = () => { if (selection.size) paint([...selection], prefs.paintColor); };
+    q('.lt-clear-sel').onclick = () => { selection.clear(); renderSelection(); };
+    q('.lt-undo').onclick = undo;
+    q('.lt-redo').onclick = redo;
+
+    function setTool(id) {
+      prefs.tool = id;
+      renderTools();
+      applyKbMode();
+    }
+    function renderTools() {
+      for (const b of $$('.lt-tool', toolsBox)) {
+        const on = b.dataset.tool === prefs.tool;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+      }
+      const t = TOOLS.find((x) => x.id === prefs.tool);
+      q('.lt-tool-hint').textContent = t.hint;
+      q('.lt-group-hint').textContent = prefs.tool === 'select'
+        ? 'Seçim aracında grup düğmeleri tuşları seçer (Ctrl/Shift ile ekler).'
+        : 'Grup düğmeleri seçili gruptaki tuşları fırça rengiyle boyar.';
+      renderSelection();
+    }
+    function renderSelection() {
+      const n = selection.size;
+      q('.lt-selcount').textContent = n ? `${n} tuş seçili` : 'Seçim yok';
+      q('.lt-apply-sel').disabled = !n;
+      q('.lt-clear-sel').disabled = !n;
+      q('.lt-selbox').classList.toggle('dim', prefs.tool !== 'select' && !n);
+      if (L().effect === 'custom') kb.setSelected([...selection]);
+    }
+    function renderHistory() {
+      q('.lt-undo').disabled = !history.undo.length;
+      q('.lt-redo').disabled = !history.redo.length;
+    }
+    function applyKbMode() {
+      const custom = L().effect === 'custom';
+      kb.setMode(!custom ? 'view' : prefs.tool === 'select' ? 'select' : 'paint');
+      kb.setSelected(custom ? [...selection] : []);
+    }
+
+    // ---------- eşitleme ----------
+    function sync() {
+      const l = L(), e = EFFECT_BY_ID[l.effect] || EFFECTS[0];
+      for (const t of $$('.lt-tile', tilesBox)) {
+        const on = t.dataset.id === l.effect;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-checked', String(on));
+      }
+      tilesBox.style.setProperty('--c', l.color);
+      customSw.style.background = keyStrip(l.perKey);
+
+      bright.set(l.brightness);
+      speed.set(l.speed);
+      speedInput.disabled = !e.speed;
+      q('.lt-speed').classList.toggle('is-disabled', !e.speed);
+      q('.lt-dir').hidden = !e.direction;
+      if (l.direction !== lastDir) { lastDir = l.direction; dirSeg.set(l.direction); }
+      q('.lt-color').hidden = !e.color;
+      q('.lt-color-none').hidden = e.color;
+      mainPicker.set(l.color);
+      sideToggle.set(l.sideLight.enabled);
+      sidePicker.set(l.sideLight.color);
+      q('.lt-side-slot').classList.toggle('is-off', !l.sideLight.enabled);
+
+      const custom = l.effect === 'custom';
+      q('.lt-paint-off').hidden = custom;
+      q('.lt-paint-on').hidden = !custom;
+      q('.lt-paint').classList.toggle('active', custom);
+      if (l.effect !== lastEffect) { lastEffect = l.effect; applyKbMode(); }
+      renderReadout();
+    }
+
+    // ---------- klavye kısayolları ----------
+    const onKeyDown = (e) => {
+      if (L().effect !== 'custom') return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (document.querySelector('.modal-back')) return;
+      const k = e.key.toLowerCase();
+      if (e.ctrlKey && !e.altKey && (k === 'z' || k === 'y')) {
+        e.preventDefault();
+        if (k === 'y' || e.shiftKey) redo(); else undo();
+      } else if (e.key === 'Escape' && selection.size) {
+        selection.clear();
+        renderSelection();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const onPointerUp = () => { stroke = null; };
+    window.addEventListener('pointerup', onPointerUp);
+
+    const unsub = store.subscribe((what) => {
+      if (what === 'lighting') { pending = true; sync(); renderStatus(); }
+      else if (what === 'applying') { if (store.applying > 0) pending = false; renderStatus(); }
+      else if (what === 'device') renderStatus();
+    });
+
+    // ---------- tuş olayları (sayfa nesnesinden çağrılır) ----------
+    const hoverEl = q('.lt-hover');
+    active = {
+      keyPointer(id, type) {
+        if (L().effect !== 'custom' || !(id in KEY_BY_ID)) return;
+        const tool = prefs.tool;
+        if (tool === 'brush') {
+          if (type === 'down') stroke = { recorded: false };
+          if (!stroke) return;
+          if (paint([id], prefs.paintColor, { record: !stroke.recorded })) stroke.recorded = true;
+        } else if (tool === 'select') {
+          if (type === 'down') selDrag = selection.has(id) ? 'remove' : 'add';
+          if (selDrag === 'add') selection.add(id); else selection.delete(id);
+          renderSelection();
+        } else if (type === 'down' && tool === 'bucket') {
+          paint(selection.size ? [...selection] : KEYS.map((k) => k.id), prefs.paintColor);
+        } else if (type === 'down' && tool === 'picker') {
+          setPaintColor(perKey()[id] || '#000000');
+          setTool('brush');
+        }
+        if (type === 'down') this.keyHover(id);
+      },
+      keyHover(id) {
+        if (!id || L().effect !== 'custom') { hoverEl.innerHTML = ''; return; }
+        const k = KEY_BY_ID[id], c = perKey()[id] || '#000000';
+        hoverEl.innerHTML = `<span class="lt-hchip" style="background:${esc(c)}"></span><b>${esc(k.label || 'Boşluk')}</b> <span class="mono">${esc(c)}</span>`;
+      },
+    };
+
+    // ---------- ilk çizim ----------
+    renderTools();
+    renderHistory();
+    renderPresets();
+    sync();
+    renderStatus();
+
+    return () => {
+      unsub();
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      active = null;
+      kb.setSelected([]);
+      kb.setMode('view');
+    };
   },
+
+  onKeyPointer(id, type) { active?.keyPointer(id, type); },
+  onKeyHover(id) { active?.keyHover(id); },
 };

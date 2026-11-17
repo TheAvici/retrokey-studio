@@ -34,16 +34,18 @@
     },
     "files": [
       "src/**/*",
-      "assets/**/*",
+      "build/icon.png",
       "package.json"
+    ],
+    "extraResources": [
+      { "from": "docs", "to": "docs", "filter": ["*.md"] }
     ],
     "asar": true,
     "asarUnpack": [
       "node_modules/node-hid/**"
     ],
     "win": {
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
