@@ -35,6 +35,8 @@ function createWindow() {
     },
   });
   win.once('ready-to-show', () => win.show());
+  const capIdx = process.argv.indexOf('--capture');
+  if (capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
   win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
   // Dış bağlantılar sistem tarayıcısında açılsın, uygulama içinde gezinme olmasın
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -43,6 +45,24 @@ function createWindow() {
   });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   if (process.argv.includes('--devtools')) win.webContents.openDevTools({ mode: 'detach' });
+}
+
+/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--theme dark]). */
+async function capturePages(dir) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await fs.mkdir(dir, { recursive: true });
+  await wait(1500);
+  if (process.argv.includes('--dark')) await win.webContents.executeJavaScript("document.documentElement.dataset.theme='dark'");
+  const ids = await win.webContents.executeJavaScript("[...document.querySelectorAll('#nav button')].map(b => b.dataset.page)");
+  for (const id of ids) {
+    await win.webContents.executeJavaScript(`document.querySelector('[data-page="${id}"]').click()`);
+    await wait(900);
+    const img = await win.webContents.capturePage();
+    await fs.writeFile(path.join(dir, `${id}.png`), img.toPNG());
+  }
+  const errors = await win.webContents.executeJavaScript('window.__errors || []');
+  await fs.writeFile(path.join(dir, 'errors.json'), JSON.stringify(errors, null, 2));
+  app.quit();
 }
 
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
