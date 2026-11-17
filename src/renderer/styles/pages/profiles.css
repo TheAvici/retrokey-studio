@@ -1,1 +1,40 @@
 /* profiles sayfası stilleri */
+.pg-profiles .toolbar { margin-bottom: 12px; }
+.pg-profiles .prof-list { max-height: 420px; overflow: auto; }
+.pg-profiles .prof-item { cursor: default; gap: 12px; }
+.pg-profiles .prof-item.active { background: var(--panel); box-shadow: inset 4px 0 0 var(--orange); }
+.pg-profiles .prof-item .led { width: 10px; height: 10px; flex: none; border-radius: 50%; border: 2px solid var(--line); background: var(--cream-300); }
+.pg-profiles .prof-item .led.on { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+.pg-profiles .prof-item .info { flex: 1; min-width: 0; }
+.pg-profiles .prof-item .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-profiles .prof-item .nm .badge { margin-left: 6px; vertical-align: 1px; }
+.pg-profiles .prof-item .meta { font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-profiles .prof-item .acts { display: flex; gap: 4px; flex: none; align-items: center; }
+.pg-profiles .prof-item .acts .btn.ghost { color: var(--text-soft); }
+.pg-profiles .prof-item .acts .btn.ghost:hover:not(:disabled) { color: var(--text); }
+.pg-profiles .prof-item .acts .danger-ghost:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
+.pg-profiles .prof-item .acts .btn:disabled { box-shadow: none; }
+.pg-profiles .path { font-size: 11.5px; padding: 1px 5px; border-radius: 3px; background: var(--panel-alt); border: 1px solid var(--line-soft); word-break: break-all; user-select: text; }
+
+.pg-profiles .prof-name { font-family: var(--font-pixel); font-size: 28px; line-height: 1; margin: 2px 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-profiles .mini-kb {
+  position: relative; width: 100%; border: 2px solid var(--line); border-radius: 6px;
+  background: var(--grey-700); padding: 0; box-shadow: var(--shadow-sm); overflow: hidden;
+  outline: 4px solid var(--grey-700); outline-offset: -4px;
+}
+.pg-profiles .mini-kb i {
+  position: absolute; box-sizing: border-box; border: 2px solid var(--grey-700); border-radius: 4px;
+  background: #000; transition: background .08s linear;
+}
+.pg-profiles .facts { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 14px 0 14px; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--panel-alt); }
+.pg-profiles .facts dt, .pg-profiles .facts dd { margin: 0; padding: 6px 10px; border-bottom: 1.5px solid var(--line-soft); font-size: 12.5px; }
+.pg-profiles .facts dt { color: var(--text-soft); font-weight: 600; border-right: 1.5px dashed var(--line-soft); }
+.pg-profiles .facts dd { font-family: var(--font-mono); text-align: right; }
+.pg-profiles .facts dt:nth-last-of-type(1), .pg-profiles .facts dd:nth-last-of-type(1) { border-bottom: 0; }
+
+/* İçe aktarma uyarıları penceresi (modal body içinde) */
+.pg-profiles-warn { margin: 0; padding: 8px 8px 8px 26px; max-height: 260px; overflow: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; background: var(--panel-alt); border: 2px solid var(--line-soft); border-radius: var(--radius-sm); user-select: text; }
+
+@media (max-width: 1280px) {
+  .pg-profiles .prof-item .acts .btn.sm:not(.icon) { padding: 0 8px; }
+}
