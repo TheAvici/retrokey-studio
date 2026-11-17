@@ -3,7 +3,7 @@
 // YASAK: write(), sendFeatureReport(), getFeatureReport(), firmware/flash. Hepsi kilitli.
 import { createRequire } from 'node:module';
 import { Device, WriteBlockedError, CAPABILITIES } from './deviceApi.js';
-import { parseReportDescriptor, describeDescriptor } from './hidDescriptor.js';
+import { readWindowsHidCaps, describeCaps } from './winHidCaps.js';
 
 export const X68_VID = 0x320f;
 export const X68_PIDS = { 0x5055: 'usb', 0x5088: '2.4g' };
@@ -38,23 +38,17 @@ export function findX68Interfaces(devices) {
 }
 
 /**
- * Bir arabirimin report descriptor'ını okur. Cihaza hiçbir veri gönderilmez:
- * yalnızca tutamaç açılır, tanımlayıcı istenir, tutamaç kapanır.
+ * Bir arabirimin HID yeteneklerini (tanımlayıcı bilgisi) okur. Cihaza hiçbir veri gönderilmez.
+ * Not: node-hid 3.x ham tanımlayıcıyı vermez; Windows'ta sıfır erişimli tutamaçla
+ * Windows'un önceden çözdüğü tanımlayıcı sorgulanır (bkz. winHidCaps.js).
  */
-export function readDescriptor(path) {
+export async function readDescriptor(path) {
   const HID = loadHid();
   if (!HID) throw new Error('node-hid yüklenemedi');
   const known = HID.devices().find((d) => d.path === path);
   if (!known || known.vendorId !== X68_VID) throw new Error('Yalnızca X68 arabirimleri okunabilir');
-  let dev;
-  try {
-    dev = new HID.HID(path);
-    const bytes = [...dev.getReportDescriptor()];
-    const parsed = parseReportDescriptor(bytes);
-    return { bytes, parsed, text: describeDescriptor(parsed) };
-  } finally {
-    try { dev?.close(); } catch { /* yoksay */ }
-  }
+  const caps = await readWindowsHidCaps(path);
+  return { bytes: [], caps, text: describeCaps(caps) };
 }
 
 export class RealDeviceReadOnly extends Device {

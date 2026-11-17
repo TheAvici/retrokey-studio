@@ -1,0 +1,217 @@
+# VGN X68 (SUBOR X68) — Protokol Notları
+
+> **Bu komutlar henüz klavyeye gönderilmedi.**
+> Bu belgedeki her paket yalnızca kâğıt üzerinde. Klavyeye tek bir bayt bile yazılmadı,
+> feature report gönderilmedi veya okunmadı. Yalnızca cihaz listeleme ve Windows'un zaten
+> çözümlediği HID tanımlayıcı bilgisi okundu.
+
+Son güncelleme: 2026-11-18
+
+## 1. Kısa özet
+
+- Klavyede, AEON Striker klavyesinde (aynı `320F:5055`) çözülmüş **Evision yapılandırma
+  kanalının birebir aynısı** var: arayüz 1, koleksiyon 4, usage page `0xFF1C`, usage `0x92`,
+  rapor ID 4, 64 baytlık giriş/çıkış. Bu **X68 üzerinde doğrulandı** (tanımlayıcıdan).
+- Bu kanaldaki paket biçimi ve komutlar başka iki bağımsız kaynakla da uyuşuyor
+  (AeonStrikerCLI ve OpenRGB EVision V2). Ama X68'in bu komutlara aynı yanıtı verdiği
+  **henüz denenmedi**.
+- X68'de Striker'da olmayan iki ek kanal var (rapor ID 5). Ekran (resim/GIF) büyük ihtimalle
+  bunlardan birini kullanıyor. Ekran protokolü hakkında kamuya açık bilgi **bulunamadı**.
+- Güven düzeyi: Paket çerçevesi **yüksek**, ışık/renk/tuş/makro komutları **orta**,
+  ekran/uyku/saat/pil **bilinmiyor**.
+
+## 2. Yerelde okunanlar (salt okuma)
+
+### Nasıl okundu
+1. `node-hid` ile `HID.devices()` → VID `0x320F` olan tüm arayüzler listelendi.
+2. `new HID.HID(path)` açıldı, sonra `getReportDescriptor()` denendi.
+   **Sonuç: projedeki `node-hid` 3.4.0 sürümünde bu fonksiyon YOK** (`getReportDescriptor is
+   not a function`). Yani `src/device/realDevice.js` içindeki `readDescriptor()` şu an her
+   zaman hata verir. (Düzeltme önerisi en altta.)
+3. Bunun yerine Windows'un hazır çözümlediği tanımlayıcı (preparsed data) okundu:
+   PowerShell'de `CreateFile(yol, erişim=0)` → `HidD_GetPreparsedData` → `HidP_GetCaps`,
+   `HidP_GetButtonCaps`, `HidP_GetValueCaps`. Erişim hakkı 0 ile açıldığı için cihaza okuma
+   veya yazma yapılamaz; bilgi Windows'un kendi belleğinden gelir. Hiçbir şey gönderilmedi.
+
+Üretici dizgesi: **"Telink"** (yani USB tarafında büyük ihtimalle bir Telink yonga var;
+Evision uyumlu bir yapılandırma katmanı çalıştırıyor). Sürüm (bcdDevice): kablolu `0x0113`,
+alıcı `0x0100`.
+
+### Kablolu: `320F:5055` "SUBOR X68"
+
+Uzunluklar Windows'un verdiği değerdir, **rapor ID baytı dahil**.
+
+| Arayüz | Usage page / usage | Rapor ID | Giriş | Çıkış | Feature | Ne olduğu |
+|---|---|---|---|---|---|---|
+| MI_00 | `0x01` / `0x06` | yok (0) | 9 | 2 | **65** | Ana klavye (boot). Feature: 64 bayt, Consumer sayfası — amacı bilinmiyor |
+| MI_01 Col01 | `0x01` / `0x06` | 1 | 16 | – | – | NKRO klavye (bit dizisi) |
+| MI_01 Col02 | `0x01` / `0x80` | 2 | 2 | – | – | Sistem kontrol (güç/uyku) |
+| MI_01 Col03 | `0x0C` / `0x01` | 3 | 3 | – | – | Medya tuşları. **Uyarı:** Striker'da tuş olay akışı da bu ID ile geliyor (bkz. §6) |
+| **MI_01 Col04** | **`0xFF1C` / `0x92`** | **4** | **64** | **64** | – | **Evision yapılandırma kanalı** |
+| MI_01 Col05 | `0x01` / `0x00` | 5 | 33 | 33 | – | Bilinmeyen 32 baytlık çift yönlü kanal |
+| MI_01 Col06 | `0x01` / `0x02` | 6 | 8 | – | – | Fare (tuş, X/Y 16 bit, tekerlek, yatay tekerlek) |
+| **MI_02** | **`0xFFEF` / `0x00`** | **5** | **64** | **64** | **64** | Bilinmeyen vendor kanalı (63 bayt veri). Ekran adayı |
+
+### 2.4G alıcı: `320F:5088` "Wireless Gaming Keyboard"
+
+| Arayüz | Usage page / usage | Rapor ID | Giriş | Çıkış | Feature |
+|---|---|---|---|---|---|
+| MI_00 | `0x01` / `0x06` | yok | 9 | 2 | 65 |
+| MI_01 Col01 | `0x01` / `0x06` | 1 | 16 | – | – |
+| MI_01 Col02 | `0x01` / `0x80` | 2 | 2 | – | – |
+| MI_01 Col03 | `0x0C` / `0x01` | 3 | 3 | – | – |
+| **MI_01 Col04** | **`0xFF1C` / `0x92`** | **4** | **64** | **64** | – |
+| MI_01 Col05 | `0xFFEF` / `0x00` | 5 | 64 | 64 | – |
+| MI_01 Col06 | `0x01` / `0x02` | 6 | 8 | – | – |
+| MI_02 Col01 | `0x01` / `0x02` | 1 | 8 | – | – |
+| MI_02 Col02 | `0x01` / `0x06` | 2 | 8 | – | – |
+
+Alıcıda da aynı `0xFF1C/0x92` kanalı var, yani ayar kablosuz da yapılabilir olabilir.
+Striker belgesi alıcı için ek komutlar (`0xAA` bağlantı yoklama, `0x1A` durum) ve 5 sn zaman
+aşımı anlatıyor. Bunlar X68 için denenmedi; ilk testler **kabloyla** yapılmalı.
+
+## 3. Protokol ailesi ve paket biçimi
+
+Kaynaklar:
+- **AeonStrikerCLI** — https://codeberg.org/SherLock707/AeonStrikerCLI (`re/spec/`, GPL-2.0).
+  Aynı `320F:5055`, aynı `0xFF1C/0x92` koleksiyonu. Resmi Windows uygulamasının statik
+  analizi + gerçek klavyede okuma ve birkaç yazma testi. En iyi kaynak.
+- **OpenRGB EVisionV2KeyboardController** —
+  https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/master/Controllers/EVisionKeyboardController
+  (rapor 4, 64 bayt, komutlar 01/02/03/05/06/0A/0B/12/13; profil ofsetleri 0x01/0x41/0x81).
+- OpenRGB EVision V1 (eski Sonix tabanlı Evision): aynı ailede ama farklı parametre düzeni.
+
+Paket (64 bayt, rapor ID dahil):
+
+```
+bayt:  0     1      2      3     4     5      6      7     8 ... 63
+      [04] [top-d] [top-y] [KMT] [UZN] [ofs-d] [ofs-y] [00] [VERİ, en çok 56 bayt]
+```
+- `top` = bayt 3..63'ün toplamı, 16 bit, küçük uçlu (önce düşük bayt). En son hesaplanır.
+- `UZN` = bu paketteki veri uzunluğu. Okumada istenen bayt sayısı yazılır, veri boş kalır.
+- `ofs` = hedef tablo içindeki adres. 56 bayttan uzun işler 56'lık parçalara bölünür.
+- Yanıt: bayt 3 komutun aynısı, bayt 7 durum (`00` iyi, `FF`/`FE` hata), veri bayt 8'den.
+- Yazmalar `01` (BEGIN) … `02` (END) arasına alınır. END büyük ihtimalle flash'a kaydeder.
+
+Örnek (Striker'da donanımda yakalanmış): aktif profil baytını oku =
+`04 06 00 05 01 00 00 00 00 …` (toplam 6).
+
+## 4. Komut tablosu
+
+DOĞRULANMIŞ = başka bir `320F:5055` klavyede donanımda denenmiş. **X68'de hiçbiri denenmedi.**
+
+| Komut | Ad | Yön | Ne yapar | Striker'da | X68'de |
+|---|---|---|---|---|---|
+| `01` | BEGIN | – | Ayar oturumu başlat | DOĞRULANMIŞ | DOĞRULANMADI |
+| `02` | END | – | Oturumu bitir / kaydet | DOĞRULANMIŞ | DOĞRULANMADI |
+| `03` | READ_INFO | okuma | 34 bayt bilgi: bayt 5 = slot sayısı N, bayt 6 = makro kapasitesi (x128) | DOĞRULANMIŞ | DOĞRULANMADI |
+| `05` | READ_CONFIG | okuma | Ayar belleği: ofset 0 = aktif profil, P*25 = 26 baytlık profil kaydı | DOĞRULANMIŞ (oturumsuz da çalışıyor) | DOĞRULANMADI |
+| `06` | WRITE_CONFIG | **yazma** | Profil kaydını yaz (mod, renk, hız, Win kilidi, polling) | DOĞRULANMIŞ (renk/mod/parlaklık/hız) | DOĞRULANMADI |
+| `07` | READ_KEY_TABLE | okuma | Slot başına 3 bayt tuş ataması (N*3) | DOĞRULANMIŞ | DOĞRULANMADI |
+| `09` | WRITE_KEYMAP | **yazma** | Tüm tuş tablosunu yaz | denenmemiş | DOĞRULANMADI |
+| `0A` | READ_CUSTOM_COLORS | okuma | Tuş başına renk bankasını oku (yalnızca OpenRGB V2) | denenmemiş | DOĞRULANMADI |
+| `0B` | WRITE_CUSTOM_COLORS | **yazma** | Tuş başına renk bankası, ofset grup*0x200 | denenmemiş | DOĞRULANMADI |
+| `12` | STREAM | **yazma (geçici)** | Canlı renk karesi (mod 0xFE iken), kaydedilmez | denenmemiş | DOĞRULANMADI |
+| `13` | END_STREAM | – | Canlı modu bitir (yalnızca OpenRGB V2) | denenmemiş | DOĞRULANMADI |
+| `15` | WRITE_MACROS | **yazma** | Makro bloğu (`AA 55` ile başlar) | denenmemiş | DOĞRULANMADI |
+| `1B` | READ_LED_TABLE | okuma | Slot → LED dizini (N bayt) | DOĞRULANMIŞ | DOĞRULANMADI |
+| `1C` | LIGHTING_RESUME | – | Işıkları yeniden başlat | DOĞRULANMIŞ | DOĞRULANMADI |
+| `1A`, `AA` | alıcı durumu / yoklama | – | Yalnızca 2.4G | denenmemiş | DOĞRULANMADI |
+
+Profil kaydı (26 bayt, `05`/`06`):
+
+| Bayt | Alan | Değer |
+|---|---|---|
+| 0 | profil no | 0.. |
+| 1 | mod | aşağıdaki tablo |
+| 2 | parlaklık | 0–4 |
+| 3 | hız | **ters**: kayıttaki değer = 4 − hız |
+| 4 | yön | 0/1 |
+| 5 | çok renk | 0/1 |
+| 6–8 | R, G, B | 0–255 |
+| 9 | bilinmiyor | Striker'da `06`; dokunma |
+| 18 | "Surmount" rengi | mod 0x11 için |
+| 19 | W bayrağı | bilinmiyor (WASD↔oklar?) |
+| 20 | 6KRO bayrağı | Striker'da `FF`; dokunma |
+| 21 | Win tuşu kilidi | 0/1 |
+| 22 | polling | 0 = 1000 Hz, 1 = 500, 2 = 250, 3 = 125 (Striker). **OpenRGB V1 tersini kullanıyor** — X68'de okuyup bakmak şart |
+| 25 | özel renk grubu | mod 0x14 hangi bankayı gösterir |
+
+Kural: **Her zaman önce oku, sadece değişecek alanı değiştir, geri yaz.** Bilinmeyen baytlar korunmalı.
+
+Mod baytları: `01` Dalga, `02` Bulut, `03` Girdap, `04` Spektrum, `05` Nefes, `06` Sabit,
+`07` Tepki, `08` Halka, `09` Geçiş, `0A` Yıldız, `0B` Çiçek, `0C` Yuvarlanma, `0D` Dalga çubuğu,
+`0E` Çizgi film, `0F` Yağmur, `10` Tarama, `11` Surmount, `12` Hız, `14` Tuş tuş (özel),
+`FE` bilgisayar kontrollü (canlı). X68'in "18 hazır efekti" ile birebir eşleşme doğrulanmadı.
+
+## 5. Uygulama özellikleri → komutlar
+
+| Özellik | Komut(lar) | Durum |
+|---|---|---|
+| Işık modu, parlaklık, hız, yön, renk | `05` oku → kaydı değiştir → `01, 06, 02` | Muhtemel |
+| Efekt eşlemesi | `evision.js` → `EFFECT_TO_MODE`. Bizim `pulse, cross, spiral, fire, aurora, gradient` efektlerinin donanım karşılığı yok (yalnızca canlı modla yapılabilir) | Tahmin |
+| Tuş başına RGB (kalıcı) | mod `14` + `01, 0B×parça, 02` (grup*0x200) | Muhtemel |
+| Tuş başına RGB (canlı) | mod `FE` yaz, sonra her kare `12×parça` | Muhtemel |
+| Tuş atama | `07` oku → değiştir → `01, 03, 09×parça, 02` | Muhtemel. X68'in slot numaraları bilinmiyor; `07` okunup bulunmalı |
+| Fn katmanı | Bu protokolde yazılabilir Fn tablosu görülmedi | Bilinmiyor |
+| Makrolar | `01, 03, 15×parça, 02`, tuşa `70 idx kip` ataması | Muhtemel |
+| Polling rate | kayıt bayt 22 | Muhtemel, değer sırası doğrulanmalı |
+| Win kilidi | kayıt bayt 21 | Muhtemel |
+| Uyku süresi | Striker kaydında yok | **Bilinmiyor** |
+| Ekran (resim/GIF), saat | `0xFF1C` kanalında komut yok. Aday: MI_02 (`0xFFEF`, ID 5) veya Col05 (ID 5, 32 bayt) | **Bilinmiyor** |
+| Pil seviyesi | Muhtemelen alıcı komutu `1A` | **Bilinmiyor** |
+| Fabrika ayarı | Ayrı komut yok; resmi uygulama varsayılanları yeniden yazıyor | Muhtemel |
+
+Ekran için benzer bir örnek (farklı yonga, yalnızca fikir vermesi için): AJAZZ AKS075
+(Sonix, `0C45:8009`) 128x128 ekrana RGB565 küçük uçlu, 256 baytlık GIF başlığı + 4096 baytlık
+parçalarla yüklüyor (https://github.com/aar-rafi/aks075-linux). X68'in yöntemi farklı olabilir.
+Ekranı çözmenin iki yolu var: (a) resmi VGN sürücüsünün trafiğini USBPcap+Wireshark ile
+yakalamak (USBPcap kurulumu yönetici izni ister — karar kullanıcının), (b) resmi sürücü
+dosyasını hiç çalıştırmadan statik incelemek (Striker'da böyle yapılmış).
+
+## 6. Bilinen yan etki (Striker'da görülmüş)
+
+Klavyeye **herhangi bir** vendor paketi gittikten sonra (salt okuma `05` dahil), klavye her
+tuş basışında rapor ID 3 üzerinden ek bir çerçeve göndermeye başlıyor (`03 slot 05` basış,
+`03 slot 06` bırakma) ve bu **klavyenin kablosu çıkarılıp takılana kadar** sürüyor. Linux'ta
+bu "takılı kalan bilinmeyen tuş" sorununa yol açmış. Windows'ta etkisi bilinmiyor
+(büyük ihtimalle tanınmayan medya tuşu olarak yok sayılır). Çözüm: kabloyu çıkar-tak.
+Kalıcı bir değişiklik değil.
+
+## 7. Güvenli test planı (her adım ayrı onay ister)
+
+Kurallar: Resmi VGN yazılımı kapalı olsun. Klavye **kabloyla** bağlı olsun. Sadece
+MI_01 Col04 (`0xFF1C/0x92`) yoluna yazılır. Gönderilecek her paket önce ekranda onaltılık
+olarak gösterilir. Bir adım beklenmeyen yanıt verirse durulur. Kodda yalnızca onaylanan komut
+baytlarına izin veren bir "izin listesi" olur.
+
+| Adım | Ne gönderilir | Tür | Beklenen | Risk |
+|---|---|---|---|---|
+| 0 | Hiçbir şey (listeleme + tanımlayıcı) | — | Yapıldı (§2) | Yok |
+| 1 | `05` oku: 1 bayt @0 (aktif profil). BEGIN/END **yok** | Okuma | Yanıt bayt 3 = `05`, bayt 7 = `00` | Çok düşük. §6'daki tuş akışı başlayabilir (çıkar-tak düzeltir) |
+| 2 | `05` oku: 26 bayt @0 (profil 0 kaydı) | Okuma | Klavyedeki mevcut mod/renk ile uyumlu değerler | Çok düşük |
+| 3 | `03` oku: 34 bayt bilgi — önce oturumsuz; hata verirse `01, 03, 02` | Okuma (+ boş oturum) | `AA 55`, bayt 5 = slot sayısı | Düşük. END'in boş oturumda bir şey kaydetmesi beklenmez |
+| 4 | `07` (N*3) ve `1B` (N) oku | Okuma | Tuş ve LED tabloları; 68 tuşun yeri çıkarılır | Düşük |
+| 5 | `05` ile 0..0xC0 arası oku | Okuma | Profil 1/2'nin yeri (P*25 mi, P*0x40+1 mi?) | Düşük |
+| 6 | **İlk yazma:** okunan kaydı **hiç değiştirmeden** geri yaz (`01, 06, 02`) | Yazma | Her yanıt `00`, tekrar okuyunca aynı | Düşük-orta (flash'a aynı veri yazılır) |
+| 7 | Yalnızca rengi değiştir, sonra eski rengi geri yaz | Yazma | Işık rengi değişir ve geri döner | Orta |
+| 8 | Tek bir tuşu değiştir (`09`), sonra geri al | Yazma | Tuş yeni işlevi yapar | Orta (yanlış tabloda tuş kaybolabilir; önce yedek) |
+| 9 | Makro, tuş başına renk, canlı mod | Yazma | — | Orta |
+| — | Ekran, firmware, flash | **YAPILMAYACAK** (protokol bilinmiyor) | — | — |
+
+Her adımdan önce okunan her şey dosyaya yedeklenir, böylece geri yazılabilir.
+
+## 8. Koddaki karşılığı
+
+- `src/device/protocol/evision.js`: yalnızca paket **kurar** (Uint8Array döndürür). G/Ç yok,
+  `realDevice.js`'e bağlı değil. Başlıkta "UNVERIFIED — never sent" uyarısı var.
+- `test/protocol.test.js`: uzunluk, sağlama toplamı, parçalama, Striker donanım yakalamalarıyla
+  karşılaştırma ve modülde G/Ç olmadığını kontrol eden testler.
+
+## 9. Düzeltme önerisi (salt okuma)
+
+`realDevice.readDescriptor()` `node-hid` 3.4.0'da olmayan `getReportDescriptor()`'ı çağırıyor.
+Seçenekler: (a) bu fonksiyonu sunan bir `node-hid` sürümü varsa ona geçmek (böyle bir sürüm
+olduğu doğrulanmadı; sürüm notlarına bakılmalı), (b) Windows'ta yukarıdaki gibi erişim hakkı 0 ile `HidP_GetCaps` bilgisini okumak,
+(c) şimdilik `HID.devices()`'tan gelen usage page/usage ile yetinmek ve bu tabloyu sabit
+bilgi olarak göstermek.
