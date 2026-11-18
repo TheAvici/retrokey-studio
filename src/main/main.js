@@ -12,7 +12,8 @@ import { serializeProfile, parseProfile, normalizeProfile } from '../shared/prof
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 
-if (!app.requestSingleInstanceLock()) { app.exit(0); }
+// Tek kopya. Geliştirici ekran görüntüsü modu (--capture) açık uygulamaya takılmasın diye hariç.
+if (!process.argv.includes('--capture') && !app.requestSingleInstanceLock()) { app.exit(0); }
 
 let win;
 const manager = new DeviceManager();

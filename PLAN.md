@@ -56,3 +56,13 @@
 - [x] VGN HUB (Chrome) incelendi: X68 mod numaraları (özel 0x13, kapalı 0x14), pil komutu 0x1A, ekran bölümü yok
 - [x] Pil seviyesi okuma (`1A`, onaylı): %100 okundu; Cihaz → Klavyeden oku tablosunda
 - [x] Ekran: 160×96, RGB565 büyük uçlu, 8 kare (açık kaynak X68 projesi); önizleme buna göre. Yükleme YAPILMADI (flaş silme içeriyor, stokta doğrulanmamış)
+
+## Faz 5 — Klavyesiz geliştirme (2026-11-18, kullanıcı okulda)
+- [x] 1. Efekt listesi X68'in kendi 20 moduna göre yeniden kuruldu (mod numaraları ve her modun hız/renk/renkli mod/yön desteği VGN HUB ile aynı); her mod için yeni önizleme
+  - [x] "Renkli mod" anahtarı, yön Normal/Ters, parlaklık 5 kademe (%25 adım)
+  - [x] Eski profillerin efektleri en yakın X68 moduna otomatik çevriliyor (ör. Gökkuşağı Dalgası → Akış + renkli)
+- [ ] 2. Yazmaya hazırlık (kilit kapalı): değişiklik önizlemesi, paket üretimi, yedekten geri yükleme
+- [ ] 3. Tuş atama verisini X68 biçimine çevirme
+- [ ] 4. Üst çubukta gerçek klavye (pil, mod)
+- [ ] 5. Bağımsız kod incelemesi
+- [ ] 6. Küçük cilalar (sürüm 0.2.0, Yenilikler)

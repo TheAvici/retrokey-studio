@@ -69,16 +69,14 @@ export const MODE = Object.freeze({
 });
 
 /**
- * Uygulamadaki efekt kimliği -> Evision mod baytı. null = donanım karşılığı bilinmiyor
- * (bu efektler yalnızca önizleme/yazılım tarafında kalır). Eşleşmeler isimden tahmindir.
+ * Uygulamadaki efekt kimliği -> X68 mod baytı (src/shared/effects.js EFFECTS.mode ile aynı;
+ * bu modül bilerek hiçbir şey içe aktarmaz). Testte iki tablonun eşitliği denetlenir.
  */
 export const EFFECT_TO_MODE = Object.freeze({
-  off: MODE.OFF, // X68: mod 0x14 (VGN HUB); ayrıca bayt 0x1C ışık kapalı bayrağı
-  static: MODE.STATIC, breath: MODE.BREATH, spectrum: MODE.SPECTRUM, wave: MODE.WAVE,
-  rainbow: MODE.WAVE, // dalga + çok renk bayrağı
-  reactive: MODE.REACTION, ripple: MODE.RIPPLES, rain: MODE.RAIN, stars: MODE.STARS,
-  snake: MODE.VORTEX, scan: MODE.SCAN, custom: MODE.CUSTOM,
-  pulse: null, cross: null, spiral: null, fire: null, aurora: null, gradient: null,
+  static: 0x06, flow: 0x01, clouds: 0x02, peak: 0x03, judgement: 0x04, breath: 0x05,
+  snowstep: 0x07, ripples: 0x08, gallop: 0x09, darkwave: 0x0a, flowers: 0x0b, meteor: 0x0c,
+  wings: 0x0d, river: 0x0e, rain: 0x0f, leftright: 0x10, unity: 0x11, speedrush: 0x12,
+  custom: MODE.CUSTOM, off: MODE.OFF,
 });
 
 /** Tarama hızı -> kayıt baytı 22 (AEON donanımında ve X68 için VGN HUB kodunda: 0 = 1000 Hz). */

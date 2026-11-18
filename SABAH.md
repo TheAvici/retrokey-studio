@@ -1,5 +1,13 @@
 # Günaydın! Gece neler oldu?
 
+## En son (18.11.2026, sen okuldayken)
+- **Işık efektleri artık X68'in kendi 20 modu** (VGN HUB'daki sırayla: Sabit, Akış, Renkli Bulutlar, Zirve Dönüşü,
+  Işık Yargısı, Nefes, Kar Adımı, Dalgacıklar, Dörtnala, Karanlık Dalga, Çiçekler, Meteor, Kanat, Nehir Akışı,
+  Yağmur, Sol-Sağ, Birlik, Hız Tutkusu, Tuş Tuş (Özel), Kapalı). Her modda yalnızca klavyenin gerçekten desteklediği
+  ayarlar görünüyor. Yeni "Renkli mod" anahtarı var; yön Normal/Ters; parlaklık 5 kademe.
+- Önizlemeler yaklaşık: modların klavyede tam nasıl göründüğünü görmedim, isimlerinden ve VGN HUB'daki ayarlarından tahmin ettim.
+  Klavyende bir mod önizlemeden çok farklı görünüyorsa söyle, düzeltirim.
+
 ## Son gece (18.11.2026) — kısaca
 - **Yeni temalar:** Ayar → Tema: **Salon** (fotoğraftaki mor / nane / pembe) ve onun koyu varyasyonu **Gece Salonu**.
   Krem ve Koyu da duruyor. Ekrandaki klavye modeli de temaya göre renkleniyor (pembe Backspace/Shift/Fn, sarı Enter, mavi sağ grup).

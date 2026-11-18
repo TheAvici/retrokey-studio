@@ -13,12 +13,12 @@ test('x68: gerçek blok çözümlenir (dalga + çok renk + en yüksek parlaklık
   const d = decodeParams(realBytes());
   assert.equal(d.hex, REAL);
   assert.equal(d.modeByte, 1);
-  assert.equal(d.modeName, 'Akış (dalga)');
+  assert.equal(d.modeName, 'Akış');
   assert.equal(d.lightOn, true);
   assert.equal(d.nkro, true);
   assert.equal(d.sleepMinutes, null);
   assert.deepEqual(d.screen, { mode: 0, frames: 0, periodMs: 100 });
-  assert.equal(d.effect, 'rainbow');
+  assert.equal(d.effect, 'flow');
   assert.equal(d.multicolor, true);
   assert.equal(d.brightnessLevel, 4);
   assert.equal(d.speedLevel, 2);
@@ -43,7 +43,7 @@ test('x68: 2.4G alıcıdan okunan blok (Sabit, #5E01D2)', () => {
 
 test('x68: profile aktarım yaması', () => {
   const p = paramsToProfilePatch(decodeParams(realBytes()));
-  assert.deepEqual(p.lighting, { effect: 'rainbow', brightness: 100, speed: 3, direction: 'right' });
+  assert.deepEqual(p.lighting, { effect: 'flow', brightness: 100, speed: 3, direction: 'right', multicolor: true });
   assert.deepEqual(p.settings, { winLock: false, pollingRate: 1000, nkro: true });
   const b = realBytes(); b[1] = 0x06; b[5] = 0; b[6] = 0x12; b[7] = 0x34; b[8] = 0x56;
   const s = paramsToProfilePatch(decodeParams(b));
@@ -124,7 +124,7 @@ test('x68: okuyucu tam iki 05 paketi gönderir ve bloğu birleştirir', async ()
   assert.deepEqual(hid.written.map((p) => [p[3], p[4], p[5]]), [[5, 56, 0], [5, 8, 56], [0x1a, 0, 0]]);
   assert.deepEqual(res.battery, { level: 87, flag: 1 });
   assert.equal(res.decoded.hex, REAL);
-  assert.equal(res.patch.lighting.effect, 'rainbow');
+  assert.equal(res.patch.lighting.effect, 'flow');
   assert.equal(hid.dev.closed, true);
   assert.equal(logs.filter((l) => l.dir === 'out').length, 3);
 });

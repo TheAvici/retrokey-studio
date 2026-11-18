@@ -9,6 +9,8 @@
 //  - fatihacan1/vgn-x68-custom-firmware (MIT): ekran alanları 0x21 ekran modu (0 masaüstü, 4 özel
 //    görüntü), 0x22 kare sayısı, 0x2A–0x2B kare süresi (ms, küçük uçlu).
 
+import { EFFECT_BY_MODE } from '../../shared/effects.js';
+
 export const PARAMS_LEN = 64;
 
 export const PARAM_OFFSET = Object.freeze({
@@ -20,19 +22,8 @@ export const PARAM_OFFSET = Object.freeze({
   CLOCK: 0x23, RTC_FLAG: 0x29,
 });
 
-/** X68 ışık modu baytı → kısa Türkçe ad (VGN HUB'daki sırayla aynı numaralar). */
-export const MODE_NAMES = Object.freeze({
-  0x01: 'Akış (dalga)', 0x02: 'Renkli bulutlar', 0x03: 'Zirve dönüşü', 0x04: 'Işık yargısı', 0x05: 'Nefes',
-  0x06: 'Sabit', 0x07: 'Kar adımı (tepkili)', 0x08: 'Dalgacıklar', 0x09: 'Dörtnala', 0x0a: 'Karanlık dalga',
-  0x0b: 'Çiçekler', 0x0c: 'Meteor', 0x0d: 'Kanat', 0x0e: 'Nehir akışı', 0x0f: 'Yağmur', 0x10: 'Sol-sağ',
-  0x11: 'Birlik', 0x12: 'Hız tutkusu', 0x13: 'Özel (tuş tuş)', 0x14: 'Kapalı',
-});
-
-/** Mod baytı → uygulamadaki efekt (yaklaşık). 0x01 ayrıca çok renk bayrağına bakar. */
-const MODE_TO_EFFECT = Object.freeze({
-  0x04: 'spectrum', 0x05: 'breath', 0x06: 'static', 0x07: 'reactive', 0x08: 'ripple',
-  0x0f: 'rain', 0x13: 'custom', 0x14: 'off',
-});
+/** X68 ışık modu baytı → Türkçe ad (efekt listesiyle aynı; src/shared/effects.js). */
+export const MODE_NAMES = Object.freeze(Object.fromEntries(Object.entries(EFFECT_BY_MODE).map(([m, e]) => [m, e.name])));
 
 /** Bayt 0x16 → Hz (VGN HUB: 0=1000, 1=500, 2=250, 3=125). */
 const WIRE_TO_POLLING = Object.freeze({ 0: 1000, 1: 500, 2: 250, 3: 125 });
@@ -61,8 +52,7 @@ export function decodeParams(bytes) {
   const brightnessLevel = Math.min(b[O.BRIGHTNESS], 4);
   const speedRaw = b[O.SPEED];
   const speedLevel = speedRaw <= 4 ? 4 - speedRaw : null; // kayıttaki değer = 4 − hız
-  let effect = MODE_TO_EFFECT[modeByte] ?? null;
-  if (modeByte === 0x01) effect = multicolor ? 'rainbow' : 'wave';
+  let effect = EFFECT_BY_MODE[modeByte]?.id ?? null;
   if (!lightOn) effect = 'off';
   const sleepSec = b[O.SLEEP] | (b[O.SLEEP + 1] << 8);
   const c = b.slice(O.CLOCK, O.CLOCK + 6);
@@ -105,6 +95,7 @@ export function paramsToProfilePatch(d) {
   lighting.brightness = d.brightnessLevel * 25;
   if (d.speedLevel != null) lighting.speed = d.speedLevel + 1; // 0..4 → 1..5
   lighting.direction = d.direction ? 'left' : 'right';
+  lighting.multicolor = d.multicolor;
   if (!d.multicolor) lighting.color = d.color;
   const settings = { winLock: d.winLock };
   if (d.pollingRate) settings.pollingRate = d.pollingRate;

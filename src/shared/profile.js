@@ -1,6 +1,6 @@
 // Profil şeması: bir profil klavyenin tüm ayarlarını taşır.
 import { KEYS, KEY_BY_ID, DEFAULT_FN_LAYER } from './layout.js';
-import { EFFECT_BY_ID, DIRECTIONS, isValidHex } from './effects.js';
+import { EFFECT_BY_ID, DIRECTIONS, LEGACY_EFFECTS, BRIGHTNESS_STEP, isValidHex } from './effects.js';
 import { isValidAction, ACTION_BY_CODE } from './keycodes.js';
 import { DISPLAY_MODES, DISPLAY_DEFAULTS } from './display.js';
 
@@ -26,7 +26,7 @@ export function defaultProfile(name = 'Varsayılan') {
     version: PROFILE_VERSION,
     name,
     lighting: {
-      effect: 'wave', color: '#e0662b', speed: 3, brightness: 80, direction: 'right',
+      effect: 'flow', color: '#e0662b', multicolor: false, speed: 3, brightness: 75, direction: 'right',
       perKey: Object.fromEntries(KEYS.map((k) => [k.id, k.kind === 'accent' ? '#e0662b' : k.kind === 'mod' ? '#8a8578' : '#efe6d2'])),
       sideLight: { enabled: true, color: '#e0662b' },
     },
@@ -54,11 +54,20 @@ export function normalizeProfile(input) {
 
   // lighting
   const L = input.lighting || {};
-  if (typeof L.effect === 'string' && Object.hasOwn(EFFECT_BY_ID, L.effect)) p.lighting.effect = L.effect; else if (L.effect) warnings.push(`Bilinmeyen efekt: ${L.effect}`);
+  if (typeof L.multicolor === 'boolean') p.lighting.multicolor = L.multicolor;
+  if (typeof L.effect === 'string' && Object.hasOwn(EFFECT_BY_ID, L.effect)) p.lighting.effect = L.effect;
+  else if (typeof L.effect === 'string' && Object.hasOwn(LEGACY_EFFECTS, L.effect)) {
+    // Eski sürümün efekt kimliği: en yakın X68 moduna çevir
+    const m = LEGACY_EFFECTS[L.effect];
+    p.lighting.effect = m.effect;
+    if (typeof m.multicolor === 'boolean') p.lighting.multicolor = m.multicolor;
+  } else if (L.effect) warnings.push(`Bilinmeyen efekt: ${L.effect}`);
   if (isValidHex(L.color)) p.lighting.color = L.color.toLowerCase();
   p.lighting.speed = clampInt(L.speed, 1, 5, d.lighting.speed);
-  p.lighting.brightness = clampInt(L.brightness, 0, 100, d.lighting.brightness);
+  // X68'de parlaklık 5 kademe: en yakın %25'e yuvarla
+  p.lighting.brightness = Math.round(clampInt(L.brightness, 0, 100, d.lighting.brightness) / BRIGHTNESS_STEP) * BRIGHTNESS_STEP;
   if (DIRECTIONS.some((x) => x.id === L.direction)) p.lighting.direction = L.direction;
+  else if (L.direction === 'up') p.lighting.direction = 'left';
   if (L.perKey && typeof L.perKey === 'object') {
     for (const [id, c] of Object.entries(L.perKey)) {
       if (Object.hasOwn(KEY_BY_ID, id) && isValidHex(c)) p.lighting.perKey[id] = c.toLowerCase();

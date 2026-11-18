@@ -1,34 +1,62 @@
-// Işık efektleri: liste + arayüz önizlemesi için kare hesaplayıcı.
-// Gerçek klavyede efektleri firmware üretir; buradaki hesap yalnızca önizlemedir.
-// Klavyenin 18 efekti olduğu biliniyor; isimler özgündür, sıra protokol çözülünce eşlenecek.
+// Işık efektleri: X68'in kendi 20 ışık modu + arayüz önizlemesi için kare hesaplayıcı.
+// Mod numaraları ve her modun desteklediği ayarlar VGN HUB web sürücüsünün koduyla aynıdır
+// (bkz. docs/PROTOKOL.md §11). Gerçek efekti klavyenin firmware'i üretir; buradaki hesap
+// yalnızca önizlemedir ve gerçek görünüme yalnızca yaklaşır.
 
+/**
+ * @typedef {{id:string, mode:number, name:string, color:boolean, multicolor:boolean,
+ *   speed:boolean, direction:boolean, brightness:boolean, reactive?:boolean}} EffectDef
+ */
+const E = (id, mode, name, caps, extra = {}) => ({
+  id, mode, name,
+  color: caps.includes('c'), multicolor: caps.includes('m'), speed: caps.includes('s'), direction: caps.includes('d'),
+  brightness: !extra.noBrightness, ...extra,
+});
+
+/** VGN HUB'daki sırayla. caps: c = renk, m = renkli mod, s = hız, d = yön. */
 export const EFFECTS = [
-  { id: 'off', name: 'Kapalı', color: false, speed: false, direction: false },
-  { id: 'static', name: 'Sabit', color: true, speed: false, direction: false },
-  { id: 'breath', name: 'Nefes', color: true, speed: true, direction: false },
-  { id: 'spectrum', name: 'Renk Döngüsü', color: false, speed: true, direction: false },
-  { id: 'wave', name: 'Dalga', color: true, speed: true, direction: true },
-  { id: 'rainbow', name: 'Gökkuşağı Dalgası', color: false, speed: true, direction: true },
-  { id: 'reactive', name: 'Tepkili', color: true, speed: true, direction: false },
-  { id: 'ripple', name: 'Halka', color: true, speed: true, direction: false },
-  { id: 'rain', name: 'Yağmur', color: true, speed: true, direction: false },
-  { id: 'stars', name: 'Yıldızlar', color: true, speed: true, direction: false },
-  { id: 'snake', name: 'Yılan', color: true, speed: true, direction: true },
-  { id: 'scan', name: 'Tarama', color: true, speed: true, direction: true },
-  { id: 'pulse', name: 'Nabız', color: true, speed: true, direction: false },
-  { id: 'cross', name: 'Artı', color: true, speed: true, direction: false },
-  { id: 'spiral', name: 'Sarmal', color: false, speed: true, direction: true },
-  { id: 'fire', name: 'Kor', color: false, speed: true, direction: false },
-  { id: 'aurora', name: 'Kutup Işığı', color: false, speed: true, direction: true },
-  { id: 'gradient', name: 'Gün Batımı', color: false, speed: false, direction: false },
-  { id: 'custom', name: 'Tuş Tuş (Özel)', color: false, speed: false, direction: false },
+  E('static', 0x06, 'Sabit', 'cm'),
+  E('flow', 0x01, 'Akış', 'cmsd'),
+  E('clouds', 0x02, 'Renkli Bulutlar', 'cmsd'),
+  E('peak', 0x03, 'Zirve Dönüşü', 'cmsd'),
+  E('judgement', 0x04, 'Işık Yargısı', 's'),
+  E('breath', 0x05, 'Nefes', 'cms'),
+  E('snowstep', 0x07, 'Kar Adımı', 'cms', { reactive: true }),
+  E('ripples', 0x08, 'Dalgacıklar', 'cms', { reactive: true }),
+  E('gallop', 0x09, 'Dörtnala', 'cms'),
+  E('darkwave', 0x0a, 'Karanlık Dalga', 'cms'),
+  E('flowers', 0x0b, 'Çiçekler', 's'),
+  E('meteor', 0x0c, 'Meteor', 's'),
+  E('wings', 0x0d, 'Kanat', 'cms'),
+  E('river', 0x0e, 'Nehir Akışı', 'cms'),
+  E('rain', 0x0f, 'Yağmur', 'cms'),
+  E('leftright', 0x10, 'Sol-Sağ', 'cm'),
+  E('unity', 0x11, 'Birlik', ''),
+  E('speedrush', 0x12, 'Hız Tutkusu', '', { reactive: true }),
+  E('custom', 0x13, 'Tuş Tuş (Özel)', ''),
+  E('off', 0x14, 'Kapalı', '', { noBrightness: true }),
 ];
 
 export const EFFECT_BY_ID = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
-export const DIRECTIONS = [
-  { id: 'right', name: 'Sağa' }, { id: 'left', name: 'Sola' },
-  { id: 'down', name: 'Aşağı' }, { id: 'up', name: 'Yukarı' },
-];
+export const EFFECT_BY_MODE = Object.fromEntries(EFFECTS.map((e) => [e.mode, e]));
+
+/** X68'de yön yalnızca normal / ters. (Kimlikler eski profillerle uyum için right/left.) */
+export const DIRECTIONS = [{ id: 'right', name: 'Normal' }, { id: 'left', name: 'Ters' }];
+
+/**
+ * Eski sürümlerin efekt kimlikleri → yeni X68 modları. multicolor verilmişse o da ayarlanır.
+ * @type {Record<string, {effect:string, multicolor?:boolean}>}
+ */
+export const LEGACY_EFFECTS = Object.freeze({
+  wave: { effect: 'flow', multicolor: false }, rainbow: { effect: 'flow', multicolor: true },
+  spectrum: { effect: 'judgement' }, reactive: { effect: 'snowstep' }, ripple: { effect: 'ripples' },
+  stars: { effect: 'meteor' }, snake: { effect: 'peak' }, scan: { effect: 'leftright' },
+  pulse: { effect: 'breath' }, cross: { effect: 'ripples' }, spiral: { effect: 'clouds', multicolor: true },
+  fire: { effect: 'darkwave' }, aurora: { effect: 'clouds', multicolor: true }, gradient: { effect: 'static', multicolor: true },
+});
+
+/** Parlaklık 5 kademe (X68: 0–4). Uygulamada %0/25/50/75/100. */
+export const BRIGHTNESS_STEP = 25;
 
 // ---------- renk yardımcıları ----------
 export function hexToRgb(hex) {
@@ -51,59 +79,175 @@ export function hsvToRgb(h, s, v) {
 export function isValidHex(hex) { return /^#[0-9a-f]{6}$/i.test(hex); }
 const scale = ([r, g, b], k) => [r * k, g * k, b * k];
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const BLACK = [0, 0, 0];
 
 // deterministik sözde-rastgele (önizleme titremesin diye)
 function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967295; }
 
 /**
+ * Tepkili modların önizlemesi boş kalmasın diye, gerçek basış yoksa
+ * birkaç "hayalet" basış üretir (yalnızca önizleme).
+ */
+function withGhostPresses(presses, keyCount, t, sp) {
+  const recent = presses.filter((p) => t - p.time < 2.5);
+  if (recent.length) return recent;
+  const rate = 2.6 * sp, slot = Math.floor(t * rate), out = [];
+  for (let s = slot - 7; s <= slot; s++) {
+    if (s < 0) continue;
+    out.push({ index: Math.floor(hash(s * 977 + 13) * keyCount), time: s / rate });
+  }
+  return out;
+}
+
+/**
  * Bir efekt karesini hesaplar.
- * @param {object} lighting {effect,color,speed(1-5),brightness(0-100),direction,perKey}
+ * @param {object} lighting {effect,color,multicolor,speed(1-5),brightness(0-100),direction,perKey}
  * @param {Array} keys layout.KEYS
  * @param {number} t saniye
  * @param {Array<{index:number,time:number}>} presses tepkili efektler için basışlar
  * @returns {string[]} her tuş için hex renk
  */
 export function computeFrame(lighting, keys, t, presses = []) {
-  const eff = lighting.effect;
+  const def = EFFECT_BY_ID[lighting.effect] || EFFECT_BY_ID.flow;
+  const eff = def.id;
   const base = hexToRgb(lighting.color || '#e0662b');
-  const bright = Math.max(0, Math.min(100, lighting.brightness ?? 100)) / 100;
-  const sp = 0.35 + ((lighting.speed ?? 3) - 1) * 0.4; // 0.35..1.95
-  const dir = lighting.direction || 'right';
+  const multi = def.multicolor && !!lighting.multicolor;
+  const bright = def.brightness ? clamp01((lighting.brightness ?? 100) / 100) : 0;
+  const sp = def.speed ? 0.35 + ((lighting.speed ?? 3) - 1) * 0.4 : 0.9; // 0.35..1.95
+  const rev = def.direction && lighting.direction === 'left' ? -1 : 1;
   const W = Math.max(...keys.map((k) => k.x + k.w)), H = 5;
-  const axis = (k) => {
-    const cx = k.x + k.w / 2, cy = k.y + 0.5;
-    return dir === 'right' ? cx / W : dir === 'left' ? 1 - cx / W : dir === 'down' ? cy / H : 1 - cy / H;
-  };
+  const n = keys.length;
+  const center = [W / 2, 2.5];
+  /** Renk kaynağı: renkli modda konum + zamana göre gökkuşağı, değilse ana renk. */
+  const tint = (cx, cy, shift = 0) => (multi ? hsvToRgb((cx / W) * 300 + cy * 12 + shift, 1, 1) : base);
+  const pressList = def.reactive ? withGhostPresses(presses, n, t, sp) : presses;
+
   const out = keys.map((k, i) => {
     const cx = k.x + k.w / 2, cy = k.y + 0.5;
+    const px = rev > 0 ? cx / W : 1 - cx / W;
     switch (eff) {
-      case 'off': return [0, 0, 0];
-      case 'static': return base;
+      case 'off': return BLACK;
       case 'custom': return hexToRgb(lighting.perKey?.[k.id] || '#000000');
-      case 'breath': return scale(base, 0.08 + 0.92 * (0.5 - 0.5 * Math.cos(t * sp * 2)));
-      case 'spectrum': return hsvToRgb(t * sp * 60, 1, 1);
-      case 'wave': { const p = axis(k); const v = 0.5 + 0.5 * Math.sin((p * 2 - t * sp) * Math.PI * 2); return scale(base, 0.1 + 0.9 * v); }
-      case 'rainbow': return hsvToRgb(axis(k) * 360 - t * sp * 120, 1, 1);
-      case 'scan': { const p = axis(k); const pos = (t * sp * 0.5) % 1.4 - 0.2; const d = Math.abs(p - pos); return scale(base, Math.max(0.05, 1 - d * 6)); }
-      case 'snake': { const order = k.index / keys.length; const head = (t * sp * 0.3) % 1; let d = head - order; if (d < 0) d += 1; return d < 0.12 ? scale(base, 1 - d / 0.12) : [0, 0, 0]; }
-      case 'pulse': { const r = ((t * sp * 0.6) % 1) * 12; const d = Math.hypot(cx - W / 2, (cy - 2.5) * 1.2); return scale(base, Math.max(0, 1 - Math.abs(d - r) / 1.5)); }
-      case 'cross': { const ccx = W / 2 + Math.sin(t * sp) * W * 0.35, ccy = 2.5 + Math.cos(t * sp * 0.7) * 1.8; const d = Math.min(Math.abs(cx - ccx), Math.abs(cy - ccy)); return scale(base, Math.max(0, 1 - d * 1.2)); }
-      case 'spiral': { const a = Math.atan2(cy - 2.5, (cx - W / 2) / 2.5); return hsvToRgb((a * 180) / Math.PI + t * sp * 120 * (dir === 'left' ? -1 : 1), 1, 1); }
-      case 'stars': { const slot = Math.floor(t * sp * 1.5); const ph = (t * sp * 1.5) % 1; const on = hash(i * 7919 + slot) > 0.82; return on ? scale(base, Math.sin(ph * Math.PI)) : [0, 0, 0]; }
-      case 'rain': { const col = Math.round(cx * 2); const off = hash(col * 131) * 5; const drop = ((t * sp * 2 + off) % 6); const d = drop - cy; return d >= 0 && d < 1.5 ? scale(base, 1 - d / 1.5) : [0, 0, 0]; }
-      case 'fire': { const flick = hash(i * 13 + Math.floor(t * sp * 8)); const heat = Math.max(0, (cy / H) * 1.1 - 0.15 + flick * 0.35); return mix([20, 0, 0], heat > 0.6 ? [255, 200, 60] : [230, 70, 10], Math.min(1, heat)); }
-      case 'aurora': { const v = Math.sin(axis(k) * 6 + t * sp) * 0.5 + Math.sin(cy * 1.3 - t * sp * 0.7) * 0.5; return hsvToRgb(140 + v * 70, 0.85, 0.55 + 0.45 * Math.abs(v)); }
-      case 'gradient': return mix([255, 120, 40], [120, 40, 160], cx / W);
-      case 'reactive':
-      case 'ripple': {
+      case 'static': return tint(cx, cy);
+      case 'flow': {
+        if (multi) return hsvToRgb(px * 360 - t * sp * 120, 1, 1);
+        const v = 0.5 + 0.5 * Math.sin((px * 2 - t * sp) * Math.PI * 2);
+        return scale(base, 0.1 + 0.9 * v);
+      }
+      case 'clouds': {
+        const v = Math.sin(cx * 0.55 - t * sp * 1.3 * rev) + Math.sin(cy * 1.1 + t * sp * 0.8) + Math.sin((cx + cy * 2) * 0.35 + t * sp * 0.5);
+        const lvl = clamp01(0.5 + v / 4);
+        return multi ? hsvToRgb(200 + v * 70 + t * sp * 30, 0.9, 0.25 + 0.75 * lvl) : scale(base, 0.15 + 0.85 * lvl);
+      }
+      case 'peak': {
+        const a = Math.atan2((cy - center[1]) * 2.4, cx - center[0]);
+        const sweep = ((a / (Math.PI * 2) + 1 - ((t * sp * 0.45 * rev) % 1)) % 1 + 1) % 1;
+        const v = Math.pow(1 - sweep, 2.2);
+        return scale(tint(cx, cy, t * sp * 60), 0.08 + 0.92 * v);
+      }
+      case 'judgement': return hsvToRgb(t * sp * 70, 1, 1);
+      case 'breath': {
+        const cyc = t * sp * 0.35;
+        const v = 0.5 - 0.5 * Math.cos(cyc * Math.PI * 2);
+        const c = multi ? hsvToRgb(Math.floor(cyc) * 67, 1, 1) : base;
+        return scale(c, 0.05 + 0.95 * v);
+      }
+      case 'snowstep': {
         let v = 0;
-        for (const p of presses) {
+        for (const p of pressList) {
+          const age = t - p.time; if (age < 0 || age > 2.5 / sp) continue;
+          if (p.index === k.index) v = Math.max(v, 1 - (age * sp) / 2.5);
+        }
+        return scale(tint(cx, cy, t * 40), v);
+      }
+      case 'ripples': {
+        let v = 0;
+        for (const p of pressList) {
           const age = t - p.time; if (age < 0 || age > 3 / sp) continue;
           const pk = keys[p.index]; if (!pk) continue;
-          if (eff === 'reactive') { if (pk.index === k.index) v = Math.max(v, 1 - age * sp / 3); }
-          else { const d = Math.hypot(cx - (pk.x + pk.w / 2), cy - (pk.y + 0.5)); const r = age * sp * 6; v = Math.max(v, Math.max(0, 1 - Math.abs(d - r)) * (1 - age * sp / 3)); }
+          const d = Math.hypot(cx - (pk.x + pk.w / 2), (cy - (pk.y + 0.5)) * 1.2);
+          v = Math.max(v, clamp01(1 - Math.abs(d - age * sp * 6)) * (1 - (age * sp) / 3));
         }
-        return scale(base, v);
+        return scale(tint(cx, cy, t * 40), v);
+      }
+      case 'gallop': {
+        const head = ((t * sp * 0.45) % 1.3) - 0.15;
+        const d = head - px;
+        const trail = d >= 0 && d < 0.35 ? Math.pow(1 - d / 0.35, 1.6) : 0;
+        const dust = d > 0 && d < 0.5 && hash(i * 31 + Math.floor(t * sp * 12)) > 0.7 ? 0.45 : 0;
+        return scale(tint(cx, cy), Math.max(trail, dust));
+      }
+      case 'darkwave': {
+        const s = Math.sin((px * 1.6 - t * sp * 0.6) * Math.PI * 2 + cy * 0.6);
+        const v = 0.04 + 0.96 * Math.pow(clamp01(s), 6);
+        return scale(tint(cx, cy, t * 30), v);
+      }
+      case 'flowers': {
+        let best = BLACK, bv = 0;
+        const period = 2.2 / sp, slot = Math.floor(t / period);
+        for (let s = slot - 1; s <= slot; s++) {
+          for (let f = 0; f < 3; f++) {
+            const seed = s * 7 + f;
+            const fx = hash(seed * 191) * W, fy = hash(seed * 307) * H;
+            const age = (t - (s * period + f * period * 0.3)) / period; if (age < 0 || age > 1.4) continue;
+            const d = Math.hypot(cx - fx, (cy - fy) * 1.4);
+            const v = clamp01(1 - Math.abs(d - age * 3.2) / 0.9) * (1 - age / 1.4);
+            if (v > bv) { bv = v; best = hsvToRgb(hash(seed * 53) * 360, 0.85, 1); }
+          }
+        }
+        return scale(best, bv);
+      }
+      case 'meteor': {
+        let v = 0, hue = 0;
+        for (let m = 0; m < 6; m++) {
+          const life = 1.6 / sp, ph = t / life + m / 6, slot = Math.floor(ph);
+          const sx = hash(slot * 41 + m) * (W + 6) - 3;
+          const prog = (ph % 1) * (H + 5) - 1;
+          const along = (cy - prog) * -1; // kuyruk yukarıda
+          const off = Math.abs((cx - sx) - (cy - prog) * 0.9);
+          if (along >= 0 && along < 3.5 && off < 1.3) {
+            const k2 = (1 - along / 3.5) * (1 - off / 1.3);
+            if (k2 > v) { v = k2; hue = hash(slot * 17 + m) * 360; }
+          }
+        }
+        return hsvToRgb(hue, 0.55, v);
+      }
+      case 'wings': {
+        const dx = Math.abs(cx - center[0]) / (W / 2);
+        const front = (t * sp * 0.5) % 1.2;
+        const v = clamp01(1 - Math.abs(dx - front) * 4) + (dx < front ? 0.12 : 0);
+        return scale(tint(cx, cy, t * 40), clamp01(v));
+      }
+      case 'river': {
+        const lane = Math.sin(cy * 1.7) * 0.6;
+        const v = 0.5 + 0.5 * Math.sin((cx * 0.7 + lane) - t * sp * 3);
+        return scale(tint(cx + t * sp * 4, cy), 0.12 + 0.88 * Math.pow(v, 2));
+      }
+      case 'rain': {
+        const col = Math.round(cx * 2);
+        const offs = hash(col * 131) * 6;
+        const drop = (t * sp * 2 + offs) % 7;
+        const d = drop - cy;
+        return d >= 0 && d < 1.5 ? scale(tint(cx, cy), 1 - d / 1.5) : BLACK;
+      }
+      case 'leftright': {
+        const left = cx < center[0];
+        const ph = Math.floor(t * 1.1) % 2 === 0;
+        const v = left === ph ? 1 : 0.08;
+        return scale(tint(cx, cy), v);
+      }
+      case 'unity': {
+        const d = Math.abs(cx - center[0]) / (W / 2);
+        const ph = (t * 0.5) % 1;
+        const v = clamp01(1 - Math.abs(d - (1 - ph)) * 3);
+        return scale(hsvToRgb(t * 25, 0.9, 1), 0.15 + 0.85 * v);
+      }
+      case 'speedrush': {
+        const recent = pressList.filter((p) => t - p.time >= 0 && t - p.time < 2).length;
+        const level = clamp01(recent / 6);
+        const lit = (cx / W) <= 0.12 + level * 0.88;
+        return lit ? mix([40, 220, 90], [255, 40, 40], cx / W) : scale([40, 220, 90], 0.06);
       }
       default: return base;
     }

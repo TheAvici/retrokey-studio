@@ -31,10 +31,14 @@ test('her tuşun varsayılan kodu geçerli bir eylem', () => {
 
 test('efektler: her efekt 68 geçerli renk üretir', () => {
   for (const e of EFFECTS) {
-    const p = defaultProfile();
-    const frame = computeFrame({ ...p.lighting, effect: e.id }, KEYS, 1.234, [{ index: 5, time: 1 }]);
-    assert.equal(frame.length, 68);
-    for (const c of frame) assert.match(c, /^#[0-9a-f]{6}$/);
+    for (const multicolor of [false, true]) {
+      const p = defaultProfile();
+      for (const t of [0, 1.234, 9.87]) {
+        const frame = computeFrame({ ...p.lighting, effect: e.id, multicolor }, KEYS, t, [{ index: 5, time: 1 }]);
+        assert.equal(frame.length, 68);
+        for (const c of frame) assert.match(c, /^#[0-9a-f]{6}$/);
+      }
+    }
   }
   const off = computeFrame({ effect: 'off' }, KEYS, 0);
   assert.ok(off.every((c) => c === '#000000'));
@@ -73,7 +77,7 @@ test('profil: gidiş-dönüş ve doğrulama', () => {
   assert.deepEqual(profile, p);
   assert.equal(warnings.length, 0);
   const bad = normalizeProfile({ name: 'x', lighting: { effect: 'yok', speed: 99, color: 'kırmızı' }, keymap: { base: { a: 'Hayali', fn: 'KeyA' } }, settings: { pollingRate: 7 } });
-  assert.equal(bad.profile.lighting.effect, 'wave');
+  assert.equal(bad.profile.lighting.effect, 'flow');
   assert.equal(bad.profile.lighting.speed, 5);
   assert.equal(bad.profile.keymap.base.a, 'KeyA');
   assert.equal(bad.profile.keymap.base.fn, 'Fn');
@@ -124,4 +128,28 @@ test('HID tanımlayıcı çözümleyici', () => {
   const r = parseReportDescriptor(desc);
   assert.equal(r.collections[0].usagePage, 0xff00);
   assert.deepEqual(r.reports.map((x) => [x.type, x.id, x.bytes]), [['input', 6, 64], ['feature', 6, 64]]);
+});
+
+test('efektler: X68 ile aynı 20 mod, benzersiz numaralar, protokol tablosuyla eşleşir', async () => {
+  const { EFFECT_TO_MODE } = await import('../src/device/protocol/evision.js');
+  assert.equal(EFFECTS.length, 20);
+  assert.deepEqual(EFFECTS.map((e) => e.mode).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+  for (const e of EFFECTS) assert.equal(EFFECT_TO_MODE[e.id], e.mode, e.id);
+  // VGN HUB yetenekleri: birkaç örnek
+  const by = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
+  assert.deepEqual([by.static.speed, by.static.direction, by.static.color], [false, false, true]);
+  assert.deepEqual([by.judgement.color, by.judgement.multicolor, by.judgement.speed], [false, false, true]);
+  assert.equal(by.flow.direction, true);
+  assert.equal(by.off.brightness, false);
+});
+
+test('profil: eski efekt kimlikleri X68 modlarına çevrilir', () => {
+  const r = normalizeProfile({ name: 'eski', lighting: { effect: 'rainbow', brightness: 80, direction: 'up' } });
+  assert.equal(r.profile.lighting.effect, 'flow');
+  assert.equal(r.profile.lighting.multicolor, true);
+  assert.equal(r.profile.lighting.brightness, 75);
+  assert.equal(r.profile.lighting.direction, 'left');
+  assert.equal(r.warnings.length, 0);
+  assert.equal(normalizeProfile({ lighting: { effect: 'fire' } }).profile.lighting.effect, 'darkwave');
+  assert.equal(normalizeProfile({ lighting: { effect: 'wave', multicolor: true } }).profile.lighting.multicolor, false);
 });

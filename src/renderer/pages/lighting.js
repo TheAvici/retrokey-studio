@@ -1,6 +1,6 @@
 // Aydınlatma sayfası: efekt seçimi, parlaklık/hız/yön/renk, yan ışık ve tuş tuş boyama.
 import { KEYS, KEY_BY_ID, LAYOUT_WIDTH } from '../../shared/layout.js';
-import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, hexToRgb, rgbToHex } from '../../shared/effects.js';
+import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, BRIGHTNESS_STEP, hexToRgb, rgbToHex } from '../../shared/effects.js';
 import { defaultProfile } from '../../shared/profile.js';
 import { $, $$, h, esc, icon, slider, segmented, toggle, call, toast } from '../components/ui.js';
 import { colorPicker } from '../components/colorPicker.js';
@@ -45,25 +45,27 @@ const PRESETS = [
 
 /** Efekt kutucuklarındaki küçük önizleme şeridi (CSS). --c = ana renk. */
 const SPECTRUM = '#ff3b30, #ffcc00, #4cd964, #34c3eb, #3b5bff, #c13bff, #ff3b30';
+const DARK = '#1c1b19';
 const HINTS = {
-  off: 'repeating-linear-gradient(135deg, #2b2a27 0 6px, #3a3834 6px 12px)',
   static: 'var(--c)',
-  breath: 'linear-gradient(90deg, #1c1b19, var(--c) 50%, #1c1b19)',
-  spectrum: `linear-gradient(90deg, ${SPECTRUM})`,
-  wave: 'repeating-linear-gradient(90deg, #1c1b19 0, var(--c) 14px, #1c1b19 28px)',
-  rainbow: `repeating-linear-gradient(110deg, ${SPECTRUM.split(', ').slice(0, 6).map((c, i) => `${c} ${i * 8}px ${i * 8 + 8}px`).join(', ')})`,
-  reactive: 'radial-gradient(circle at 28% 50%, var(--c) 0 5px, transparent 9px), radial-gradient(circle at 70% 50%, var(--c) 0 3px, transparent 7px), #1c1b19',
-  ripple: 'repeating-radial-gradient(circle at 50% 50%, var(--c) 0 2px, #1c1b19 3px 8px)',
-  rain: 'repeating-linear-gradient(90deg, #1c1b19 0 7px, var(--c) 7px 9px, #1c1b19 9px 15px), #1c1b19',
-  stars: 'radial-gradient(circle at 15% 35%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 45% 70%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 75% 30%, var(--c) 0 2px, transparent 3px), radial-gradient(circle at 90% 75%, var(--c) 0 1.5px, transparent 2.5px), #1c1b19',
-  snake: 'linear-gradient(90deg, #1c1b19 0 35%, color-mix(in srgb, var(--c) 30%, #1c1b19) 45%, var(--c) 70%, #1c1b19 70%)',
-  scan: 'linear-gradient(90deg, #1c1b19 30%, var(--c) 50%, #1c1b19 70%)',
-  pulse: 'radial-gradient(circle at 50% 50%, #1c1b19 0 18%, var(--c) 26%, #1c1b19 38%)',
-  cross: 'linear-gradient(90deg, transparent 46%, var(--c) 46% 54%, transparent 54%), linear-gradient(0deg, transparent 38%, var(--c) 38% 62%, transparent 62%), #1c1b19',
-  spiral: `conic-gradient(from 0deg at 50% 50%, ${SPECTRUM})`,
-  fire: 'linear-gradient(0deg, #ffc83c, #e6460a 55%, #2a0500)',
-  aurora: 'linear-gradient(100deg, #10302a, #2fbf8f 30%, #2a8c9c 55%, #7a5fd0 80%, #10302a)',
-  gradient: 'linear-gradient(90deg, rgb(255,120,40), rgb(120,40,160))',
+  flow: `repeating-linear-gradient(90deg, ${DARK} 0, var(--c) 14px, ${DARK} 28px)`,
+  clouds: `radial-gradient(ellipse at 25% 40%, var(--c) 0 18%, transparent 45%), radial-gradient(ellipse at 70% 65%, color-mix(in srgb, var(--c) 70%, #fff) 0 14%, transparent 40%), ${DARK}`,
+  peak: `conic-gradient(from 90deg at 50% 50%, var(--c), ${DARK} 70%, var(--c))`,
+  judgement: `linear-gradient(90deg, ${SPECTRUM})`,
+  breath: `linear-gradient(90deg, ${DARK}, var(--c) 50%, ${DARK})`,
+  snowstep: `radial-gradient(circle at 28% 50%, var(--c) 0 5px, transparent 9px), radial-gradient(circle at 70% 50%, var(--c) 0 3px, transparent 7px), ${DARK}`,
+  ripples: `repeating-radial-gradient(circle at 50% 50%, var(--c) 0 2px, ${DARK} 3px 8px)`,
+  gallop: `linear-gradient(90deg, ${DARK} 0 30%, color-mix(in srgb, var(--c) 35%, ${DARK}) 50%, var(--c) 72%, ${DARK} 74%)`,
+  darkwave: `linear-gradient(90deg, ${DARK} 0 40%, var(--c) 55%, ${DARK} 70%)`,
+  flowers: `radial-gradient(circle at 25% 50%, #ff5fa2 0 3px, transparent 8px), radial-gradient(circle at 55% 40%, #ffd23f 0 3px, transparent 8px), radial-gradient(circle at 80% 60%, #5fd0ff 0 3px, transparent 8px), ${DARK}`,
+  meteor: `linear-gradient(115deg, ${DARK} 0 35%, #c8d8ff 48%, ${DARK} 50%, ${DARK} 62%, #ffd0ec 74%, ${DARK} 76%)`,
+  wings: `linear-gradient(90deg, var(--c), ${DARK} 30% 70%, var(--c))`,
+  river: `repeating-linear-gradient(170deg, ${DARK} 0 4px, color-mix(in srgb, var(--c) 70%, ${DARK}) 4px 7px)`,
+  rain: `repeating-linear-gradient(90deg, ${DARK} 0 7px, var(--c) 7px 9px, ${DARK} 9px 15px), ${DARK}`,
+  leftright: `linear-gradient(90deg, var(--c) 0 50%, ${DARK} 50%)`,
+  unity: `linear-gradient(90deg, #4cd964, #34c3eb 50%, #4cd964)`,
+  speedrush: `linear-gradient(90deg, #28dc5a, #ffcc00 50%, #ff2828 75%, ${DARK} 76%)`,
+  off: 'repeating-linear-gradient(135deg, #2b2a27 0 6px, #3a3834 6px 12px)',
 };
 
 /** Bir satırdaki tuş renklerinden keskin geçişli şerit üretir. */
@@ -76,7 +78,7 @@ function keyStrip(perKey, row = 2) {
   }).join(', ')})`;
 }
 
-const capsText = (e) => [e.color && 'renk', e.speed && 'hız', e.direction && 'yön'].filter(Boolean).join(' · ') || 'sabit desen';
+const capsText = (e) => [e.color && 'renk', e.multicolor && 'renkli', e.speed && 'hız', e.direction && 'yön'].filter(Boolean).join(' · ') || (e.id === 'off' ? 'ışıklar kapalı' : 'hazır desen');
 const UNDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
 const REDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>';
 const HISTORY_MAX = 50;
@@ -110,7 +112,8 @@ export default {
         <section class="card span-7 lt-effects">
           <h2>Efekt <span class="right">${EFFECTS.length} efekt</span></h2>
           <div class="tiles lt-tiles" role="radiogroup" aria-label="Işık efekti"></div>
-          <p class="hint">Önizleme yaklaşık bir canlandırmadır; gerçek efekti klavyenin kendi yazılımı üretir.</p>
+          <p class="hint">Bu liste X68'in kendi 20 ışık modudur (VGN HUB ile aynı sıra). Önizleme yaklaşık bir canlandırmadır;
+          tepkili modlarda siz yazmazken önizleme kendiliğinden tuşlara basıyormuş gibi gösterir.</p>
         </section>
 
         <section class="card span-5 lt-controls">
@@ -118,8 +121,9 @@ export default {
           <div class="lt-field"><span class="label">Parlaklık</span><div class="lt-bright"></div></div>
           <div class="lt-field lt-speed"><span class="label">Hız <em class="lt-note">bu efektte yok</em></span><div class="lt-speed-slot"></div></div>
           <div class="lt-field lt-dir"><span class="label">Yön</span><div class="lt-dir-slot"></div></div>
+          <div class="lt-field lt-multi"><div class="row between"><span class="label">Renkli mod</span><span class="lt-multi-toggle"></span></div></div>
           <div class="lt-field lt-color"><span class="label">Ana renk</span><div class="lt-color-slot"></div></div>
-          <p class="hint lt-color-none">Bu efekt kendi renk düzenini kullanır; ana renk seçilmez.</p>
+          <p class="hint lt-color-none"></p>
           <hr class="sep">
           <div class="lt-field lt-side">
             <div class="row between"><span class="label lt-side-title">Yan ışık</span><span class="lt-side-toggle"></span></div>
@@ -215,9 +219,10 @@ export default {
     // ---------- üst bilgi + durum ----------
     function renderReadout() {
       const l = L(), e = EFFECT_BY_ID[l.effect] || EFFECTS[0];
-      const parts = [`PARLAKLIK %${l.brightness}`];
+      const parts = e.brightness ? [`PARLAKLIK %${l.brightness}`] : ['IŞIKLAR KAPALI'];
       if (e.speed) parts.push(`HIZ ${l.speed}/5`);
       if (e.direction) parts.push(`YÖN ${(DIRECTIONS.find((d) => d.id === l.direction)?.name || '').toLocaleUpperCase('tr-TR')}`);
+      if (e.multicolor && l.multicolor) parts.push('RENKLİ');
       if (l.sideLight.enabled) parts.push('YAN IŞIK');
       q('.lt-eff').textContent = e.name.toLocaleUpperCase('tr-TR');
       q('.lt-params').textContent = parts.join(' · ');
@@ -245,7 +250,7 @@ export default {
     const customSw = $('.lt-tile[data-id="custom"] .lt-sw', tilesBox);
 
     // ---------- ayarlar ----------
-    const bright = slider({ min: 0, max: 100, value: L().brightness, unit: '%', onInput: (v) => setLighting((l) => { l.brightness = v; }) });
+    const bright = slider({ min: 0, max: 100, step: BRIGHTNESS_STEP, value: L().brightness, unit: '%', onInput: (v) => setLighting((l) => { l.brightness = v; }) });
     q('.lt-bright').appendChild(bright);
     const speed = slider({ min: 1, max: 5, value: L().speed, unit: '/5', onInput: (v) => setLighting((l) => { l.speed = v; }) });
     q('.lt-speed-slot').appendChild(speed);
@@ -255,6 +260,9 @@ export default {
     const dirSeg = segmented(DIRECTIONS, L().direction, (v) => setLighting((l) => { l.direction = v; }));
     q('.lt-dir-slot').appendChild(dirSeg);
     lastDir = L().direction;
+
+    const multiToggle = toggle('Gökkuşağı', !!L().multicolor, (v) => setLighting((l) => { l.multicolor = v; }));
+    q('.lt-multi-toggle').appendChild(multiToggle);
 
     const mainPicker = colorPicker({
       value: L().color,
@@ -372,8 +380,15 @@ export default {
       q('.lt-speed').classList.toggle('is-disabled', !e.speed);
       q('.lt-dir').hidden = !e.direction;
       if (l.direction !== lastDir) { lastDir = l.direction; dirSeg.set(l.direction); }
-      q('.lt-color').hidden = !e.color;
-      q('.lt-color-none').hidden = e.color;
+      const multiOn = e.multicolor && !!l.multicolor;
+      q('.lt-multi').hidden = !e.multicolor;
+      multiToggle.set(!!l.multicolor);
+      q('.lt-color').hidden = !e.color || multiOn;
+      const note = q('.lt-color-none');
+      note.hidden = e.color && !multiOn;
+      note.textContent = multiOn ? 'Renkli modda efekt gökkuşağı renklerini kullanır; tek renk için Renkli modu kapatın.'
+        : e.id === 'off' ? 'Işıklar kapalı.' : 'Bu mod kendi renk düzenini kullanır; ana renk seçilmez.';
+      bright.querySelector('input').disabled = !e.brightness;
       mainPicker.set(l.color);
       sideToggle.set(l.sideLight.enabled);
       sidePicker.set(l.sideLight.color);
