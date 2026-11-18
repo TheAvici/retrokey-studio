@@ -57,7 +57,8 @@ build/           Uygulama ikonu
 ## Komutlar
 - `npm start` — uygulamayı geliştirme modunda aç
 - `npm test` — birim testleri
-- `npm run dist` — `dist/` altına kurulum ve taşınabilir `.exe` üret
+- `npm run dist` — `dist/v<sürüm>/` altına kurulum ve taşınabilir `.exe` üret (her sürüm kendi klasöründe;
+  sürüm numarası `package.json` ve `src/shared/changelog.js`'te birlikte artırılır, git'e `v<sürüm>` etiketi konur)
 
 ## Çalışma düzeni
 - Plan `PLAN.md`'de; biten adımlar `[x]`. Her adımdan sonra `npm test` + commit.

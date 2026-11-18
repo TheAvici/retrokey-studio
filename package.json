@@ -29,7 +29,7 @@
     "appId": "local.retrokey.studio",
     "productName": "RetroKey Studio",
     "directories": {
-      "output": "dist",
+      "output": "dist/v${version}",
       "buildResources": "build"
     },
     "files": [

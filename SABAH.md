@@ -1,3 +1,8 @@
+## Sürüm klasörleri
+Her sürüm ayrı klasörde: `dist/v0.1.0` … `dist/v0.5.0`. Her birinde kurulum `.exe`, taşınabilir `.exe` ve o sürümün
+kaynak kodu (zip) var. Git'te de her sürümün etiketi var (`git checkout v0.4.0` gibi). Yeni derlemeler kendiliğinden
+`dist/v<sürüm>` klasörüne gider. (Ayrıca `surum-yedekleri/v0.2.0` eski yedek olarak duruyor.)
+
 ## 19.11.2026 — klavyeye yazma açıldı (0.5.0)
 - Senin onayınla ayar bloğu yazmaları serbest; riskli olanlar (tuş tablosu, makro, tuş tuş renk, ekran, fabrika ayarı)
   için yine sorulacak. Firmware hiçbir zaman.
