@@ -42,7 +42,7 @@
 /* Mod kutuları */
 .pg-display-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pg-display-mode { gap: 4px; }
-.pg-display-mini { display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; border-radius: 3px; border: 1.5px solid var(--line); background: #0d0d0c; overflow: hidden;
+.pg-display-mini { display: grid; place-items: center; width: 100%; aspect-ratio: 5 / 3; border-radius: 3px; border: 1.5px solid var(--line); background: #0d0d0c; overflow: hidden;
   font-family: var(--font-pixel); font-size: 20px; line-height: 1; color: #f3ead6; letter-spacing: .04em; }
 .pg-display-mini img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
 .pg-display-mini.off { background: repeating-linear-gradient(135deg, #111 0 4px, #181816 4px 8px); }

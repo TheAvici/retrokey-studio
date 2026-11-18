@@ -19,7 +19,7 @@ const manager = new DeviceManager();
 let store;
 const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
 const THEME_IDS = ['light', 'dark', 'arcade', 'arcade-night'];
-const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
+const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
 const CAPTURE = process.argv.includes('--capture');
 const START_HIDDEN = process.argv.includes('--hidden');
 let tray = null;
@@ -32,6 +32,12 @@ async function readAppSettings() {
   if (!appSettingsCache) {
     try { appSettingsCache = { ...DEFAULT_APP_SETTINGS, ...JSON.parse(await fs.readFile(settingsFile(), 'utf8')) }; }
     catch { appSettingsCache = { ...DEFAULT_APP_SETTINGS }; }
+    // Eski varsayılan (160×80 küçük uçlu tahmini) hiç değiştirilmemişse gerçek X68 ekranına (160×96, büyük uçlu) geç
+    const c = appSettingsCache;
+    if (!c.displayMigrated && c.displayWidth === 160 && c.displayHeight === 80 && c.pixelFormat === 'rgb565le') {
+      Object.assign(c, { displayHeight: 96, pixelFormat: 'rgb565be' });
+    }
+    c.displayMigrated = true;
   }
   return { ...appSettingsCache };
 }

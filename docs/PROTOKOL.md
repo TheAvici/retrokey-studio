@@ -369,5 +369,21 @@ RX: 04 1a 00 1a 00 00 00 00 | 64 01 00 …      (39 ms)
 
 - Başlık aynen yansıtılıyor; veri baytı 8 = `0x64` = **%100** (VGN HUB da %100 gösteriyordu). **DOĞRULANDI.**
 - Veri baytı 9 = `01`: anlamı bilinmiyor (şarj ya da bağlantı durumu olabilir).
-- Kablolu okumada ayar bloğunun `0x2A` baytı da `0x64` idi; pil yüzdesinin oraya da yansıtılıyor olması muhtemel (doğrulanmadı).
+- Kablolu okumada ayar bloğunun `0x2A` baytı da `0x64` idi; bu pil değil, ekran kare süresi (100 ms) çıktı (§13).
 - Uygulama: "Klavyeden oku" ayar bloğundan sonra bir kez `1A` gönderir; yanıt gelmezse pil "okunamadı" görünür, okuma yine başarılı sayılır.
+
+## 13. Ekran (LCD) — açık kaynak X68 projesinden (2026-11-18)
+
+Kaynak: `github.com/fatihacan1/vgn-x68-custom-firmware` (MIT). Kod kopyalanmadı; yalnızca bilgi alındı.
+
+- VGN'nin X68 için sunduğu tek dosya `X68-V0113固件升级.exe` bir **firmware güncelleyicidir** (ayar/ekran
+  uygulaması değil). Antivirüsler işaretliyor; bu projede de hiç çalıştırılmamış. **Bizde de çalıştırılmayacak.**
+- LCD: **160×96**, RGB565 **büyük uçlu**, satır satır; en çok **8 kare**, kare süresi 50–5000 ms.
+- Ayar bloğu: `0x21` ekran modu (`0` masaüstü/saat, `4` özel görüntü), `0x22` kare sayısı,
+  `0x2A–0x2B` kare süresi (ms, küçük uçlu). Bizim okumada `0x2A = 0x64` → 100 ms (pil değil; §12'deki tahmin yanlıştı).
+  VGN HUB'ın genel kodunda `0x21` "tarama gecikmesi" diye geçiyor; X68'e özgü kaynak öncelikli.
+- Yükleme: komut `0x21`, 56 baytlık parçalar, oturum (`01 … 02`) içinde. **İlk paket flaşta `A2000–DE000`
+  bölgesini siliyor.** Proje yüklemeyi yalnızca kendi özel firmware'iyle (CRC kontrolüyle) yapıyor; stok firmware'deki
+  zamanlamayı varsaymıyor. Yani stok X68'de ekran yüklemesi **doğrulanmamış** ve flaş yazması içeriyor.
+- Karar: Kullanıcının güvenlik kuralı (firmware/flaş yok) gereği uygulama ekrana görüntü göndermez. Önizleme ve
+  dönüştürme 160×96'ya göre çalışır. İleride denenecekse ayrı ve açık onay gerekir; risk: ekran bölgesi silinir.

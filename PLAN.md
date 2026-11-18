@@ -55,3 +55,4 @@
 - [x] Işık sayfasına "Klavyeden al" (okuma), durum yazısı sahte cihazda "Sahte cihaza uygulandı"
 - [x] VGN HUB (Chrome) incelendi: X68 mod numaraları (özel 0x13, kapalı 0x14), pil komutu 0x1A, ekran bölümü yok
 - [x] Pil seviyesi okuma (`1A`, onaylı): %100 okundu; Cihaz → Klavyeden oku tablosunda
+- [x] Ekran: 160×96, RGB565 büyük uçlu, 8 kare (açık kaynak X68 projesi); önizleme buna göre. Yükleme YAPILMADI (flaş silme içeriyor, stokta doğrulanmamış)

@@ -28,7 +28,7 @@ export class KeyboardView {
           <span class="kb-led on" data-led="pwr"><i></i>PWR</span>
         </div>
         <div class="kb-plate-text">X68 · 68 KEYS · TRI-MODE</div>
-        <div class="kb-screen" title="Klavye ekranı (önizleme)"><canvas width="160" height="80"></canvas></div>
+        <div class="kb-screen" title="Klavye ekranı (önizleme)"><canvas width="160" height="96"></canvas></div>
       </div>
       <div class="kb-deck"></div>`;
     const deck = kb.querySelector('.kb-deck');

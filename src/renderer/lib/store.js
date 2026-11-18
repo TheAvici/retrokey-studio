@@ -16,7 +16,7 @@ export const store = {
   dirty: false,
   device: null,     // getInfo() sonucu
   scan: null,       // gerçek klavye taraması
-  appSettings: { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true },
+  appSettings: { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true },
   applying: 0,
   rev: 0,           // her değişiklikte artar (kaydetme sırasında yapılan düzenlemeleri korumak için)
   switchSeq: 0,     // çalışma profili her değiştiğinde artar (yarım kalan işler yanlış profile yazmasın)

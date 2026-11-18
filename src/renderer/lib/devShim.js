@@ -12,7 +12,7 @@ let state = defaultProfile('Klavye belleği');
 let connection = 'usb';
 const battery = { level: 76, charging: true };
 const log = [];
-let settings = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
+let settings = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
 const record = (text) => { const e = { time: Date.now(), dir: 'out', text, bytes: 0 }; log.push(e); listeners.log.forEach((f) => f(e)); };
 const info = () => ({ id: 'mock', name: 'VGN X68 (Sahte cihaz)', kind: 'mock', vid: 0x320f, pid: 0x5055, firmware: 'SHIM', connection, battery: { ...battery }, writable: true, capabilities: {} });
 

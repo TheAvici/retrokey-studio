@@ -69,7 +69,7 @@ export default {
       <div class="page-grid">
         <div class="card span-12 pg-display-note">
           <span class="pg-display-note-icon">${icon('warn')}</span>
-          <p>Ekran çözünürlüğü ve görüntü biçimi henüz doğrulanmadı (varsayılan 160×80, RGB565). Ayarlar sayfasından değiştirilebilir.
+          <p>X68 ekranı 160×96 piksel, RGB565 (büyük uçlu); GIF en çok 8 kare. Bu bilgi açık kaynak bir X68 projesinden; bu klavyede henüz denenmedi.
           Gerçek klavyeye gönderme onay bekliyor; şu an sahte cihaza uygulanır.</p>
           <button class="btn sm ghost" data-goto-settings>Ayarlar</button>
         </div>

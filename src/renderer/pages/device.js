@@ -227,6 +227,7 @@ export default {
             <dt>Mac modu</dt><dd>${onOff(d.macMode)}${v('macMode')}</dd>
             <dt>Uyku süresi</dt><dd>${sleep}${v('sleepMinutes')}</dd>
             <dt>Yoklama hızı</dt><dd class="mono">${d.pollingRate ? `${d.pollingRate} Hz` : '—'}${v('pollingRate')}</dd>
+            <dt>Ekran modu</dt><dd>${d.screen ? (d.screen.mode === 4 ? `Özel görüntü · ${d.screen.frames} kare` : d.screen.mode === 0 ? 'Masaüstü (saat)' : `Kod ${d.screen.mode}`) : '—'}</dd>
             <dt>Son yazılan saat</dt><dd class="mono">${pad2(c.day)}.${pad2(c.month)} ${pad2(c.hour)}:${pad2(c.minute)}:${pad2(c.second)}</dd>
           </dl>
           <div class="params-side">

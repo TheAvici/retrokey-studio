@@ -17,6 +17,7 @@ test('x68: gerçek blok çözümlenir (dalga + çok renk + en yüksek parlaklık
   assert.equal(d.lightOn, true);
   assert.equal(d.nkro, true);
   assert.equal(d.sleepMinutes, null);
+  assert.deepEqual(d.screen, { mode: 0, frames: 0, periodMs: 100 });
   assert.equal(d.effect, 'rainbow');
   assert.equal(d.multicolor, true);
   assert.equal(d.brightnessLevel, 4);

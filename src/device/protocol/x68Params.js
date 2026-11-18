@@ -6,6 +6,8 @@
 //    renk (VGN HUB'da ayarlanan #5E01D2 okundu), Win kilidi.
 //  - VGN HUB web sürücüsünün (drive.vgnlab.com.cn) bu bloğu okuyan/yazan kodu: bayt haritası,
 //    mod numaraları, uyku süresi ve yoklama hızı tabloları. Kod kopyalanmadı, yalnızca anlamlar alındı.
+//  - fatihacan1/vgn-x68-custom-firmware (MIT): ekran alanları 0x21 ekran modu (0 masaüstü, 4 özel
+//    görüntü), 0x22 kare sayısı, 0x2A–0x2B kare süresi (ms, küçük uçlu).
 
 export const PARAMS_LEN = 64;
 
@@ -13,7 +15,8 @@ export const PARAM_OFFSET = Object.freeze({
   PROFILE: 0x00, MODE: 0x01, BRIGHTNESS: 0x02, SPEED: 0x03, DIRECTION: 0x04, MULTICOLOR: 0x05,
   RGB: 0x06, COLOR_INDEX: 0x09, SLEEP: 0x0d, COLOR_TRIGGER: 0x12, WASD_SWAP: 0x13, KRO: 0x14,
   WIN_LOCK: 0x15, POLLING: 0x16, DEFINE_GROUP: 0x19, SIDE_MODE: 0x1a, MAC_MODE: 0x1b, LIGHT_OFF: 0x1c,
-  SIDE_BRIGHTNESS: 0x1d, SIDE_SPEED: 0x1e, SIDE_MULTICOLOR: 0x1f, SIDE_COLOR: 0x20, SCAN_DELAY: 0x21,
+  SIDE_BRIGHTNESS: 0x1d, SIDE_SPEED: 0x1e, SIDE_MULTICOLOR: 0x1f, SIDE_COLOR: 0x20,
+  SCREEN_MODE: 0x21, SCREEN_FRAMES: 0x22, SCREEN_PERIOD: 0x2a, // X68'e özgü (açık kaynak X68 projesi)
   CLOCK: 0x23, RTC_FLAG: 0x29,
 });
 
@@ -84,7 +87,7 @@ export function decodeParams(bytes) {
     pollingRate: WIRE_TO_POLLING[b[O.POLLING]] ?? null,
     macMode: b[O.MAC_MODE] !== 0,
     sideLight: { mode: b[O.SIDE_MODE], brightness: b[O.SIDE_BRIGHTNESS], speed: b[O.SIDE_SPEED], multicolor: b[O.SIDE_MULTICOLOR] !== 0, colorIndex: b[O.SIDE_COLOR] },
-    scanDelay: b[O.SCAN_DELAY],
+    screen: { mode: b[O.SCREEN_MODE], frames: b[O.SCREEN_FRAMES], periodMs: b[O.SCREEN_PERIOD] | (b[O.SCREEN_PERIOD + 1] << 8) },
     kroFlag: b[O.KRO],
     clock: { second: unbcd(c[0]), minute: unbcd(c[1]), hour: unbcd(c[2]), weekday: unbcd(c[3]), day: unbcd(c[4]), month: unbcd(c[5]) },
     verified: [...USER_VERIFIED],

@@ -16,6 +16,12 @@
 - VGN HUB web sürümünde **ekran (resim/GIF) bölümü yok**; tuş çizimi de X68 için boş. Yani ekran
   protokolünü ve sağ üstteki 4 tuşu oradan öğrenemedim.
 - **Pil seviyesi** artık okunuyor (onayınla, `0x1A` sorgusu): klavyen **%100** dedi. Cihaz → "Klavyeden oku" tablosunda görünüyor.
+- **Ekran ve "virüslü" uygulama:** VGN'nin X68 için sunduğu tek dosya (`X68-V0113固件升级.exe`) bir ekran
+  uygulaması değil, **firmware güncelleyici**. Virüs programı yakalıyor; **çalıştırma**, silebilirsin.
+  Açık kaynak bir X68 projesi (`fatihacan1/vgn-x68-custom-firmware`) ekranı çözmüş: 160×96, RGB565, en çok 8 kare.
+  Ama onlar resim yüklemeyi yalnızca **kendi özel firmware'lerinde** destekliyor; normal (stok) firmware'de
+  denememişler ve yükleme komutu klavyenin flaş belleğinde bir bölgeyi siliyor. Bu yüzden ekran yüklemesini
+  yapmadım (firmware/flaş yazma kuralın gereği yasak). Ayrıntı: `docs/PROTOKOL.md` §13.
 - Klavyeye hiçbir şey **yazılmadı**; yalnızca onayladığın `05` okuma komutu kullanıldı.
 
 
@@ -86,7 +92,7 @@ Ayrıntılar ve paketlerin tam baytları: `docs/PROTOKOL.md`.
 Ekran protokolü internette hiç yok. Çözmek için iki yol:
 - **USBPcap + Wireshark** kurup resmi VGN sürücüsü resim yüklerken trafiği kaydetmek (kurulum **yönetici izni** ister → senin kararın).
 - Ya da resmi sürücü dosyasını çalıştırmadan incelemek (daha yavaş).
-Ekran çözünürlüğü de bilinmiyor; şimdilik **160×80** varsayıldı (Ayarlar'dan değiştirilebilir).
+Ekran çözünürlüğü artık biliniyor: **160×96** (açık kaynak X68 projesinden); uygulama buna göre ayarlandı.
 Klavye ekranının gerçek çözünürlüğünü biliyorsan söyle.
 
 ### 3) Senin bakman gerekenler

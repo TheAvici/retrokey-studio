@@ -4,10 +4,10 @@
 
 export const DISPLAY_DEFAULTS = {
   width: 160,
-  height: 80,
-  maxFrames: 60,       // GIF için en çok kare (tahmin)
-  minFrameDelay: 40,   // ms (25 fps)
-  pixelFormat: 'rgb565le',
+  height: 96,         // X68 LCD 160×96 (açık kaynak X68 projesi, MIT)
+  maxFrames: 8,        // X68'e yüklenen GIF en çok 8 kare (aynı kaynak)
+  minFrameDelay: 50,   // ms (cihaz 50–5000 ms kare süresi kabul ediyor)
+  pixelFormat: 'rgb565be', // satır satır, büyük uçlu
 };
 
 export const DISPLAY_MODES = [
