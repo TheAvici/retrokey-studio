@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeParams, paramsToProfilePatch } from '../src/device/protocol/x68Params.js';
-import { readX68Params, readX68Battery, assertReadOnlyPacket, isEchoReply } from '../src/device/x68Reader.js';
+import { readX68Params, readX68Battery, readX68KeyTable, assertReadOnlyPacket, isEchoReply } from '../src/device/x68Reader.js';
 import { buildPacket, CMD } from '../src/device/protocol/evision.js';
 
 // 2026-11-18'de gerçek X68'den okunan blok (docs/yedekler)
@@ -178,4 +178,17 @@ test('x68: aynı anda iki okuma başlatılamaz (ikincisi hemen reddedilir)', asy
   assert.equal(hid.written.length, 3, 'yalnızca ilk okumanın paketleri gönderildi');
   const b = await readX68Battery(hid); // ilk bitince yenisi çalışır
   assert.equal(b.level, 87);
+});
+
+test('x68: tuş tablosu okuması yalnızca 08 paketleri gönderir (kablolu 7 × 56/48)', async () => {
+  const hid = fakeHid();
+  const r = await readX68KeyTable(hid);
+  assert.ok(hid.written.every((p) => p[3] === 0x08 && p.subarray(8).every((x) => x === 0)));
+  assert.equal(hid.written.length, 7);
+  assert.equal(r.bytes.length, 384);
+  assert.equal(r.complete, true);
+  const silent = fakeHid({ reply: false });
+  const r2 = await readX68KeyTable(silent);
+  assert.equal(silent.written.length, 1, 'yanıt yoksa durur, yeniden göndermez');
+  assert.equal(r2.complete, false);
 });

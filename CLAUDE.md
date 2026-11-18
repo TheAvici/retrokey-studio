@@ -9,8 +9,9 @@ Electron ile yazılır, electron-builder ile `.exe` (kurulum + taşınabilir) ü
    feature report (set) gönderme. Gerçek cihazla yalnızca **okuma**: cihaz listeleme,
    HID tanımlayıcısı (report descriptor) okuma ve — kullanıcı 2026-11-18'de onayladı —
    `src/device/x68Reader.js` içindeki izin listesinden geçen `05` ayar bloğu okuma paketleri
-   ve `1A` pil sorgusu (kullanıcı onayı 2026-11-18).
-   Başka bir komut (03/07/1B okumaları dahil) her biri için ayrı onay ister.
+   ve `1A` pil sorgusu (kullanıcı onayı 2026-11-18) ve `08` temel katman tuş tablosu okuma
+   (kullanıcı onayı 2026-11-19).
+   Başka bir komut (03/07/1B/26 okumaları dahil) ve HER yazma komutu (01/02/06/09/15/27...) ayrı onay ister.
 2. Gerçek cihaz sürücüsündeki (`src/device/realDevice.js`) tüm yazma yöntemleri
    `WriteBlockedError` fırlatır. Bu kilit kullanıcının açık onayı olmadan kaldırılmaz.
 3. Yazma gerektiren her özellik **mock (sahte) cihaz** ile geliştirilir; denenmesi

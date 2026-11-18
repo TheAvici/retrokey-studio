@@ -1,3 +1,11 @@
+## 19.11.2026 — gerçek klavye testleri
+- **Fn testleri:** Fn+↑/↓ parlaklık, Fn+←/→ hız, Fn+Insert sonraki mod, Fn+Boşluk renk (gökkuşağı dahil) — ayar baytları
+  okumayla doğrulandı. Fn+Delete ışıkları kapatır, Fn+Win Win'i kilitler (ikisi de ayar bloğunda iz bırakmıyor),
+  Fn+PgUp/PgDn ekran görüntülerini değiştirir, Fn+\ bir şey yapmaz. Uygulamanın Fn katmanı buna göre düzeltildi.
+- **Tuş tablosu okundu (`08`, onayınla, yalnızca okuma):** 68 tuşun klavyedeki yeri bulundu. X68 tuş kodlarında
+  diğer VGN modellerinden farklı bir tür baytı (`0x20`) kullanıyor; çevirici düzeltildi.
+- **Sıradaki (açık onay gerekir):** ilk yazma testi — okunan ayar bloğunu hiç değiştirmeden geri yazmak (kablo önerilir).
+
 # Günaydın! Gece neler oldu?
 
 ## 0.3.0 (18.11.2026)

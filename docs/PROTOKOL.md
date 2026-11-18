@@ -444,3 +444,16 @@ Bilinmeyen: gecikmenin olaydan önce mi sonra mı beklendiği, bellek boyutu (ay
 
 Sonuç: 0x01, 0x02, 0x03, 0x05, 0x06–0x08 klavyede doğrulandı. Sabit renk "beyazımsı" görünürken renk baytları
 `28 28 28` idi; klavye bu değeri kendi paletine göre yorumluyor olabilir (renk yazma testinde netleşecek).
+
+## 17. Gerçek X68 tuş tablosu (2026-11-19, kullanıcı onayıyla `08` okundu, 2.4G, 15 × 24 bayt)
+
+- Okuma oturumsuz (01/02 yok) çalıştı; 360 bayt = 120 yuva. Yedek: `docs/yedekler/x68-tus-tablosu-*.json`.
+- **X68'de klavye tuşu türü `0x20`** (VGN HUB'daki diğer modellerde `0x10`): Esc = `20 00 29`, A = `20 00 04`,
+  Sol Shift = `20 02 00`, Sağ Ctrl = `20 10 00`. **Fn = `A0 01 00`** (diğerlerinde `F0 FF 01`).
+- Yuvalar satır satır: 16 Esc … 29 Backspace, 30 Insert, 32 Tab … 45 \, 46 Delete, 48 Caps … 61 Enter,
+  62 PgUp, 63 PgDn, 64 Sol Shift … 77 Sağ Shift, 78 ↑, 80 Sol Ctrl, 81 Win, 82 Sol Alt, 85 Boşluk, 89 Sağ Alt,
+  90 Fn, 92 Sağ Ctrl, 93 ←, 94 ↓, 95 →. Yuva 0–15, 31, 47, 76, 79, 91, 96–119 boş (`20 00 00`).
+- Fazladan kodlar (fiziksel tuşu yok): 60 `32` (ISO #), 65 `64` (ISO \), 83 `91`, 84 `8B`, 86 `8A`, 87 `88`, 88 `90`
+  (Japonca/Korece dil tuşları).
+- Uygulama: `X68_FACTORY_TABLE` + `slotMapFromTable` ile 68 tuşun hepsi eşleniyor (test var).
+- Medya tuşlarının X68 kodu (`0x30`?) hâlâ doğrulanmadı; tabloda medya tuşu yok.

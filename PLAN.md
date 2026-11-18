@@ -86,3 +86,5 @@
 - [x] İlk açılışta hoş geldin penceresi; ışık önizlemesi ~30 kare/sn, pencere gizliyken çizim yok
 - [x] Sürüm 0.3.0 ve Yenilikler
 - [x] 0.4.0: arayüz yeniden düzenlendi (düz paneller, sade tipografi, LCD şeritler ve kaba gölgeler kaldırıldı, az açıklama); klavye modeli korundu
+- [x] 08 tuş tablosu okundu (onaylı): X68 tuş türü 0x20, Fn A0 01 00; 68 tuşun yuvası bulundu (X68_FACTORY_TABLE)
+- [x] Fn testleri gerçek klavyede (PROTOKOL §16)
