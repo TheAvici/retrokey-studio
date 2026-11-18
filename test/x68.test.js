@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeParams, paramsToProfilePatch } from '../src/device/protocol/x68Params.js';
-import { readX68Params, assertReadOnlyPacket, isEchoReply } from '../src/device/x68Reader.js';
+import { readX68Params, readX68Battery, assertReadOnlyPacket, isEchoReply } from '../src/device/x68Reader.js';
 import { buildPacket, CMD } from '../src/device/protocol/evision.js';
 
 // 2026-11-18'de gerçek X68'den okunan blok (docs/yedekler)
@@ -155,4 +155,17 @@ test('x68: okuyucu dosyasında yazma komutu yok', async () => {
   const src = await readFile(new URL('../src/device/x68Reader.js', import.meta.url), 'utf8');
   const code = src.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.doesNotMatch(code, /WRITE_|BEGIN|CMD\.END|sendFeatureReport|getFeatureReport/);
+});
+
+test('x68: yalnızca pil okuma tek 1A paketi gönderir', async () => {
+  const hid = fakeHid();
+  const b = await readX68Battery(hid);
+  assert.equal(hid.written.length, 1);
+  assert.equal(hid.written[0][3], 0x1a);
+  assert.equal(b.level, 87);
+  assert.equal(b.mode, 'kablolu');
+  assert.equal(hid.dev.closed, true);
+  const silent = fakeHid({ reply: false });
+  assert.equal(await readX68Battery(silent), null);
+  assert.equal(silent.written.length, 1, 'yanıt yoksa tekrar göndermez');
 });

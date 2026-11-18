@@ -5,7 +5,7 @@
 import { createRequire } from 'node:module';
 import { Device, WriteBlockedError, CAPABILITIES } from './deviceApi.js';
 import { readWindowsHidCaps, describeCaps } from './winHidCaps.js';
-import { readX68Params } from './x68Reader.js';
+import { readX68Params, readX68Battery } from './x68Reader.js';
 
 export const X68_VID = 0x320f;
 export const X68_PIDS = { 0x5055: 'usb', 0x5088: '2.4g' };
@@ -58,6 +58,13 @@ export async function readParams(opts) {
   const HID = loadHid();
   if (!HID) throw new Error('node-hid yüklenemedi');
   return readX68Params(HID, opts);
+}
+
+/** Yalnızca pil yüzdesini okur (tek 1A sorgusu). */
+export async function readBattery(opts) {
+  const HID = loadHid();
+  if (!HID) throw new Error('node-hid yüklenemedi');
+  return readX68Battery(HID, opts);
 }
 
 export class RealDeviceReadOnly extends Device {

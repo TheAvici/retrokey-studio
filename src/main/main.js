@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DeviceManager } from '../device/deviceManager.js';
-import { readDescriptor, readParams } from '../device/realDevice.js';
+import { readDescriptor, readParams, readBattery } from '../device/realDevice.js';
 import { ProfileStore } from './profileStore.js';
 import { createTray } from './tray.js';
 import { serializeProfile, parseProfile, normalizeProfile } from '../shared/profile.js';
@@ -20,7 +20,7 @@ const manager = new DeviceManager();
 let store;
 const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
 const THEME_IDS = ['light', 'dark', 'arcade', 'arcade-night'];
-const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
+const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false, autoBattery: false };
 const CAPTURE = process.argv.includes('--capture');
 const START_HIDDEN = process.argv.includes('--hidden');
 let tray = null;
@@ -127,6 +127,7 @@ function wire() {
     if (typeof patch?.animations === 'boolean') next.animations = patch.animations;
     if (THEME_IDS.includes(patch?.theme)) next.theme = patch.theme;
     if (typeof patch?.closeToTray === 'boolean') next.closeToTray = patch.closeToTray;
+    if (typeof patch?.autoBattery === 'boolean') next.autoBattery = patch.autoBattery;
     if (typeof patch?.launchAtLogin === 'boolean') {
       next.launchAtLogin = patch.launchAtLogin;
       // Yalnızca kullanıcı ayarı açıp kapatınca, yalnızca paketli sürümde (geliştirmede electron.exe kaydedilmesin)
@@ -180,6 +181,7 @@ function wire() {
     } catch { /* yedek yazılamazsa okuma sonucu yine döner */ }
     return res;
   });
+  handle('device:readBattery', () => readBattery({ log: (e) => send('device:log', { time: Date.now(), real: true, ...e, text: `[X68] ${e.text}` }) }));
   // Kayıtlı ayar bloğu yedekleri (yalnızca dosya okuma; klavyeye bir şey gönderilmez)
   handle('device:listBackups', async () => {
     const dirs = [path.join(app.getPath('userData'), 'yedekler')];

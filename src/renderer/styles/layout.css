@@ -67,6 +67,8 @@
 }
 .device-chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #00000022; }
 .device-chip .dot.warn { background: var(--orange); }
+.device-chip.real { cursor: pointer; }
+.device-chip.real:hover { background: var(--panel-alt); }
 .device-chip .name { font-weight: 600; font-size: 13px; }
 .device-chip .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); }
 .battery { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; }

@@ -1,5 +1,6 @@
 // Cihaz sayfası: etkin (sahte) cihaz, gerçek klavyenin salt-okunur algılanması,
 // HID tanımlayıcısı okuma ve cihaz komut günlüğü.
+import { setReal } from '../lib/store.js';
 import { $, h, esc, icon, call, toast, modal, segmented } from '../components/ui.js';
 import { hex, hexDump, shortenPath, formatTime } from '../lib/pageHelpers.js';
 import { EFFECT_BY_ID, EFFECT_BY_MODE } from '../../shared/effects.js';
@@ -260,6 +261,7 @@ export default {
       btn.disabled = true;
       try {
         lastParams = await call(api.device.readParams());
+        setReal({ battery: lastParams.battery, mode: lastParams.mode, time: lastParams.time, noReply: !lastParams.battery });
         if (!alive) return;
         renderParams();
         renderBaseOptions(); ref('wpBase').value = 'last'; renderPlan(); loadBackups();

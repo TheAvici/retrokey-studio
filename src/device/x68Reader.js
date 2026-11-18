@@ -96,3 +96,35 @@ export async function readX68Params(HID, { log = () => {} } = {}) {
     try { await h?.close(); } catch { /* yoksay */ }
   }
 }
+
+/**
+ * Yalnızca pil yüzdesini okur (tek 1A sorgusu). Yanıt gelmezse null döner; tekrar göndermez.
+ * @returns {Promise<{level:number, flag:number, mode:string, time:number}|null>}
+ */
+export async function readX68Battery(HID, { log = () => {} } = {}) {
+  if (busy) throw new Error('Okuma zaten sürüyor');
+  const dev = findConfigInterface(await HID.devicesAsync());
+  if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
+  const bp = batteryPacket();
+  busy = true;
+  let h;
+  try {
+    h = await HID.HIDAsync.open(dev.path);
+    for (let i = 0; i < 8; i++) { const r = await h.read(15); if (!r || !r.length) break; }
+    log({ dir: 'out', text: `1A PİL · ${hex(bp.subarray(0, 8))}`, bytes: PACKET_LEN });
+    await h.write(Array.from(bp));
+    const t0 = Date.now();
+    while (Date.now() - t0 < 1000) {
+      const r = await h.read(200);
+      if (r && isEchoReply(bp, r)) {
+        log({ dir: 'in', text: `1A YANIT ${hex(r.subarray(HEADER_LEN, HEADER_LEN + 4))}`, bytes: r.length });
+        if (r[HEADER_LEN] > 100) return null;
+        return { level: r[HEADER_LEN], flag: r[HEADER_LEN + 1], mode: dev.productId === X68_WIRED_PID ? 'kablolu' : '2.4G', time: Date.now() };
+      }
+    }
+    return null; // klavye kapalı ya da uykuda olabilir (alıcı takılı ama klavye yanıt vermiyor)
+  } finally {
+    busy = false;
+    try { await h?.close(); } catch { /* yoksay */ }
+  }
+}

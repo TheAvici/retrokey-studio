@@ -2,6 +2,7 @@
 import { KEYS, KEY_BY_ID, LAYOUT_WIDTH } from '../../shared/layout.js';
 import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, BRIGHTNESS_STEP, hexToRgb, rgbToHex } from '../../shared/effects.js';
 import { defaultProfile } from '../../shared/profile.js';
+import { setReal } from '../lib/store.js';
 import { $, $$, h, esc, icon, slider, segmented, toggle, call, toast } from '../components/ui.js';
 import { colorPicker } from '../components/colorPicker.js';
 
@@ -461,6 +462,7 @@ export default {
       btn.disabled = true;
       try {
         const res = await call(api.device.readParams());
+        setReal({ battery: res.battery, mode: res.mode, time: res.time, noReply: !res.battery });
         if (!alive) return;
         pushHistory();
         setLighting((l) => Object.assign(l, res.patch.lighting));

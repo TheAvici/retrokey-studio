@@ -16,7 +16,8 @@ export const store = {
   dirty: false,
   device: null,     // getInfo() sonucu
   scan: null,       // gerçek klavye taraması
-  appSettings: { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true },
+  real: null,       // gerçek klavyeden son okunan durum {battery, mode, time} (yalnızca okuma)
+  appSettings: { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, autoBattery: false },
   applying: 0,
   rev: 0,           // her değişiklikte artar (kaydetme sırasında yapılan düzenlemeleri korumak için)
   switchSeq: 0,     // çalışma profili her değiştiğinde artar (yarım kalan işler yanlış profile yazmasın)
@@ -111,6 +112,31 @@ export const store = {
     this.emit('device');
   },
 };
+
+/** Gerçek klavyeden okunan durumu kaydeder (pil/mod). */
+export function setReal(patch) {
+  store.real = { ...(store.real || {}), ...patch };
+  store.emit('real');
+}
+
+/** Gerçek klavyenin pilini okur (tek 1A sorgusu). Yanıt yoksa null. */
+export async function readRealBattery({ quiet = true } = {}) {
+  const b = await call(api.device.readBattery(), { quiet });
+  if (b) setReal({ battery: { level: b.level, flag: b.flag }, mode: b.mode, time: b.time });
+  else setReal({ battery: null, time: Date.now(), noReply: true });
+  return b;
+}
+
+/** Yalnızca USB listesine bakar (klavyeye bir şey gönderilmez); değiştiyse 'scan' yayar. */
+export async function rescan() {
+  let s = null;
+  try { s = await call(api.device.scan(), { quiet: true }); } catch { s = null; }
+  const sig = (x) => (x ? `${x.found}|${(x.modes || []).join(',')}` : 'none');
+  const changed = sig(s) !== sig(store.scan);
+  store.scan = s;
+  if (changed) { if (!s?.found) store.real = null; store.emit('scan'); }
+  return changed;
+}
 
 export async function initStore() {
   const s = await call(api.app.getSettings(), { quiet: true }).catch(() => null);

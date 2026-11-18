@@ -4,7 +4,7 @@ import { computeFrame } from '../shared/effects.js';
 import { KeyboardView } from './components/keyboard.js';
 import { ScreenRenderer } from './components/screenRenderer.js';
 import { $, $$, h, esc, icon, call, toast, confirmBox } from './components/ui.js';
-import { store, initStore } from './lib/store.js';
+import { store, initStore, rescan, readRealBattery } from './lib/store.js';
 import { PAGES } from './pages/index.js';
 import { applyTheme } from './lib/theme.js';
 
@@ -96,20 +96,72 @@ function renderProfileSelect() {
   $('#saveBtn span').textContent = store.dirty ? 'Kaydet •' : 'Kaydet';
 }
 
+function batteryHtml(lvl, title) {
+  if (lvl == null) return `<span class="battery" title="${esc(title)}"><span class="cell"></span>—</span>`;
+  return `<span class="battery" title="${esc(title)}"><span class="cell"><span class="fill ${lvl <= 20 ? 'low' : ''}" style="width:${lvl}%"></span></span>${lvl}%</span>`;
+}
+
 function renderDeviceChip() {
-  const d = store.device;
   const chip = $('#deviceChip');
+  const scan = store.scan;
+  if (scan?.found) {
+    // Gerçek klavye takılı: bağlantı modu ve (okunduysa) gerçek pil
+    const wired = scan.modes?.includes('usb');
+    const connName = wired ? 'Kablolu' : '2.4 GHz alıcı';
+    const r = store.real;
+    const lvl = r?.battery?.level ?? null;
+    const title = lvl != null ? `Gerçek pil %${lvl} · ${new Date(r.time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} okundu · yenilemek için tıklayın`
+      : r?.noReply ? 'Klavye yanıt vermedi (kapalı ya da uykuda olabilir) · tekrar denemek için tıklayın'
+      : 'Pil henüz okunmadı · okumak için tıklayın (tek okuma komutu)';
+    chip.classList.add('real');
+    chip.title = title;
+    chip.innerHTML = `
+      <span class="dot ${r?.noReply ? 'warn' : ''}"></span>
+      <div><div class="name">VGN X68</div><div class="meta">gerçek klavye · ${connName}</div></div>
+      <span style="width:18px;height:18px;display:inline-block">${icon(wired ? 'usb' : 'wireless')}</span>
+      ${batteryHtml(lvl, title)}`;
+    return;
+  }
+  chip.classList.remove('real');
+  chip.title = '';
+  const d = store.device;
   if (!d) { chip.innerHTML = '<span class="dot warn"></span><span class="name">Cihaz yok</span>'; return; }
   const connIcon = d.connection === 'usb' ? 'usb' : d.connection === 'bt' ? 'bluetooth' : 'wireless';
-  const connName = d.connection === 'usb' ? 'Kablolu' : d.connection === 'bt' ? 'Bluetooth' : '2.4 GHz';
   const lvl = d.battery?.level ?? 0;
-  const real = store.scan?.found ? `<span class="badge teal" title="Gerçek klavye algılandı (salt-okunur)">X68 BAĞLI</span>` : '';
   chip.innerHTML = `
-    <span class="dot ${d.kind === 'mock' ? 'warn' : ''}"></span>
-    <div><div class="name">VGN X68</div><div class="meta">${d.kind === 'mock' ? 'sahte cihaz' : 'gerçek'} · ${connName}</div></div>
-    <span style="width:18px;height:18px;display:inline-block" title="${connName}">${icon(connIcon)}</span>
-    <span class="battery" title="Pil ${lvl}%${d.battery?.charging ? ' (şarj oluyor)' : ''}"><span class="cell"><span class="fill ${lvl <= 20 ? 'low' : ''}" style="width:${lvl}%"></span></span>${lvl}%</span>
-    ${real}`;
+    <span class="dot warn"></span>
+    <div><div class="name">VGN X68</div><div class="meta">sahte cihaz · klavye bağlı değil</div></div>
+    <span style="width:18px;height:18px;display:inline-block">${icon(connIcon)}</span>
+    ${batteryHtml(lvl, `Sahte cihazın pili %${lvl}`)}`;
+}
+
+let batteryBusy = false;
+async function chipClick() {
+  if (!store.scan?.found || batteryBusy) return;
+  batteryBusy = true;
+  try {
+    const b = await readRealBattery({ quiet: false });
+    toast(b ? `Klavye pili %${b.level}` : 'Klavye yanıt vermedi (kapalı ya da uykuda olabilir)', b ? 'ok' : 'warn');
+  } catch { /* bildirim call() içinde */ }
+  finally { batteryBusy = false; }
+}
+
+/** Takılıp çıkarma için 15 sn'de bir USB listesine bakar; isteğe bağlı olarak 5 dk'da bir pili okur. */
+function startDeviceWatch() {
+  let lastAuto = 0;
+  const auto = async () => {
+    if (!store.appSettings.autoBattery || !store.scan?.found || batteryBusy) return;
+    if (Date.now() - lastAuto < 5 * 60 * 1000) return;
+    lastAuto = Date.now();
+    batteryBusy = true;
+    try { await readRealBattery(); } catch { /* sessiz */ } finally { batteryBusy = false; }
+  };
+  setInterval(async () => {
+    const changed = await rescan();
+    if (changed && store.scan?.found) lastAuto = 0;
+    auto();
+  }, 15000);
+  auto();
 }
 
 async function showPage(id) {
@@ -173,12 +225,13 @@ async function main() {
   applyTheme(store.appSettings.theme);
   store.subscribe((what) => {
     if (['all', 'switched', 'saved', 'profiles', 'lighting', 'keymap', 'macros', 'display', 'settings'].includes(what)) renderProfileSelect();
-    if (['all', 'switched', 'device', 'scan'].includes(what)) renderDeviceChip();
+    if (['all', 'switched', 'device', 'scan', 'real'].includes(what)) renderDeviceChip();
     if (['all', 'switched', 'settings'].includes(what)) ctx.kb.setIndicators({ win: store.profile.settings.winLock });
     if ((what === 'switched' || what === 'all') && current) queueMicrotask(() => showPage(current.page.id));
   });
   renderProfileSelect();
   renderDeviceChip();
+  $('#deviceChip').addEventListener('click', chipClick);
   ctx.kb.setIndicators({ win: store.profile.settings.winLock });
   const info = await call(api.app.info(), { quiet: true }).catch(() => null);
   if (info) $('#ver').textContent = `v${info.version}`;
@@ -186,6 +239,7 @@ async function main() {
   try { last = localStorage.getItem('lastPage') || last; } catch { /* yok */ }
   await showPage(last);
   startLoop();
+  startDeviceWatch();
 }
 
 main();

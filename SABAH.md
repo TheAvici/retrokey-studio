@@ -1,6 +1,10 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Üst çubuk artık gerçek klavyeyi gösteriyor:** klavye (ya da alıcı) takılıysa "gerçek klavye · Kablolu/2.4 GHz" yazar;
+  çipe tıklayınca pil bir kez okunur (tek okuma komutu) ve yüzde görünür. Takılı değilse "sahte cihaz · klavye bağlı değil".
+  Takıp çıkarma 15 saniyede bir yalnızca USB listesine bakılarak fark edilir (klavyeye bir şey gönderilmez).
+  Ayar → "Pili kendiliğinden oku" açılırsa 5 dakikada bir pil okunur (varsayılan kapalı).
 - **Tuş atama ↔ X68 kodları:** VGN HUB'ın kodundan klavyenin tuş tablosunun biçimi çıktı (tuş başına 3 bayt, 128 yuva;
   temel katman `08`/`09`, Fn katmanı `26`/`27`). Uygulama artık her tuş atamasını bu koda çevirebiliyor; Tuşlar sayfasında
   seçili tuşun **"X68 kodu"** görünüyor (ör. A = 10 00 04). Fare tuşları ve ışık kısayollarının kodu henüz bilinmiyor.

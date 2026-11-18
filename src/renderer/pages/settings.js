@@ -68,6 +68,9 @@ export default {
             <label class="label">Hareket</label>
             <div data-ref="anim"></div>
             <p class="hint">Kapalıyken önizlemeler durağan gösterilir.</p>
+            <label class="label">Gerçek klavye</label>
+            <div data-ref="autoBat"></div>
+            <p class="hint">Açıkken klavye takılıysa açılışta ve 5 dakikada bir pil okunur (tek okuma komutu, ayar değişmez). Üst çubuktaki cihaza tıklayarak da okuyabilirsiniz.</p>
             <label class="label">Sistem tepsisi</label>
             <div class="stack" data-ref="tray"></div>
             <p class="hint">Tepside çalışırken pencereyi kapatmak uygulamayı kapatmaz; çıkmak için tepsi simgesine sağ tıklayıp "Çıkış" seçin.</p>
@@ -167,6 +170,10 @@ export default {
     ref('anim').appendChild(toggle('Animasyonlar', A.animations !== false, (v) => {
       store.appSettings.animations = v;
       saveApp({ animations: v });
+    }));
+    ref('autoBat').appendChild(toggle('Pili kendiliğinden oku', !!A.autoBattery, (v) => {
+      store.appSettings.autoBattery = v;
+      saveApp({ autoBattery: v });
     }));
     ref('tray').appendChild(toggle('Kapatınca tepside çalışmaya devam et', A.closeToTray !== false, (v) => {
       store.appSettings.closeToTray = v;
