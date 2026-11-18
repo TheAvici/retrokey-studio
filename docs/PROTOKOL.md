@@ -295,3 +295,21 @@ TX: 04 45 00 05 08 38 00 00 | 00 × 56     ( 8 bayt @0x38)
 | 0x16 | `00` | polling 1000 Hz (sıra doğrulanmadı) |
 | 0x23–0x28 | `16 05 00 03 18 11` | son yazılan saat (BCD) |
 | 0x2A | `64` | bilinmiyor (100: belki ekran/ışık parlaklığı ya da uyku) |
+
+### 2.4G alıcı üzerinden okuma (2026-11-18)
+
+Alıcıda (`320F:5088`) da MI_01 Col04 = `0xFF1C/0x92` var; aynı iki `05` paketi yanıtlandı.
+Kullanıcı o sırada VGN HUB web'de mor sabit renk ayarlamıştı:
+
+```
+0x00  00 06 04 01 00 00 5e 01 d2 00 00 00 00 00 00 00
+0x10  00 00 00 00 ff 00 00 00 00 00 00 00 00 00 00 00
+0x20  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0x30  00 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff
+```
+
+- Mod `06` Sabit, çok renk `00`, renk `5E 01 D2` → kullanıcının ayarladığı renk. **Renk baytları 6–8 DOĞRULANDI.**
+- Kullanıcı hız, mod ve Win kilidinin de doğru okunduğunu söyledi → `0x03` (ters hız) ve `0x15` **DOĞRULANDI**.
+- Alıcı üzerinden okumada saat alanları (`0x23–0x28`) ve `0x2A` sıfır, `0x38–0x3F` ise `ff` geldi
+  (kabloda `00`). Alıcının bu bölgeleri farklı tuttuğu ya da hiç iletmediği düşünülüyor; ışık alanları aynı.
+- Yön (`0x04`) ve yoklama hızı (`0x16`) hâlâ doğrulanmadı.

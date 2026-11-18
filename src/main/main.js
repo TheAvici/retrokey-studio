@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DeviceManager } from '../device/deviceManager.js';
 import { readDescriptor, readParams } from '../device/realDevice.js';
 import { ProfileStore } from './profileStore.js';
+import { createTray } from './tray.js';
 import { serializeProfile, parseProfile, normalizeProfile } from '../shared/profile.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,13 @@ let win;
 const manager = new DeviceManager();
 let store;
 const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
-const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true };
+const THEME_IDS = ['light', 'dark', 'arcade', 'arcade-night'];
+const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false };
+const CAPTURE = process.argv.includes('--capture');
+const START_HIDDEN = process.argv.includes('--hidden');
+let tray = null;
+let quitting = false;
+let trayHintShown = false;
 
 let appSettingsCache = null;
 let settingsWrite = Promise.resolve();
@@ -40,7 +47,17 @@ function createWindow() {
       contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
     },
   });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!(START_HIDDEN && tray)) win.show(); });
+  // Kapatınca tepside çalışmaya devam et (ayar açıksa). Çıkış tepsi menüsünden yapılır.
+  win.on('close', (e) => {
+    if (quitting || !tray || appSettingsCache?.closeToTray === false) return;
+    e.preventDefault();
+    win.hide();
+    if (!trayHintShown) {
+      trayHintShown = true;
+      tray.displayBalloon({ iconType: 'info', title: 'RetroKey Studio tepside', content: 'Uygulama arka planda çalışıyor. Açmak için simgeye tıklayın, kapatmak için sağ tık → Çıkış.' });
+    }
+  });
   const capIdx = process.argv.indexOf('--capture');
   if ((!app.isPackaged || process.env.RETROKEY_DEV_CAPTURE === '1') && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
   win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
@@ -53,7 +70,7 @@ function createWindow() {
   if (process.argv.includes('--devtools')) win.webContents.openDevTools({ mode: 'detach' });
 }
 
-/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--dark]). */
+/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--dark | --theme <id>]). */
 async function capturePages(dir) {
   try { await capturePagesInner(dir); } catch (e) { console.error(e); } finally { app.quit(); }
 }
@@ -61,7 +78,9 @@ async function capturePagesInner(dir) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await fs.mkdir(dir, { recursive: true });
   await wait(1500);
-  if (process.argv.includes('--dark')) await win.webContents.executeJavaScript("document.documentElement.dataset.theme='dark'");
+  const themeIdx = process.argv.indexOf('--theme');
+  const theme = process.argv.includes('--dark') ? 'dark' : (THEME_IDS.includes(process.argv[themeIdx + 1]) && themeIdx > 0 ? process.argv[themeIdx + 1] : null);
+  if (theme) await win.webContents.executeJavaScript(`document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.dataset.tone=${JSON.stringify(theme.endsWith('dark') || theme.endsWith('night') ? 'dark' : 'light')}`);
   const ids = await win.webContents.executeJavaScript("[...document.querySelectorAll('#nav button')].map(b => b.dataset.page)");
   for (const id of ids) {
     await win.webContents.executeJavaScript(`document.querySelector('[data-page="${id}"]').click()`);
@@ -99,7 +118,13 @@ function wire() {
     if (Number.isInteger(patch?.displayHeight) && patch.displayHeight >= 32 && patch.displayHeight <= 480) next.displayHeight = patch.displayHeight;
     if (['rgb565le', 'rgb565be'].includes(patch?.pixelFormat)) next.pixelFormat = patch.pixelFormat;
     if (typeof patch?.animations === 'boolean') next.animations = patch.animations;
-    if (['light', 'dark'].includes(patch?.theme)) next.theme = patch.theme;
+    if (THEME_IDS.includes(patch?.theme)) next.theme = patch.theme;
+    if (typeof patch?.closeToTray === 'boolean') next.closeToTray = patch.closeToTray;
+    if (typeof patch?.launchAtLogin === 'boolean') {
+      next.launchAtLogin = patch.launchAtLogin;
+      // Yalnızca kullanıcı ayarı açıp kapatınca, yalnızca paketli sürümde (geliştirmede electron.exe kaydedilmesin)
+      if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: patch.launchAtLogin, args: ['--hidden'] });
+    }
     appSettingsCache = next;
     await fs.writeFile(settingsFile(), JSON.stringify(next, null, 2), 'utf8');
     return next;
@@ -142,7 +167,7 @@ function wire() {
       await fs.mkdir(dir, { recursive: true });
       const stamp = new Date(res.time).toISOString().replace(/[:.]/g, '-');
       await fs.writeFile(path.join(dir, `x68-ayar-blogu-${stamp}.json`), JSON.stringify({
-        product: res.product, created: new Date(res.time).toISOString(), mode: 'kablolu', parametersHex: res.decoded.hex,
+        product: res.product, created: new Date(res.time).toISOString(), mode: res.mode, parametersHex: res.decoded.hex,
       }, null, 2) + '\n');
       res.backupDir = dir;
     } catch { /* yedek yazılamazsa okuma sonucu yine döner */ }
@@ -191,8 +216,24 @@ app.whenReady().then(async () => {
   store = new ProfileStore(path.join(app.getPath('userData'), 'profiles'));
   await store.init();
   wire();
+  await readAppSettings();
+  if (!CAPTURE) {
+    tray = createTray({
+      iconPath: path.join(ROOT, 'build', 'icon.png'),
+      onShow: showWindow,
+      onQuit: () => { quitting = true; app.quit(); },
+    });
+  }
   createWindow();
 });
 
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+function showWindow() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+app.on('before-quit', () => { quitting = true; });
+
+app.on('second-instance', () => showWindow());
 app.on('window-all-closed', async () => { await manager.dispose(); app.quit(); });

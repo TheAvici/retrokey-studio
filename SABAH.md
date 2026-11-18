@@ -1,5 +1,18 @@
 # Günaydın! Gece neler oldu?
 
+## Son gece (18.11.2026) — kısaca
+- **Yeni temalar:** Ayar → Tema: **Salon** (fotoğraftaki mor / nane / pembe) ve onun koyu varyasyonu **Gece Salonu**.
+  Krem ve Koyu da duruyor. Ekrandaki klavye modeli de temaya göre renkleniyor (pembe Backspace/Shift/Fn, sarı Enter, mavi sağ grup).
+- **Tuş düzeni** fotoğraftaki X68'e göre düzeltildi (sağ üstte 2×2 tuş grubu, Enter'ın yanında rozet alanı, ayrık ok tuşları).
+- **Sistem tepsisi:** pencereyi kapatınca uygulama saatin yanındaki tepsiye iner, çalışmaya devam eder.
+  Simgeye tıklayınca geri gelir; çıkmak için sağ tık → Çıkış. Ayar → "Windows açılınca tepside başlat" (varsayılan kapalı).
+- **Okuma artık 2.4G alıcıyla da çalışıyor.** VGN HUB'da ayarladığın mor (#5E01D2) sabit renk doğru okundu.
+  Renk, hız, mod, Win kilidi, parlaklık "DOĞRULANDI" olarak işaretlendi.
+- **Işık sayfasında "Klavyeden al"** düğmesi: klavyedeki ışık ayarını tek tıkla profile alır (yalnızca okuma).
+- VGN HUB web sitesini uygulama içi tarayıcıda açtım ama klavye seçme penceresi bu tarayıcıda çıkmıyor; bağlanamadım.
+- Klavyeye hiçbir şey **yazılmadı**; yalnızca onayladığın `05` okuma komutu kullanıldı.
+
+
 ## Kısaca
 VGN X68 klavyen için **RetroKey Studio** adında retro temalı bir Windows uygulaması yaptım.
 Gerçek bir `.exe` (kurulum dosyası + kurulumsuz taşınabilir sürüm). Tüm ekranlar çalışıyor.
@@ -72,15 +85,16 @@ Klavye ekranının gerçek çözünürlüğünü biliyorsan söyle.
 
 ### 3) Senin bakman gerekenler
 - Uygulamayı aç, bak: renkler ve görünüm hoşuna gidiyor mu?
-- Tuş düzeni: X68'in resmi satır satır düzenini bulamadım, standart %65 düzen kullandım
-  (sağ sütun: \` / Del / PgUp / PgDn). Klavyendeki sağ sütun farklıysa söyle, düzeltirim.
+- Tuş düzeni: gönderdiğin fotoğrafa göre düzelttim (sağ üstte 2×2 tuş grubu, Enter'ın yanında tuş yok).
+  O 4 tuşun ne yaptığını bilmiyorum; şimdilik \` / PgUp / Del / PgDn varsaydım. Uygulamada Tuşlar sayfası
+  açıkken o tuşlara basarsan modelde hangisinin yandığını görürsün; gerçek işlevlerini söylersen düzeltirim.
 - Fn kısayolları (Fn+1 = F1 vb.) tahmin; gerçek Fn katmanını okuma onayından sonra klavyeden alacağım.
 
 ### 4) Kurulacak araç
 - Zorunlu bir şey yok. (Visual Studio Build Tools **gerekmiyor**; node-hid hazır derlenmiş geliyor.)
 
 ## Sıradaki adımlar
-1. Senin onayınla salt-okuma komutları → gerçek ayarları uygulamada göstermek.
+1. ~~Salt-okuma komutları → gerçek ayarları uygulamada göstermek.~~ Yapıldı (Cihaz → Klavyeden oku, Işık → Klavyeden al).
 2. "Gerçek cihaz" sürücüsünü yazmak (sahte cihazla aynı arayüz; yazma kilidi adım adım açılır).
 3. Ekran protokolü (trafik kaydı gerekiyor).
 4. 2.4G alıcı ve Bluetooth modunda pil seviyesini okumak.

@@ -10,14 +10,18 @@ import { RealDeviceReadOnly } from '../src/device/realDevice.js';
 import { WriteBlockedError } from '../src/device/deviceApi.js';
 import { parseReportDescriptor } from '../src/device/hidDescriptor.js';
 
-test('düzen: 68 tuş, benzersiz kimlikler, her satır 16u', () => {
+test('düzen: 68 tuş, benzersiz kimlikler, X68 geometrisi (15u ana blok + sağ grup)', () => {
   assert.equal(KEY_COUNT, 68);
   assert.equal(new Set(KEYS.map((k) => k.id)).size, 68);
-  assert.equal(LAYOUT_WIDTH, 16);
+  assert.equal(LAYOUT_WIDTH, 17.25);
+  assert.deepEqual([0, 1, 2, 3, 4].map((y) => KEYS.filter((k) => k.y === y).length), [16, 16, 13, 13, 10]);
   for (let y = 0; y < 5; y++) {
-    const row = KEYS.filter((k) => k.y === y);
-    assert.equal(row.reduce((s, k) => s + k.w, 0), 16, `satır ${y}`);
+    const row = KEYS.filter((k) => k.y === y).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < row.length; i++) assert.ok(row[i].x >= row[i - 1].x + row[i - 1].w - 1e-9, `satır ${y} çakışma: ${row[i].id}`);
+    const main = row.filter((k) => k.x < 15 && !['left', 'down', 'right'].includes(k.id));
+    if (y < 4) assert.equal(main.reduce((s, k) => s + k.w, 0), 15, `satır ${y} ana blok`);
   }
+  assert.deepEqual(['grave', 'pgup', 'del', 'pgdn'].map((id) => KEYS.find((k) => k.id === id)).map((k) => [k.x, k.y]), [[15.25, 0], [16.25, 0], [15.25, 1], [16.25, 1]]);
 });
 
 test('her tuşun varsayılan kodu geçerli bir eylem', () => {

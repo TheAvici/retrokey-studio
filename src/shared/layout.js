@@ -1,11 +1,15 @@
-// VGN X68 tuş düzeni (68 tuş, %65). Konumlar "u" biriminde (1u = standart tuş).
-// Not: Satır satır resmi düzen bulunamadı; standart 68'lik 65% düzen kullanıldı.
+// VGN X68 tuş düzeni (68 tuş). Konumlar "u" biriminde (1u = standart tuş).
+// Geometri X68 ürün fotoğrafından çıkarıldı (2026-11-18): 15u ana blok, sağda 2×2 tuş grubu
+// (satır 0–1), Enter'ın sağında tuş yok (rozet alanı), ok tuşları ana bloktan ayrık.
+// Sağ üst 4 tuşun işlevi DOĞRULANMADI (` / PgUp / Del / PgDn varsayıldı; Del'de çöp kutusu simgesi var).
 // Ekran (display) sağ üstte ayrı bir modül olarak çizilir.
 
-/** @typedef {{id:string,label:string,sub?:string,x:number,y:number,w:number,h?:number,code:string,kind:'alpha'|'mod'|'accent'}} KeyDef */
+/** @typedef {{id:string,label:string,sub?:string,x:number,y:number,w:number,h?:number,code:string,kind:'alpha'|'mod'|'accent',tone?:string}} KeyDef */
 
+// Boşluk: ['_', genişlik]. tone: renk düzeni temalarında tuşun rengi (pink, yellow, blue).
+const GAP = (w) => ['_', '', w];
 const rows = [
-  // [id, label, width, code, kind, sub]
+  // [id, label, width, code, kind, sub, tone]
   [
     ['esc', 'Esc', 1, 'Escape', 'accent'],
     ['1', '1', 1, 'Digit1', 'alpha', '!'], ['2', '2', 1, 'Digit2', 'alpha', '@'],
@@ -14,8 +18,10 @@ const rows = [
     ['7', '7', 1, 'Digit7', 'alpha', '&'], ['8', '8', 1, 'Digit8', 'alpha', '*'],
     ['9', '9', 1, 'Digit9', 'alpha', '('], ['0', '0', 1, 'Digit0', 'alpha', ')'],
     ['minus', '-', 1, 'Minus', 'alpha', '_'], ['equal', '=', 1, 'Equal', 'alpha', '+'],
-    ['bksp', 'Backspace', 2, 'Backspace', 'mod'],
-    ['grave', '`', 1, 'Backquote', 'mod', '~'],
+    ['bksp', 'Backspace', 2, 'Backspace', 'mod', '', 'pink'],
+    GAP(0.25),
+    ['grave', '`', 1, 'Backquote', 'mod', '~', 'blue'],
+    ['pgup', 'PgUp', 1, 'PageUp', 'mod', '', 'blue'],
   ],
   [
     ['tab', 'Tab', 1.5, 'Tab', 'mod'],
@@ -23,8 +29,10 @@ const rows = [
     ['r', 'R', 1, 'KeyR', 'alpha'], ['t', 'T', 1, 'KeyT', 'alpha'], ['y', 'Y', 1, 'KeyY', 'alpha'],
     ['u', 'U', 1, 'KeyU', 'alpha'], ['i', 'I', 1, 'KeyI', 'alpha'], ['o', 'O', 1, 'KeyO', 'alpha'],
     ['p', 'P', 1, 'KeyP', 'alpha'], ['lbr', '[', 1, 'BracketLeft', 'alpha', '{'],
-    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|'],
-    ['del', 'Del', 1, 'Delete', 'mod'],
+    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|', 'pink'],
+    GAP(0.25),
+    ['del', 'Del', 1, 'Delete', 'mod', '', 'blue'],
+    ['pgdn', 'PgDn', 1, 'PageDown', 'mod', '', 'blue'],
   ],
   [
     ['caps', 'Caps', 1.75, 'CapsLock', 'mod'],
@@ -32,8 +40,7 @@ const rows = [
     ['f', 'F', 1, 'KeyF', 'alpha'], ['g', 'G', 1, 'KeyG', 'alpha'], ['h', 'H', 1, 'KeyH', 'alpha'],
     ['j', 'J', 1, 'KeyJ', 'alpha'], ['k', 'K', 1, 'KeyK', 'alpha'], ['l', 'L', 1, 'KeyL', 'alpha'],
     ['semi', ';', 1, 'Semicolon', 'alpha', ':'], ['quote', "'", 1, 'Quote', 'alpha', '"'],
-    ['enter', 'Enter', 2.25, 'Enter', 'accent'],
-    ['pgup', 'PgUp', 1, 'PageUp', 'mod'],
+    ['enter', 'Enter', 2.25, 'Enter', 'accent', '', 'yellow'],
   ],
   [
     ['lshift', 'Shift', 2.25, 'ShiftLeft', 'mod'],
@@ -41,36 +48,40 @@ const rows = [
     ['v', 'V', 1, 'KeyV', 'alpha'], ['b', 'B', 1, 'KeyB', 'alpha'], ['n', 'N', 1, 'KeyN', 'alpha'],
     ['m', 'M', 1, 'KeyM', 'alpha'], ['comma', ',', 1, 'Comma', 'alpha', '<'],
     ['period', '.', 1, 'Period', 'alpha', '>'], ['slash', '/', 1, 'Slash', 'alpha', '?'],
-    ['rshift', 'Shift', 1.75, 'ShiftRight', 'mod'],
+    ['rshift', 'Shift', 2.75, 'ShiftRight', 'mod', '', 'pink'],
+    GAP(0.25),
     ['up', '↑', 1, 'ArrowUp', 'mod'],
-    ['pgdn', 'PgDn', 1, 'PageDown', 'mod'],
   ],
   [
     ['lctrl', 'Ctrl', 1.25, 'ControlLeft', 'mod'],
     ['lwin', 'Win', 1.25, 'MetaLeft', 'mod'],
     ['lalt', 'Alt', 1.25, 'AltLeft', 'mod'],
     ['space', '', 6.25, 'Space', 'alpha'],
-    ['ralt', 'Alt', 1, 'AltRight', 'mod'],
-    ['fn', 'Fn', 1, 'Fn', 'accent'],
-    ['rctrl', 'Ctrl', 1, 'ControlRight', 'mod'],
+    ['ralt', 'Alt', 1.25, 'AltRight', 'mod', '', 'pink'],
+    ['fn', 'Fn', 1.25, 'Fn', 'accent', '', 'pink'],
+    ['rctrl', 'Ctrl', 1.25, 'ControlRight', 'mod', '', 'pink'],
+    GAP(0.5),
     ['left', '←', 1, 'ArrowLeft', 'mod'],
     ['down', '↓', 1, 'ArrowDown', 'mod'],
     ['right', '→', 1, 'ArrowRight', 'mod'],
   ],
 ];
 
+/** Enter'ın sağındaki tuşsuz alan (modelde rozet çizilir). */
+export const BADGE_SLOT = { x: 15.25, y: 2, w: 2 };
+
 /** @type {KeyDef[]} */
 export const KEYS = [];
 rows.forEach((row, y) => {
   let x = 0;
-  for (const [id, label, w, code, kind, sub] of row) {
-    KEYS.push({ id, label, sub, x, y, w, h: 1, code, kind, index: KEYS.length });
+  for (const [id, label, w, code, kind, sub, tone] of row) {
+    if (id !== '_') KEYS.push({ id, label, sub: sub || undefined, x, y, w, h: 1, code, kind, tone, index: KEYS.length });
     x += w;
   }
 });
 
 export const KEY_COUNT = KEYS.length; // 68
-export const LAYOUT_WIDTH = Math.max(...KEYS.map((k) => k.x + k.w)); // 16u
+export const LAYOUT_WIDTH = Math.max(...KEYS.map((k) => k.x + k.w)); // 17.25u
 export const LAYOUT_HEIGHT = rows.length; // 5u
 export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));

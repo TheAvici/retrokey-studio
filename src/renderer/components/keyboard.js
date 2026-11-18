@@ -1,5 +1,5 @@
 // Ekrandaki klavye modeli: tıklanabilir tuşlar, LED renkleri, etiketler, ekran modülü.
-import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT } from '../../shared/layout.js';
+import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT, BADGE_SLOT } from '../../shared/layout.js';
 
 export class KeyboardView {
   /**
@@ -35,7 +35,7 @@ export class KeyboardView {
     for (const k of KEYS) {
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = `key k-${k.kind}`;
+      el.className = `key k-${k.kind}${k.tone ? ` tone-${k.tone}` : ''}`;
       el.dataset.id = k.id;
       el.style.setProperty('--x', k.x);
       el.style.setProperty('--y', k.y);
@@ -56,6 +56,14 @@ export class KeyboardView {
       deck.appendChild(el);
       this.els.set(k.id, el);
     }
+    const badge = document.createElement('div');
+    badge.className = 'kb-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.style.setProperty('--x', BADGE_SLOT.x);
+    badge.style.setProperty('--y', BADGE_SLOT.y);
+    badge.style.setProperty('--w', BADGE_SLOT.w);
+    badge.innerHTML = '<span><i></i>X68</span>';
+    deck.appendChild(badge);
     window.addEventListener('pointerup', () => { this.dragging = false; });
     this.root = kb;
     this.screen = kb.querySelector('.kb-screen canvas');

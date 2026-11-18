@@ -8,6 +8,7 @@ import { buildReadChunks, CMD, PACKET_LEN, HEADER_LEN, REPORT_ID, checksum16 } f
 import { PARAMS_LEN, decodeParams, paramsToProfilePatch } from './protocol/x68Params.js';
 
 export const X68_WIRED_PID = 0x5055;
+export const X68_DONGLE_PID = 0x5088;
 export const CONFIG_USAGE_PAGE = 0xff1c;
 export const CONFIG_USAGE = 0x92;
 const REPLY_TIMEOUT_MS = 2000;
@@ -27,10 +28,11 @@ export function assertReadOnlyPacket(p) {
 export const isEchoReply = (packet, reply) => !!reply && reply.length >= HEADER_LEN + packet[4]
   && packet.subarray(0, HEADER_LEN).every((b, i) => reply[i] === b);
 
-/** Yapılandırma kanalı: kablolu X68, MI_01 Col04 (0xFF1C/0x92). */
+/** Yapılandırma kanalı MI_01 Col04 (0xFF1C/0x92): önce kablolu, yoksa 2.4G alıcı. */
 export function findConfigInterface(devices) {
-  return devices.find((d) => d.vendorId === 0x320f && d.productId === X68_WIRED_PID
-    && d.usagePage === CONFIG_USAGE_PAGE && d.usage === CONFIG_USAGE) || null;
+  const pick = (pid) => devices.find((d) => d.vendorId === 0x320f && d.productId === pid
+    && d.usagePage === CONFIG_USAGE_PAGE && d.usage === CONFIG_USAGE);
+  return pick(X68_WIRED_PID) || pick(X68_DONGLE_PID) || null;
 }
 
 const hex = (a) => Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(' ');
@@ -44,7 +46,7 @@ let busy = false;
 export async function readX68Params(HID, { log = () => {} } = {}) {
   if (busy) throw new Error('Okuma zaten sürüyor');
   const dev = findConfigInterface(await HID.devicesAsync());
-  if (!dev) throw new Error('Kablolu X68 bulunamadı. Okuma yalnızca kabloyla bağlıyken yapılır.');
+  if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
   const packets = buildReadChunks(CMD.READ_CONFIG, PARAMS_LEN, 0).map(assertReadOnlyPacket);
   busy = true;
   let h;
@@ -67,7 +69,8 @@ export async function readX68Params(HID, { log = () => {} } = {}) {
       block.push(...data);
     }
     const decoded = decodeParams(block);
-    return { time: Date.now(), product: dev.product || 'X68', decoded, patch: paramsToProfilePatch(decoded) };
+    const mode = dev.productId === X68_WIRED_PID ? 'kablolu' : '2.4G';
+    return { time: Date.now(), product: dev.product || 'X68', mode, decoded, patch: paramsToProfilePatch(decoded) };
   } finally {
     busy = false;
     try { await h?.close(); } catch { /* yoksay */ }

@@ -6,6 +6,7 @@ import { ScreenRenderer } from './components/screenRenderer.js';
 import { $, $$, h, esc, icon, call, toast, confirmBox } from './components/ui.js';
 import { store, initStore } from './lib/store.js';
 import { PAGES } from './pages/index.js';
+import { applyTheme } from './lib/theme.js';
 
 const api = window.vgn;
 
@@ -168,7 +169,7 @@ function startLoop() {
 async function main() {
   buildShell();
   try { await initStore(); } catch (e) { toast(`Başlatma hatası: ${e.message}`, 'error', 8000); }
-  document.documentElement.dataset.theme = store.appSettings.theme || 'light';
+  applyTheme(store.appSettings.theme);
   store.subscribe((what) => {
     if (['all', 'switched', 'saved', 'profiles', 'lighting', 'keymap', 'macros', 'display', 'settings'].includes(what)) renderProfileSelect();
     if (['all', 'switched', 'device', 'scan'].includes(what)) renderDeviceChip();

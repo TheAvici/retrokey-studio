@@ -1,16 +1,16 @@
 /* Klavye modeli. 1u = --u piksel. */
 .kb {
-  --u: clamp(40px, calc((100vh - 470px) / 5.6), 58px);
+  --u: min(clamp(40px, calc((100vh - 470px) / 5.6), 58px), calc((100vw - var(--nav-w) - 120px) / 18));
   --gap: calc(var(--u) * 0.06);
   position: relative;
   padding: calc(var(--u) * 0.28) calc(var(--u) * 0.32) calc(var(--u) * 0.34);
   border-radius: calc(var(--u) * 0.32);
   background:
-    linear-gradient(180deg, #f4eedf 0%, #e6dcc4 55%, #d9ceb3 100%);
+    linear-gradient(180deg, var(--kb-case-1) 0%, var(--kb-case-2) 55%, var(--kb-case-3) 100%);
   border: 2px solid var(--line);
   box-shadow:
-    inset 0 2px 0 #fffaf0,
-    inset 0 -4px 0 #c2b79b,
+    inset 0 2px 0 var(--kb-case-hi),
+    inset 0 -4px 0 var(--kb-case-lo),
     var(--kb-drop);
 }
 .stage[data-size='medium'] .kb { --u: clamp(36px, calc((100vh - 560px) / 5.6), 46px); }
@@ -21,10 +21,10 @@
 .stage[data-size='compact'] { padding-top: 10px; padding-bottom: 10px; }
 .kb-top { display: flex; align-items: center; gap: 14px; height: calc(var(--u) * 0.62); margin-bottom: calc(var(--u) * 0.16); padding: 0 calc(var(--u) * 0.08); }
 .kb-leds { display: flex; gap: 12px; }
-.kb-led { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; color: #8b836f; }
-.kb-led i { width: 7px; height: 7px; border-radius: 50%; background: #b9ae95; border: 1px solid #8b836f; }
+.kb-led { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; color: var(--kb-print); }
+.kb-led i { width: 7px; height: 7px; border-radius: 50%; background: var(--kb-led-off); border: 1px solid var(--kb-print); }
 .kb-led.on i { background: var(--orange); box-shadow: 0 0 6px var(--orange); border-color: var(--orange-dark); }
-.kb-plate-text { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: .32em; color: #a59b83; }
+.kb-plate-text { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: .32em; color: var(--kb-print-soft); }
 .kb-screen {
   margin-left: auto;
   height: 100%; aspect-ratio: 2 / 1; padding: 3px; border-radius: 5px;
@@ -37,8 +37,8 @@
   width: calc(var(--cols) * var(--u));
   height: calc(var(--rows) * var(--u));
   padding: 0; border-radius: 6px;
-  background: #2c2b28;
-  box-shadow: inset 0 0 0 3px #1c1b19, 0 0 0 2px var(--line);
+  background: var(--kb-plate);
+  box-shadow: inset 0 0 0 3px var(--kb-plate-edge), 0 0 0 2px var(--line);
 }
 
 .key {
@@ -62,7 +62,7 @@
 .cap {
   position: relative; display: block; width: 100%; height: 100%;
   border-radius: 6px;
-  border: 1.5px solid #3a3833;
+  border: 1.5px solid var(--cap-border);
   background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-top) 62%, var(--cap-side) 100%);
   box-shadow:
     inset 0 -3px 0 var(--cap-side),
@@ -71,9 +71,28 @@
   color: var(--cap-ink);
   transition: transform .06s, box-shadow .12s;
 }
-.k-alpha { --cap-top: #efe7d4; --cap-side: #d3c8ad; --cap-ink: #3b3934; }
-.k-mod { --cap-top: #a7a294; --cap-side: #8a8578; --cap-ink: #2b2a27; }
-.k-accent { --cap-top: #e0662b; --cap-side: #b84f1c; --cap-ink: #fff6ec; }
+.k-alpha { --cap-top: var(--cap-alpha-top); --cap-side: var(--cap-alpha-side); --cap-ink: var(--cap-alpha-ink); }
+.k-mod { --cap-top: var(--cap-mod-top); --cap-side: var(--cap-mod-side); --cap-ink: var(--cap-mod-ink); }
+.k-accent { --cap-top: var(--cap-accent-top); --cap-side: var(--cap-accent-side); --cap-ink: var(--cap-accent-ink); }
+/* Renk düzeni temalarında tuşa özel tonlar (X68 ürün fotoğrafındaki renk düzeni) */
+:root[data-theme^='arcade'] .tone-pink { --cap-top: var(--cap-pink-top); --cap-side: var(--cap-pink-side); --cap-ink: var(--cap-pink-ink); }
+:root[data-theme^='arcade'] .tone-yellow { --cap-top: var(--cap-yellow-top); --cap-side: var(--cap-yellow-side); --cap-ink: var(--cap-yellow-ink); }
+:root[data-theme^='arcade'] .tone-blue { --cap-top: var(--cap-blue-top); --cap-side: var(--cap-blue-side); --cap-ink: var(--cap-blue-ink); }
+
+/* Enter'ın sağındaki tuşsuz alan: özgün "X68" rozeti */
+.kb-badge {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: var(--u); padding: calc(var(--u) * 0.16) calc(var(--u) * 0.2);
+  pointer-events: none;
+}
+.kb-badge span {
+  display: flex; align-items: center; justify-content: center; height: 100%;
+  border-radius: 5px; border: 1.5px solid var(--cap-border);
+  background: var(--kb-case-1); color: var(--orange-dark);
+  font-family: var(--font-pixel); font-size: calc(var(--u) * 0.44); line-height: 1; letter-spacing: .08em;
+  box-shadow: inset 0 -2px 0 var(--kb-case-lo);
+}
+.kb-badge i { width: calc(var(--u) * 0.13); height: calc(var(--u) * 0.13); border-radius: 2px; background: var(--orange); box-shadow: calc(var(--u) * 0.17) 0 0 var(--teal); margin-right: calc(var(--u) * 0.26); flex: none; }
 .legend { position: absolute; left: 8%; top: 9%; right: 8%; bottom: 20%; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; pointer-events: none; }
 .legend .main { font-family: var(--font-ui); font-weight: 600; font-size: calc(var(--u) * 0.24); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .key.long .legend .main { font-size: calc(var(--u) * 0.17); letter-spacing: .02em; }

@@ -75,6 +75,16 @@
   --overlay: #2b2a2766;
   --kb-drop: 6px 8px 0 var(--grey-700), 0 18px 40px #0000002e;
 
+  /* Klavye modeli (fiziksel parçalar) — renk düzeni temaları bunları değiştirir */
+  --kb-case-1: #f4eedf; --kb-case-2: #e6dcc4; --kb-case-3: #d9ceb3;
+  --kb-case-hi: #fffaf0; --kb-case-lo: #c2b79b;
+  --kb-plate: #2c2b28; --kb-plate-edge: #1c1b19;
+  --kb-print: #8b836f; --kb-print-soft: #a59b83; --kb-led-off: #b9ae95;
+  --cap-border: #3a3833;
+  --cap-alpha-top: #efe7d4; --cap-alpha-side: #d3c8ad; --cap-alpha-ink: #3b3934;
+  --cap-mod-top: #a7a294; --cap-mod-side: #8a8578; --cap-mod-ink: #2b2a27;
+  --cap-accent-top: #e0662b; --cap-accent-side: #b84f1c; --cap-accent-ink: #fff6ec;
+
   --font-ui: 'Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Plex Mono', Consolas, monospace;
   --font-pixel: 'Pixel', 'Plex Mono', monospace;
@@ -118,6 +128,66 @@
   --overlay: #000000a6;
   /* Koyu zeminde koyu gölge kaybolur: daha koyu taban gölgesi + ince sıcak hale */
   --kb-drop: 6px 8px 0 #0b0b0a, 0 0 0 1px #00000066, 0 18px 44px #000000a0, 0 0 60px #e0662b14;
+}
+
+/* ===== Renk düzeni temaları (X68 "oyun salonu" renk düzeninden: mor, nane, pembe) ===== */
+:root[data-theme='arcade'] {
+  color-scheme: light;
+  --cream-50: #f7fbff; --cream-100: #e9f8f7; --cream-200: #c9efec; --cream-300: #aee3df; --cream-400: #8fd1cc;
+  --grey-300: #b6a9e6; --grey-400: #8f7fd0; --grey-500: #6f5db8; --grey-600: #4e3a96; --grey-700: #34206b;
+  --ink: #24164f; --ink-soft: #55488a;
+  --orange: #f45c9c; --orange-dark: #c4386f; --orange-soft: #ffc2db;
+  --teal: #2fb3c4; --green: #3fae7a; --red: #d23b5a;
+  --panel: #f7fbff; --panel-alt: #eef0fd; --line-soft: #c3b9ec;
+  --surface: #f1eefd; --surface-hover: #ffffff; --field: #ffffff;
+  --step-sel: #ffe0ee; --warm-bg: #fff0f6; --rec-bg: #ffd6e6;
+  --overlay: #24164f66;
+  --kb-drop: 6px 8px 0 #34206b, 0 18px 40px #34206b38;
+
+  --kb-case-1: #c4f6f8; --kb-case-2: #9fe7ec; --kb-case-3: #82d6de;
+  --kb-case-hi: #eaffff; --kb-case-lo: #62b9c3;
+  --kb-plate: #2a1b55; --kb-plate-edge: #1a1038;
+  --kb-print: #3d6f7a; --kb-print-soft: #4f8590; --kb-led-off: #8fd0d6;
+  --cap-border: #2a1b55;
+  --cap-alpha-top: #6a55b0; --cap-alpha-side: #4c3a8e; --cap-alpha-ink: #f3eeff;
+  --cap-mod-top: #aaf6f4; --cap-mod-side: #7fd6d6; --cap-mod-ink: #2a1b55;
+  --cap-accent-top: #ff86b5; --cap-accent-side: #e0598f; --cap-accent-ink: #2a1b55;
+  --cap-pink-top: #ff86b5; --cap-pink-side: #e0598f; --cap-pink-ink: #2a1b55;
+  --cap-yellow-top: #f7e463; --cap-yellow-side: #d9c23c; --cap-yellow-ink: #2a1b55;
+  --cap-blue-top: #5d7fd6; --cap-blue-side: #4361b4; --cap-blue-ink: #ffffff;
+}
+
+/* Varyasyon: aynı renklerin gece hâli (koyu mor zemin, nane seçili öğe, pembe vurgu) */
+:root[data-theme='arcade-night'] {
+  color-scheme: dark;
+  --cream-50: #f2efff; --cream-100: #8ff3ee; --cream-200: #d8d0ff; --cream-300: #b5aade; --cream-400: #7f72b8;
+  --grey-300: #6b5ca8; --grey-400: #5a4c94; --grey-500: #2c2152; --grey-600: #1a1233; --grey-700: #120c26;
+  --ink: #1d1438; --ink-soft: #3a2d68;
+  --orange: #ff6fae; --orange-dark: #d14a87; --orange-soft: #ffb3d3;
+  --teal: #4fd8e0; --green: #4cc38a; --red: #ff5c7a;
+  --bg: #1d1438; --bg-deep: #150e2b; --panel: #2a1f4d; --panel-alt: #33275c;
+  --line: #0c0719; --line-soft: #4a3d7a;
+  --text: #efeaff; --text-soft: #b5aade;
+  --shadow: 3px 3px 0 #0c0719; --shadow-sm: 2px 2px 0 #0c0719;
+  --surface: #3a2d68; --surface-hover: #46387a; --surface-ink: var(--text);
+  --field: #160f2d;
+  --sel-bg: #8ff3ee; --sel-ink: #1d1438; --sel-muted: #3a2d68; --sel-accent: #d14a87;
+  --step-sel: #43285a; --row-hover: var(--panel); --track: #4a3d7a;
+  --note-bg: #4a2342; --note-ink: var(--text); --warm-bg: #3a2240; --rec-bg: #4a2036;
+  --accent-text: #ff8fbd; --danger-text: #ff8c9c; --overlay: #000000a6;
+  --kb-drop: 6px 8px 0 #0b0716, 0 0 0 1px #00000066, 0 18px 44px #000000a0, 0 0 70px #ff6fae1f;
+
+  --kb-case-1: #4a3784; --kb-case-2: #3a2a6b; --kb-case-3: #2e2157;
+  --kb-case-hi: #6d58b0; --kb-case-lo: #22184a;
+  --kb-plate: #120c26; --kb-plate-edge: #07040f;
+  --kb-print: #8f80c8; --kb-print-soft: #7a6cb5; --kb-led-off: #4a3d7a;
+  --cap-border: #0c0719;
+  --cap-alpha-top: #3e2f78; --cap-alpha-side: #2c2059; --cap-alpha-ink: #d9d0ff;
+  --cap-mod-top: #6fe3e0; --cap-mod-side: #48b9b8; --cap-mod-ink: #1d1438;
+  --cap-accent-top: #ff6fae; --cap-accent-side: #cf4884; --cap-accent-ink: #ffffff;
+  --cap-pink-top: #ff6fae; --cap-pink-side: #cf4884; --cap-pink-ink: #ffffff;
+  --cap-yellow-top: #f2d54a; --cap-yellow-side: #c9ac2a; --cap-yellow-ink: #1d1438;
+  --cap-blue-top: #4d6fd0; --cap-blue-side: #3654aa; --cap-blue-ink: #ffffff;
 }
 
 * { box-sizing: border-box; }

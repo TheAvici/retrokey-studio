@@ -24,6 +24,7 @@ src/main/        Electron ana süreç (pencere, IPC, dosya diyalogları, profil 
   main.js        Pencere + IPC kayıtları
   preload.cjs    contextBridge ile window.vgn API'si (renderer'ın tek kapısı)
   profileStore.js Profilleri userData/profiles altında JSON olarak saklar
+  tray.js        Sistem tepsisi simgesi (kapatınca tepside çalışma)
 src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edilir)
   deviceApi.js   Ortak arayüz + doğrulama + WriteBlockedError
   mockDevice.js  Sahte cihaz: tüm özellikler bellekte çalışır
@@ -39,6 +40,7 @@ src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edil
   hidDescriptor.js HID report descriptor çözümleyici (salt okuma)
 src/renderer/    Arayüz (saf HTML/CSS/ES modülleri, derleme adımı yok)
   index.html, styles/*.css, app.js, components/*, pages/*
+  lib/theme.js   Tema listesi (Krem, Koyu, Salon, Gece Salonu); renkler styles/theme.css
 test/            node:test birim testleri (npm test)
 docs/            ARASTIRMA.md, PROTOKOL.md
 build/           Uygulama ikonu

@@ -2,7 +2,7 @@
 import { KEYS, KEY_BY_ID, LAYOUT_WIDTH } from '../../shared/layout.js';
 import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, hexToRgb, rgbToHex } from '../../shared/effects.js';
 import { defaultProfile } from '../../shared/profile.js';
-import { $, $$, h, esc, icon, slider, segmented, toggle } from '../components/ui.js';
+import { $, $$, h, esc, icon, slider, segmented, toggle, call, toast } from '../components/ui.js';
 import { colorPicker } from '../components/colorPicker.js';
 
 const TOOLS = [
@@ -89,7 +89,8 @@ export default {
   id: 'lighting', title: 'Aydınlatma', short: 'Işık', icon: 'light', subtitle: 'Efektler, renkler ve tuş tuş boyama',
 
   async mount(root, ctx) {
-    const { store, kb } = ctx;
+    const { store, kb, api } = ctx;
+    let alive = true;
     const L = () => store.profile.lighting;
     const history = { undo: [], redo: [] };
     const selection = new Set();
@@ -103,6 +104,7 @@ export default {
         <div class="card span-12 lt-head">
           <div class="lt-readout lcd" aria-live="polite"><span class="lt-eff"></span><span class="lt-params"></span></div>
           <div class="lt-status" role="status"><i></i><span></span></div>
+          <button class="btn sm lt-fromkb" type="button" title="Gerçek klavyedeki ışık ayarını okuyup buraya alır (yalnızca okuma)">${icon('download')}<span>Klavyeden al</span></button>
         </div>
 
         <section class="card span-7 lt-effects">
@@ -224,7 +226,7 @@ export default {
       const busy = pending || store.applying > 0;
       const st = q('.lt-status');
       st.dataset.state = busy ? 'busy' : 'ok';
-      $('span', st).textContent = busy ? 'Uygulanıyor…' : 'Klavyeye uygulandı';
+      $('span', st).textContent = busy ? 'Uygulanıyor…' : (store.device?.kind === 'mock' ? 'Sahte cihaza uygulandı' : 'Klavyeye uygulandı');
       st.title = store.device?.kind === 'mock' ? 'Sahte cihaz: gerçek klavyeye hiçbir şey gönderilmez.' : '';
     }
 
@@ -438,6 +440,20 @@ export default {
       },
     };
 
+    // ---------- klavyeden al (yalnızca 05 okuma) ----------
+    q('.lt-fromkb').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await call(api.device.readParams());
+        if (!alive) return;
+        pushHistory();
+        setLighting((l) => Object.assign(l, res.patch.lighting));
+        toast(`Klavyedeki ışık alındı: ${res.decoded.modeName}${res.decoded.multicolor ? '' : ` · ${res.decoded.color}`}`, 'ok');
+      } catch { /* bildirim call() içinde */ }
+      finally { if (alive) btn.disabled = false; }
+    });
+
     // ---------- ilk çizim ----------
     renderTools();
     renderHistory();
@@ -446,6 +462,7 @@ export default {
     renderStatus();
 
     return () => {
+      alive = false;
       unsub();
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointerup', onPointerUp);

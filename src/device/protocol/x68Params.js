@@ -1,7 +1,7 @@
 // X68 64 baytlık ayar bloğunun SAF çözümleyicisi (G/Ç yok).
 // Blok `05` komutuyla okunur (bkz. docs/PROTOKOL.md §10). Düzen AEON Striker kaydıyla
-// uyumlu; X68'de gözle doğrulananlar: mod (dalga), çok renk, parlaklık 4/4.
-// Diğer alanlar TAHMİNDİR ve arayüzde öyle gösterilir.
+// uyumlu. Kullanıcı X68'de doğruladı (2026-11-18): mod, çok renk, parlaklık, hız, renk (VGN HUB'da
+// ayarlanan #5E01D2 okundu), Win kilidi. Yön ve yoklama hızı hâlâ TAHMİNDİR.
 
 export const PARAMS_LEN = 64;
 
@@ -61,7 +61,7 @@ export function decodeParams(bytes) {
     pollingRate: WIRE_TO_POLLING[b[O.POLLING]] ?? null,
     kroFlag: b[O.KRO],
     clock: { second: unbcd(c[0]), minute: unbcd(c[1]), hour: unbcd(c[2]), weekday: unbcd(c[3]), day: unbcd(c[4]), month: unbcd(c[5]) },
-    verified: ['modeByte', 'multicolor', 'brightnessLevel'],
+    verified: ['modeByte', 'multicolor', 'brightnessLevel', 'speedLevel', 'color', 'winLock'],
   };
 }
 

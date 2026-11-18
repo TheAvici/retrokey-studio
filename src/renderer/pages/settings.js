@@ -1,6 +1,7 @@
 // Ayarlar sayfası: klavye ayarları (profilin parçası), uygulama ayarları ve hakkında.
 import { $, h, esc, icon, call, toast, confirmBox, slider, segmented, toggle } from '../components/ui.js';
 import { POLLING_RATES, SLEEP_OPTIONS } from '../../shared/profile.js';
+import { THEMES, applyTheme } from '../lib/theme.js';
 
 const DISPLAY_LIMITS = { min: 32, max: 480 };
 
@@ -67,6 +68,9 @@ export default {
             <label class="label">Hareket</label>
             <div data-ref="anim"></div>
             <p class="hint">Kapalıyken önizlemeler durağan gösterilir.</p>
+            <label class="label">Sistem tepsisi</label>
+            <div class="stack" data-ref="tray"></div>
+            <p class="hint">Tepside çalışırken pencereyi kapatmak uygulamayı kapatmaz; çıkmak için tepsi simgesine sağ tıklayıp "Çıkış" seçin.</p>
 
             <div class="sub-head">
               <span class="set-title">Ekran çözünürlüğü</span>
@@ -142,14 +146,35 @@ export default {
       return store.appSettings;
     }
 
-    ref('theme').appendChild(segmented([{ id: 'light', name: 'Açık' }, { id: 'dark', name: 'Koyu' }], A.theme || 'light', (v) => {
-      document.documentElement.dataset.theme = v;
+    const themeBox = ref('theme');
+    themeBox.className = 'theme-tiles';
+    const renderThemes = (cur) => {
+      themeBox.innerHTML = THEMES.map((t) => `
+        <button type="button" class="theme-tile ${t.id === cur ? 'on' : ''}" data-theme-id="${t.id}" aria-pressed="${t.id === cur}">
+          <span class="sw">${t.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+          <span class="nm">${esc(t.name)}</span>
+        </button>`).join('');
+    };
+    renderThemes(document.documentElement.dataset.theme || 'light');
+    themeBox.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-theme-id]');
+      if (!b) return;
+      const v = applyTheme(b.dataset.themeId);
+      renderThemes(v);
       store.appSettings.theme = v;
       saveApp({ theme: v });
-    }));
+    });
     ref('anim').appendChild(toggle('Animasyonlar', A.animations !== false, (v) => {
       store.appSettings.animations = v;
       saveApp({ animations: v });
+    }));
+    ref('tray').appendChild(toggle('Kapatınca tepside çalışmaya devam et', A.closeToTray !== false, (v) => {
+      store.appSettings.closeToTray = v;
+      saveApp({ closeToTray: v });
+    }));
+    ref('tray').appendChild(toggle('Windows açılınca tepside başlat', !!A.launchAtLogin, (v) => {
+      store.appSettings.launchAtLogin = v;
+      saveApp({ launchAtLogin: v });
     }));
 
     const dw = ref('dw'), dh = ref('dh'), fmt = ref('fmt');

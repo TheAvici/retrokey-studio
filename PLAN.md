@@ -39,6 +39,16 @@
   - [ ] Adım 3: `03` cihaz bilgisi oku
 - [x] Gerçek cihaz sürücüsü: okunan ayarları arayüzde gösterme + profile aktarma (Cihaz → "Klavyeden oku")
   - [x] Mod, çok renk, parlaklık kullanıcı tarafından klavyede doğrulandı
-  - [ ] Hız, yön, Win kilidi, polling: değiştirip tekrar okuyarak doğrula (klavyenin kendi Fn kısayollarıyla, yazma gerekmez)
+  - [x] Hız, renk, Win kilidi kullanıcı tarafından doğrulandı (renk: VGN HUB'da ayarlanan #5E01D2)
+  - [x] 2.4G alıcı üzerinden okuma (alıcıda da MI_01 Col04 0xFF1C/0x92 var)
+  - [ ] Yön ve yoklama hızı: değiştirip tekrar okuyarak doğrula
+  - [ ] Sağ üstteki 2×2 tuş grubunun gerçek işlevleri (` / PgUp / Del / PgDn varsayıldı)
 - [ ] Yazma: önce renk, sonra tuş atama, makro (her biri ayrı onay)
 - [ ] Ekran protokolü (resmi sürücü trafiği yakalanmadan çözülemez)
+
+## Faz 4 — Kullanıcı istekleri (2026-11-18)
+- [x] Tuş düzeni ürün fotoğrafına göre düzeltildi: 15u ana blok + sağ üstte 2×2 grup, Enter yanı rozet, ayrık oklar
+- [x] Renk düzeni temaları: "Salon" (fotoğraftaki mor/nane/pembe) ve varyasyonu "Gece Salonu"; Krem/Koyu duruyor
+- [x] Klavye modeli renkleri temaya bağlandı (tuş tonları: pembe, sarı Enter, mavi sağ grup)
+- [x] Sistem tepsisi: kapatınca tepside çalış, ikinci açılışta pencereyi geri getir, isteğe bağlı Windows açılışında başlat
+- [x] Işık sayfasına "Klavyeden al" (okuma), durum yazısı sahte cihazda "Sahte cihaza uygulandı"

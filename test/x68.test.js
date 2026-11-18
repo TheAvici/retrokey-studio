@@ -22,6 +22,19 @@ test('x68: gerçek blok çözümlenir (dalga + çok renk + en yüksek parlaklık
   assert.equal(d.pollingRate, 1000);
   assert.deepEqual(d.clock, { second: 16, minute: 5, hour: 0, weekday: 3, day: 18, month: 11 });
   assert.throws(() => decodeParams(new Uint8Array(10)), RangeError);
+  assert.deepEqual(d.verified.sort(), ['brightnessLevel', 'color', 'modeByte', 'multicolor', 'speedLevel', 'winLock']);
+});
+
+test('x68: 2.4G alıcıdan okunan blok (Sabit, #5E01D2)', () => {
+  // 2026-11-18, VGN HUB'da mor sabit renk ayarlandıktan sonra alıcıdan okundu
+  const hex = '00060401000' + '05e01d2' + '00'.repeat(11) + 'ff' + '00'.repeat(35) + 'ff'.repeat(8);
+  const d = decodeParams(Uint8Array.from(Buffer.from(hex, 'hex')));
+  assert.equal(d.modeName, 'Sabit');
+  assert.equal(d.effect, 'static');
+  assert.equal(d.multicolor, false);
+  assert.equal(d.color, '#5e01d2');
+  assert.equal(d.speedLevel, 3);
+  assert.equal(paramsToProfilePatch(d).lighting.color, '#5e01d2');
 });
 
 test('x68: profile aktarım yaması', () => {

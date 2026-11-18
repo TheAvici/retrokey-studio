@@ -24,7 +24,7 @@ export default {
           <h2>Klavyedeki ayarlar <span class="right"><span class="muted" data-ref="paramsTime"></span>
             <button class="btn sm primary" data-act="readParams">${icon('download')}<span>Klavyeden oku</span></button></span></h2>
           <div data-ref="params"></div>
-          <p class="hint">Kabloyla bağlı X68'e iki okuma paketi gönderilir; klavyede hiçbir ayar değişmez.
+          <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki okuma paketi gönderilir; klavyede hiçbir ayar değişmez.
           Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edilen alanlar; diğerleri tahmin.</p>
         </div>
 
@@ -196,9 +196,9 @@ export default {
     function renderParams() {
       const box = ref('params');
       const res = lastParams;
-      ref('paramsTime').textContent = res ? `Son okuma ${formatTime(res.time)}` : '';
+      ref('paramsTime').textContent = res ? `Son okuma ${formatTime(res.time)}${res.mode ? ` · ${res.mode}` : ''}` : '';
       if (!res) {
-        box.innerHTML = '<div class="list-empty">Henüz okunmadı. Klavyeyi kabloyla bağlayıp "Klavyeden oku"ya basın.</div>';
+        box.innerHTML = '<div class="list-empty">Henüz okunmadı. Klavyeyi kablo ya da 2.4G alıcıyla bağlayıp "Klavyeden oku"ya basın.</div>';
         return;
       }
       const d = res.decoded;
