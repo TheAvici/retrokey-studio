@@ -22,13 +22,13 @@ export default {
 
           <div class="set-row">
             <div class="set-head"><div class="set-title">Yoklama hızı</div>
-              <div class="hint">Bilgisayarın klavyeyi saniyede kaç kez sorguladığı. Kablosuz modda klavye hızı kendiliğinden düşürebilir.</div></div>
+              <div class="hint" title="Kablosuz modda klavye hızı kendiliğinden düşürebilir.">Saniyede kaç kez sorgulanacağı.</div></div>
             <div class="set-ctl" data-ref="polling"></div>
           </div>
 
           <div class="set-row">
             <div class="set-head"><div class="set-title">Uyku zamanlayıcısı</div>
-              <div class="hint">Bu süre boyunca tuşa basılmazsa ışıklar ve ekran kapanır.</div></div>
+              <div class="hint">Işıklar ve ekran bu süreden sonra kapanır.</div></div>
             <div class="set-ctl"><select class="input" data-ref="sleep" aria-label="Uyku zamanlayıcısı">
               ${SLEEP_OPTIONS.map((m) => `<option value="${m}">${m ? `${m} dakika` : 'Kapalı'}</option>`).join('')}
             </select></div>
@@ -36,26 +36,26 @@ export default {
 
           <div class="set-row">
             <div class="set-head"><div class="set-title">Debounce (titreşim süzme)</div>
-              <div class="hint">Düşük değer daha hızlı tepki verir; çift basma sorunu görürseniz artırın.</div></div>
+              <div class="hint">Çift basma görürseniz artırın.</div></div>
             <div class="set-ctl wide" data-ref="debounce"></div>
           </div>
 
           <div class="set-row">
             <div class="set-head"><div class="set-title">Windows tuşu kilidi</div>
-              <div class="hint">Oyun sırasında Win tuşunun yanlışlıkla başlat menüsünü açmasını engeller.</div></div>
+              <div class="hint">Oyunda başlat menüsünün açılmasını engeller.</div></div>
             <div class="set-ctl" data-ref="winLock"></div>
           </div>
 
           <div class="set-row">
             <div class="set-head"><div class="set-title">N-tuş geçişi (NKRO)</div>
-              <div class="hint">Aynı anda basılan tüm tuşlar algılanır. Eski BIOS ekranlarında sorun olursa kapatın.</div></div>
+              <div class="hint" title="Eski BIOS ekranlarında sorun olursa kapatın.">Aynı anda basılan tüm tuşlar algılanır.</div></div>
             <div class="set-ctl" data-ref="nkro"></div>
           </div>
 
           <div class="danger-zone">
             <div>
               <div class="set-title">Fabrika ayarlarına dön</div>
-              <div class="hint">Klavyenin belleğindeki tüm ayarları sıfırlar. Kayıtlı profilleriniz silinmez.</div>
+              <div class="hint">Klavyedeki ayarları sıfırlar; profiller silinmez.</div>
             </div>
             <button class="btn danger" data-act="factory">${icon('warn')}<span>Sıfırla</span></button>
           </div>
@@ -68,17 +68,16 @@ export default {
             <div data-ref="theme"></div>
             <label class="label">Hareket</label>
             <div data-ref="anim"></div>
-            <p class="hint">Kapalıyken önizlemeler durağan gösterilir.</p>
             <label class="label">Gerçek klavye</label>
             <div data-ref="autoBat"></div>
-            <p class="hint">Açıkken klavye takılıysa açılışta ve 5 dakikada bir pil okunur (tek okuma komutu, ayar değişmez). Üst çubuktaki cihaza tıklayarak da okuyabilirsiniz.</p>
+            <p class="hint">Açılışta ve 5 dakikada bir okunur; yalnızca okuma.</p>
             <label class="label">Sistem tepsisi</label>
             <div class="stack" data-ref="tray"></div>
-            <p class="hint">Tepside çalışırken pencereyi kapatmak uygulamayı kapatmaz; çıkmak için tepsi simgesine sağ tıklayıp "Çıkış" seçin.</p>
+            <p class="hint">Çıkmak için tepsi simgesine sağ tıklayın.</p>
 
             <div class="sub-head">
               <span class="set-title">Ekran çözünürlüğü</span>
-              <span class="badge orange" title="Klavye ekranının gerçek değerleri henüz doğrulanmadı">DENEYSEL — DOĞRULANMADI</span>
+              <span class="badge orange" title="Klavye ekranının gerçek değerleri henüz doğrulanmadı">deneysel</span>
             </div>
             <div class="res-row">
               <label><span class="label">Genişlik</span><input class="input mono" type="number" min="${DISPLAY_LIMITS.min}" max="${DISPLAY_LIMITS.max}" step="1" data-ref="dw"></label>
@@ -91,19 +90,19 @@ export default {
                 </select>
               </label>
             </div>
-            <p class="hint">Bu değerler yalnızca önizlemeyi ve görüntü dönüştürmeyi etkiler (${DISPLAY_LIMITS.min}–${DISPLAY_LIMITS.max} px). Klavye protokolü doğrulanınca kesinleşecek.</p>
+            <p class="hint">Yalnızca önizlemeyi ve dönüştürmeyi etkiler (${DISPLAY_LIMITS.min}–${DISPLAY_LIMITS.max} px).</p>
           </div>
 
           <div class="card about">
             <h2>Hakkında</h2>
             <div class="about-head">
               <span class="about-logo">${icon('logo')}</span>
-              <div><div class="about-name">RETROKEY STUDIO</div><div class="muted mono" data-ref="ver">sürüm —</div></div>
+              <div><div class="about-name">RetroKey Studio</div><div class="muted mono" data-ref="ver">sürüm —</div></div>
             </div>
             <dl class="about-facts" data-ref="facts"></dl>
-            <div class="safe">${icon('lock')}<div><b>Güvenli mod.</b> Bu sürüm gerçek klavyeye hiçbir yazma komutu göndermez; yalnızca okuma yapar (ayar bloğu ve pil). Değişiklikler sahte (bellek içi) cihaza uygulanır.</div></div>
+            <div class="safe">${icon('lock')}<div><b>Güvenli mod:</b> klavyeye yazma kilitli; yalnızca ayar bloğu ve pil okunur.</div></div>
             <button class="btn sm" type="button" data-act="whatsNew">Yenilikler</button>
-            <p class="hint">VGN X68 için resmi olmayan bir yapılandırma aracıdır; üreticiyle bağlantısı yoktur.</p>
+            <p class="hint">Resmi olmayan bir araçtır; üreticiyle bağlantısı yoktur.</p>
           </div>
         </div>
       </div>`));

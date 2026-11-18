@@ -105,7 +105,7 @@ export default {
     const wrap = h(`
       <div class="pg-lighting page-grid">
         <div class="card span-12 lt-head">
-          <div class="lt-readout lcd" aria-live="polite"><span class="lt-eff"></span><span class="lt-params"></span></div>
+          <div class="lt-readout" aria-live="polite"><span class="lt-eff"></span><span class="lt-params"></span></div>
           <div class="lt-status" role="status"><i></i><span></span></div>
           <button class="btn sm lt-fromkb" type="button" title="Gerçek klavyedeki ışık ayarını okuyup buraya alır (yalnızca okuma)">${icon('download')}<span>Klavyeden al</span></button>
         </div>
@@ -113,8 +113,7 @@ export default {
         <section class="card span-7 lt-effects">
           <h2>Efekt <span class="right">${EFFECTS.length} efekt</span></h2>
           <div class="tiles lt-tiles" role="radiogroup" aria-label="Işık efekti"></div>
-          <p class="hint">Bu liste X68'in kendi 20 ışık modudur (VGN HUB ile aynı sıra). Önizleme yaklaşık bir canlandırmadır;
-          tepkili modlarda siz yazmazken önizleme kendiliğinden tuşlara basıyormuş gibi gösterir.</p>
+          <p class="hint">X68'in kendi 20 ışık modu. Önizleme yaklaşıktır.</p>
         </section>
 
         <section class="card span-5 lt-controls">
@@ -220,12 +219,12 @@ export default {
     // ---------- üst bilgi + durum ----------
     function renderReadout() {
       const l = L(), e = EFFECT_BY_ID[l.effect] || EFFECTS[0];
-      const parts = e.brightness ? [`PARLAKLIK %${l.brightness}`] : ['IŞIKLAR KAPALI'];
-      if (e.speed) parts.push(`HIZ ${l.speed}/5`);
-      if (e.direction) parts.push(`YÖN ${(DIRECTIONS.find((d) => d.id === l.direction)?.name || '').toLocaleUpperCase('tr-TR')}`);
-      if (e.multicolor && l.multicolor) parts.push('RENKLİ');
-      if (l.sideLight.enabled) parts.push('YAN IŞIK');
-      q('.lt-eff').textContent = e.name.toLocaleUpperCase('tr-TR');
+      const parts = e.brightness ? [`Parlaklık %${l.brightness}`] : ['Işıklar kapalı'];
+      if (e.speed) parts.push(`Hız ${l.speed}/5`);
+      if (e.direction) parts.push(`Yön: ${(DIRECTIONS.find((d) => d.id === l.direction)?.name || '').toLocaleLowerCase('tr-TR')}`);
+      if (e.multicolor && l.multicolor) parts.push('Renkli');
+      if (l.sideLight.enabled) parts.push('Yan ışık açık');
+      q('.lt-eff').textContent = e.name;
       q('.lt-params').textContent = parts.join(' · ');
     }
     function renderStatus() {

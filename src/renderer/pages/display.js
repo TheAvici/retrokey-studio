@@ -69,9 +69,8 @@ export default {
       <div class="page-grid">
         <div class="card span-12 pg-display-note">
           <span class="pg-display-note-icon">${icon('warn')}</span>
-          <p>X68 ekranı 160×96 piksel, RGB565 (büyük uçlu); GIF en çok 8 kare. Bu bilgi açık kaynak bir X68 projesinden; bu klavyede henüz denenmedi.
-          Gerçek klavyeye gönderme onay bekliyor; şu an sahte cihaza uygulanır.</p>
-          <button class="btn sm ghost" data-goto-settings>Ayarlar</button>
+          <p title="160×96 piksel, RGB565 (büyük uçlu), GIF en çok 8 kare. Bilgi açık kaynak bir X68 projesinden; bu klavyede henüz denenmedi.">Ekran değişiklikleri şimdilik yalnızca sahte cihaza uygulanır; klavyeye gönderme kilitli.</p>
+          <button class="btn sm ghost" data-goto-settings>Ekran ayarları</button>
         </div>
 
         <section class="card span-7 pg-display-preview">
@@ -90,7 +89,7 @@ export default {
               <button class="btn sm icon" data-prev title="Önceki kare" aria-label="Önceki kare">${PREV_SVG}</button>
               <button class="btn sm icon primary" data-play title="Oynat / duraklat" aria-label="Oynat / duraklat">${PAUSE_SVG}</button>
               <button class="btn sm icon" data-next title="Sonraki kare" aria-label="Sonraki kare">${NEXT_SVG}</button>
-              <span class="lcd pg-display-counter" data-counter>KARE --/--</span>
+              <span class="pg-display-counter" data-counter>Kare --/--</span>
             </div>
             <div class="pg-display-compare" data-compare title="Orijinal renkler ile cihazın 16 bit (RGB565) renklerini karşılaştırın"></div>
           </div>
@@ -105,7 +104,7 @@ export default {
           <section class="card">
             <h2>Saat ve parlaklık</h2>
             <div class="pg-display-clockrow">
-              <div class="lcd pg-display-clock" data-clock aria-live="off">--:--:--</div>
+              <div class="pg-display-clock" data-clock aria-live="off">--:--:--</div>
               <button class="btn" data-sync title="Klavyenin saatini bu bilgisayarın saatine ayarla">${icon('clock')}<span>Saati eşitle</span></button>
             </div>
             <div class="pg-display-field" data-h24></div>
@@ -142,11 +141,10 @@ export default {
             <label class="label">Döndürme</label>
             <div data-rot></div>
             <label class="label">Arka plan rengi</label>
-            <div class="row pg-display-bg">
+            <div class="row pg-display-bg" title="Sığdır modundaki kenar boşluklarını ve saydam alanları doldurur">
               <div class="swatches" data-bg-swatches></div>
               <input type="color" class="pg-display-color" data-bg-color aria-label="Özel arka plan rengi" title="Özel renk">
             </div>
-            <p class="hint">Sığdır modundaki kenar boşluklarını ve saydam alanları doldurur.</p>
             <label class="label">Parlaklık</label><div data-adj="brightness"></div>
             <label class="label">Karşıtlık</label><div data-adj="contrast"></div>
             <label class="label">Doygunluk</label><div data-adj="saturation"></div>
@@ -227,8 +225,8 @@ export default {
       const anim = isImageMode() && disp().mode === 'gif' && frames.length > 1;
       const n = frames.length;
       q('[data-counter]').textContent = isImageMode() && n
-        ? `KARE ${pad2(Math.max(0, shownIdx) + 1)}/${pad2(n)}`
-        : `KARE --/--`;
+        ? `Kare ${pad2(Math.max(0, shownIdx) + 1)}/${pad2(n)}`
+        : `Kare --/--`;
       for (const b of [q('[data-prev]'), q('[data-play]'), q('[data-next]')]) b.disabled = !anim;
       q('[data-play]').innerHTML = playing ? PAUSE_SVG : icon('play');
       q('[data-play]').title = playing ? 'Duraklat' : 'Oynat';
@@ -293,7 +291,7 @@ export default {
         stat('Veri boyutu', n ? formatBytes(payloadSize(w, hh, n)) : '—', 'accent'),
       ].join('') + (mismatch
         ? `<p class="hint pg-display-warn">${icon('warn')} Kareler ${fw}×${fh} için hazırlanmış; şu anki ekran ${w}×${hh}. Doğru sonuç için görseli yeniden yükleyin.</p>`
-        : `<p class="hint">Veri boyutu, cihaza gidecek sıkıştırılmamış RGB565 bayt sayısıdır (${w}×${hh}×2 bayt × kare). En çok ${DISPLAY_DEFAULTS.maxFrames} kare, kare süresi en az ${DISPLAY_DEFAULTS.minFrameDelay} ms.</p>`);
+        : `<p class="hint">En çok ${DISPLAY_DEFAULTS.maxFrames} kare, kare süresi en az ${DISPLAY_DEFAULTS.minFrameDelay} ms. Veri boyutu sıkıştırılmamış RGB565'tir.</p>`);
       compareSeg.title = hasOrig ? '' : 'Karşılaştırma için özgün dosyanın bu oturumda yüklenmiş olması gerekir.';
     }
 

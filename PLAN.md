@@ -85,3 +85,4 @@
 - [x] Makrolar → X68 makro bloğu (x68Macros.js, saf); Makrolar sayfasında bellek kullanımı ve desteklenmeyen adım uyarısı; tuşa atamada tekrar baytı
 - [x] İlk açılışta hoş geldin penceresi; ışık önizlemesi ~30 kare/sn, pencere gizliyken çizim yok
 - [x] Sürüm 0.3.0 ve Yenilikler
+- [x] 0.4.0: arayüz yeniden düzenlendi (düz paneller, sade tipografi, LCD şeritler ve kaba gölgeler kaldırıldı, az açıklama); klavye modeli korundu

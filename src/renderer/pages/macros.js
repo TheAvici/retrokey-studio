@@ -80,7 +80,7 @@ export default {
         <h2>Makrolar <span class="right mc-count"></span></h2>
         <button class="btn primary mc-new" style="width:100%">${icon('plus')}<span>Yeni makro</span></button>
         <div class="mc-list"></div>
-        <p class="hint">Makrolar profille birlikte saklanır. Bir makroyu kullanmak için bir tuşa atayın.</p>
+        <p class="hint">Makrolar profille saklanır; kullanmak için bir tuşa atayın.</p>
         <div class="mc-x68" aria-live="polite"></div>
       </section>
       <section class="card mc-col-edit"><div class="mc-editor"></div></section>
@@ -218,14 +218,14 @@ export default {
       const m = cur();
       if (!m) {
         ed.innerHTML = `<h2 class="card-title">Makro düzenleyici</h2>
-          <div class="mc-blank">${icon('record')}<div><b>Düzenlemek için bir makro seçin</b><p class="hint">Soldan bir makro seçin ya da yeni bir makro oluşturun. Makroya tuş basma, bırakma ve bekleme adımları eklenir.</p></div></div>`;
+          <div class="mc-blank">${icon('record')}<div><b>Düzenlemek için bir makro seçin</b><p class="hint">Soldan bir makro seçin ya da yeni bir tane oluşturun.</p></div></div>`;
         return;
       }
       const recording = !!S.rec;
       ed.innerHTML = `
         <h2 class="card-title">Makro düzenleyici <span class="right mc-ed-name">${esc(m.name)}</span></h2>
         <div class="mc-top">
-          <div class="lcd mc-lcd"><span class="mc-lcd-steps"></span><span class="mc-lcd-sep">·</span><span class="mc-lcd-dur"></span></div>
+          <div class="mc-stats"><span class="mc-lcd-steps"></span><span class="mc-lcd-sep">·</span><span class="mc-lcd-dur"></span></div>
           <div class="mc-repeat">
             <label class="label">Tekrar</label>
             <div class="row">
@@ -239,7 +239,7 @@ export default {
         <div class="mc-recbar ${recording ? 'on' : ''}">
           ${recording
             ? `<button class="btn danger mc-stop">${icon('stop')}<span>Durdur</span></button>
-               <span class="mc-rec-ind"><i></i>KAYIT · tuşlara basın, bitirmek için Esc</span>`
+               <span class="mc-rec-ind"><i></i>Kaydediliyor — tuşlara basın, bitirmek için Esc</span>`
             : `<button class="btn primary mc-rec" title="Gerçek klavyede bastığınız tuşları kaydeder">${icon('record')}<span>Kaydı başlat</span></button>`}
           <span class="mc-recopts">
             <span class="mc-tg-delay"></span>
@@ -330,8 +330,8 @@ export default {
       const m = cur();
       const steps = currentSteps();
       const dur = steps.reduce((s, x) => s + (x.type === 'delay' ? x.ms : 0), 0);
-      $('.mc-lcd-steps', ed).textContent = `${String(steps.length).padStart(3, '0')}/${MAX_MACRO_STEPS} ADIM`;
-      $('.mc-lcd-dur', ed).textContent = `${fmtMs(dur).toUpperCase()}${m.repeat === 'count' && m.count > 1 ? ` ×${m.count}` : ''}`;
+      $('.mc-lcd-steps', ed).innerHTML = `<b>${steps.length}</b> / ${MAX_MACRO_STEPS} adım`;
+      $('.mc-lcd-dur', ed).textContent = `${fmtMs(dur)}${m.repeat === 'count' && m.count > 1 ? ` ×${m.count}` : ''}`;
       const scroll = box.scrollTop;
       if (!steps.length) {
         box.innerHTML = `<div class="list-empty">${S.rec ? 'Kayıt sürüyor… klavyede tuşlara basın.' : 'Adım yok. Kaydı başlatın, metinden oluşturun, “Ekle” düğmelerini kullanın ya da yukarıdaki klavyede tuşlara tıklayın.'}</div>`;

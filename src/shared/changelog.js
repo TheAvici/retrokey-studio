@@ -2,6 +2,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.4.0',
+    date: '19.11.2026',
+    title: 'Sade, yeni arayüz',
+    items: [
+      'Arayüz baştan düzenlendi: düz paneller, yumuşak gölgeler, sakin başlıklar ve daha az açıklama metni.',
+      'Yan menü ve başlık çubuğu sadeleşti; "Güvenli mod — yalnızca okuma" küçük bir not olarak üstte.',
+      'Düğmeler, kaydırıcılar, anahtarlar ve seçim kutuları modern, tutarlı görünümde; dört temada da.',
+      'Klavye modeli ve renkleri aynen korundu.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '18.11.2026',
     title: 'Fotoğraftaki X68',

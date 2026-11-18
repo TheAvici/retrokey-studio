@@ -64,7 +64,7 @@ export default {
       <section class="span-7 card km-picker">
         <h2>Eylem seç <span class="right km-picker-target"></span></h2>
         <div class="km-search">
-          <span class="km-search-ico">${icon('select')}</span>
+          <span class="km-search-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span>
           <input class="input" type="search" placeholder="Eylem ara… (ör. ses, F5, makro)" aria-label="Eylem ara">
         </div>
         <div class="km-tabs" role="tablist"></div>
@@ -182,7 +182,7 @@ export default {
       $('.km-picker-target', root).textContent = id ? layerKeyName(KEY_BY_ID[id], layer) : '';
       $('.km-picker', root).classList.toggle('locked', !id || isLocked(id));
       if (!id) {
-        body.innerHTML = `<div class="km-empty">${icon('pointer')}<div><b>Bir tuş seçin</b><p class="hint">Yukarıdaki klavyede bir tuşa tıklayın${prefs.physical ? ' veya gerçek klavyede tuşa basın' : ''}. Sonra sağdaki listeden yeni eylemini seçin.</p></div></div>`;
+        body.innerHTML = `<div class="km-empty">${icon('pointer')}<div><b>Bir tuş seçin</b><p class="hint">Yukarıdaki klavyede bir tuşa tıklayın${prefs.physical ? ' ya da gerçek klavyede basın' : ''}, sonra sağdan yeni eylemini seçin.</p></div></div>`;
         return;
       }
       const key = KEY_BY_ID[id];
@@ -193,7 +193,7 @@ export default {
       if (isLocked(id)) {
         body.innerHTML = `
           <div class="km-keyhead"><span class="km-cap">${esc(keyName(key))}</span><div><b>${esc(layerKeyName(key, layer))}</b><div class="muted mono">fn</div></div></div>
-          <div class="km-note">${icon('lock')}<span>Fn tuşu katman değiştiricidir ve sabittir. Değiştirilirse Fn katmanına erişilemez; bu yüzden düzenlenemez.</span></div>`;
+          <div class="km-note">${icon('lock')}<span>Fn tuşu katman değiştiricidir; Fn katmanına erişim için sabit kalır.</span></div>`;
         return;
       }
       body.innerHTML = `
@@ -285,7 +285,7 @@ export default {
       seg.set(prefs.layer);
       $('.km-layer-hint', root).textContent = prefs.layer === 'base'
         ? 'Tuşa normal basıldığında ne olacağını belirler.'
-        : 'Fn basılı tutulurken tuşa basıldığında ne olacağını belirler. Tuşların üstünde Fn ile yaptıkları gösterilir.';
+        : 'Fn basılıyken tuşa basıldığında ne olacağını belirler.';
       renderLegends();
       renderKeyPanel();
       renderActions();

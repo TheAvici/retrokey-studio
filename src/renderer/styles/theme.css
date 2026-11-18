@@ -37,45 +37,72 @@
   --green: #5f8a4e;
   --red: #b3412f;
 
-  /* Anlamsal belirteçler */
-  --bg: var(--cream-200);
-  --bg-deep: var(--cream-300);
-  --panel: var(--cream-50);
-  --panel-alt: var(--cream-100);
-  --line: var(--grey-700);
-  --line-soft: var(--cream-400);
+  /* Anlamsal belirteçler — düz yüzeyler, ince çizgiler, yumuşak gölge */
+  --bg: #efe9dd;                      /* içerik zemini */
+  --bg-deep: #e7e0d1;
+  --chrome: #e5ddcc;                  /* başlık çubuğu + sol menü */
+  --chrome-ink: #2b2a27;
+  --chrome-soft: #6f6a5e;
+  --chrome-hover: #dbd2bf;
+  --chrome-line: #d3c9b4;
+  --chrome-active: #f8f5ee;
+  --panel: #fbf9f4;                   /* kart */
+  --panel-alt: #f4f0e6;               /* kart içi gömülü alan */
+  --line: #ddd5c3;                    /* 1px kart/kutu çizgisi */
+  --line-strong: #cbc1ab;             /* denetim çizgisi */
+  --line-soft: #e9e3d6;               /* iç ayraç */
   --text: var(--ink);
-  --text-soft: var(--ink-soft);
+  --text-soft: #6b665a;
   --accent: var(--orange);
+  --accent-hover: #cf5a22;
   --accent-ink: #ffffff;
-  --focus: var(--teal);
-  --shadow: 3px 3px 0 var(--grey-700);
-  --shadow-sm: 2px 2px 0 var(--grey-700);
-  --radius: 6px;
-  --radius-sm: 4px;
+  --accent-tint: #e0662b1c;
+  --focus: var(--orange);
+  --ring: 0 0 0 3px #e0662b40;
+  --shadow: 0 1px 2px #2b2a270d, 0 1px 1px #2b2a270a;
+  --shadow-sm: 0 1px 1px #2b2a2710;
+  --shadow-pop: 0 18px 48px #2b2a2733, 0 2px 8px #2b2a271a;
+  --radius: 10px;
+  --radius-sm: 7px;
 
   /* Bileşen belirteçleri (koyu temada yeniden tanımlanır) */
-  --surface: var(--cream-100);        /* kabarık denetim: düğme, segment, çip */
-  --surface-hover: #fffaf0;
+  --surface: #fffdf8;                 /* ikincil düğme, segment, çip */
+  --surface-hover: #f4efe4;
   --surface-ink: var(--ink);
-  --field: #fffdf7;                   /* metin kutusu zemini */
-  --sel-bg: var(--grey-700);          /* seçili öğe (segment, liste, sekme) */
-  --sel-ink: var(--cream-50);
-  --sel-muted: var(--cream-300);
-  --sel-accent: var(--orange-soft);
-  --step-sel: #fbe3d4;                /* seçili makro adımı */
-  --row-hover: var(--cream-50);
-  --track: var(--cream-300);          /* boş kaydırıcı/anahtar/ilerleme yolu */
-  --note-bg: var(--orange-soft);      /* turuncu bilgi kutusu */
+  --field: #fffdf9;                   /* metin kutusu zemini */
+  --knob: #ffffff;                    /* kaydırıcı/anahtar topuzu */
+  --seg-bg: var(--track);             /* segment zemini / seçili segment */
+  --seg-on: var(--panel);
+  --sel-bg: #f6e4d6;                  /* seçili öğe (liste, sekme) */
+  --sel-ink: var(--ink);
+  --sel-muted: #6b665a;
+  --sel-accent: var(--orange-dark);
+  --step-sel: #fbebdf;                /* seçili makro adımı */
+  --row-hover: #f4efe4;
+  --track: #e2dacb;                   /* boş kaydırıcı/anahtar/ilerleme yolu */
+  --note-bg: #fbefe4;                 /* bilgi kutusu */
   --note-ink: var(--ink);
-  --warm-bg: #fbeee0;                 /* uyarı/bırakma alanı zemini */
-  --rec-bg: #f6d9cc;                  /* kayıt sürüyor zemini */
-  --accent-text: var(--orange-dark);  /* zemin üstünde turuncu yazı */
+  --warm-bg: #fbf0e5;                 /* uyarı/bırakma alanı zemini */
+  --rec-bg: #f8e3da;                  /* kayıt sürüyor zemini */
+  --accent-text: var(--orange-dark);  /* zemin üstünde vurgu yazısı */
   --danger-text: var(--red);
-  --overlay: #2b2a2766;
-  --kb-drop: 6px 8px 0 var(--grey-700), 0 18px 40px #0000002e;
+  --danger-tint: #b3412f17;
+  --ok-text: #4a733b;
+  --ok-tint: #5f8a4e1f;
+  --info-text: #3e5a69;
+  --info-tint: #4c6a7a1c;
+  --overlay: #2b2a2752;
+  --term-bg: #23221f;                 /* komut günlüğü / ham veri */
+  --term-ink: #e6dfcd;
+  --term-dim: #8f8877;
+  --term-out: #f0a36f;
+  --term-in: #8fc4dc;
+  --stage-bg: #e8e1d3;
+  --stage-glow: #f5f1e8;
+  --kb-outline: var(--grey-700);
+  --kb-drop: 0 2px 3px #2b2a2724, 0 18px 36px -10px #2b2a2766;
 
-  /* Klavye modeli — Krem/Koyu temada beyaz X68 renk düzeni (beyaz harfler, bej yan tuşlar,
+/* Klavye modeli — Krem/Koyu temada beyaz X68 renk düzeni (beyaz harfler, bej yan tuşlar,
      yeşil Enter, pembe Esc ve oklar). Renk düzeni temaları bunları değiştirir. */
   --kb-case-1: #f4f2ec; --kb-case-2: #e8e5dc; --kb-case-3: #d9d5c9;
   --kb-case-hi: #ffffff; --kb-case-lo: #c4bfb1;
@@ -98,44 +125,66 @@
   --font-pixel: 'Pixel', 'Plex Mono', monospace;
 
   color-scheme: light;
-  --nav-w: 92px;
+  --nav-w: 84px;
   --titlebar-h: 38px;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #23221f;
-  --bg-deep: #1b1a18;
-  --panel: #2e2c28;
-  --panel-alt: #37352f;
-  --line: #0f0f0e;
-  --line-soft: #4a4740;
-  --text: #efe8d6;
-  --text-soft: #b8b1a0;
-  --shadow: 3px 3px 0 #0f0f0e;
-  --shadow-sm: 2px 2px 0 #0f0f0e;
+  --bg: #1f1e1b;
+  --bg-deep: #1a1917;
+  --chrome: #171614;
+  --chrome-ink: #ece6d8;
+  --chrome-soft: #9a9384;
+  --chrome-hover: #262420;
+  --chrome-line: #2b2925;
+  --chrome-active: #2b2925;
+  --panel: #272622;
+  --panel-alt: #2e2c28;
+  --line: #36342f;
+  --line-strong: #47443d;
+  --line-soft: #32302b;
+  --text: #ece6d8;
+  --text-soft: #a8a191;
+  --accent-hover: #ea7638;
+  --accent-tint: #e0662b2b;
+  --ring: 0 0 0 3px #e0662b55;
+  --shadow: 0 1px 2px #00000047;
+  --shadow-sm: 0 1px 1px #0000003d;
+  --shadow-pop: 0 20px 50px #00000080, 0 2px 8px #00000059;
 
-  --surface: #3e3b35;
-  --surface-hover: #4a463f;
+  --surface: #302e29;
+  --surface-hover: #3a3731;
   --surface-ink: var(--text);
-  --field: #1f1e1b;
-  /* Koyu temada seçili öğe "yanan krem tuş" gibi görünür (sol menüyle aynı) */
-  --sel-bg: var(--cream-100);
-  --sel-ink: var(--ink);
-  --sel-muted: var(--ink-soft);
-  --sel-accent: var(--orange-dark);
-  --step-sel: #4a352a;
-  --row-hover: var(--panel);
-  --track: #514d45;
-  --note-bg: #47321f;
+  --field: #1c1b18;
+  --knob: #f4efe4;
+  --seg-bg: #1b1a17;
+  --seg-on: #3a3731;
+  --sel-bg: #3b2b20;
+  --sel-ink: #f5eee2;
+  --sel-muted: #c2b5a1;
+  --sel-accent: #f08a50;
+  --step-sel: #3b2b20;
+  --row-hover: #2e2c28;
+  --track: #46433c;
+  --note-bg: #362719;
   --note-ink: var(--text);
-  --warm-bg: #3a2c22;
-  --rec-bg: #4a2a22;
+  --warm-bg: #33271d;
+  --rec-bg: #45271f;
   --accent-text: #f08a50;
   --danger-text: #e8806a;
-  --overlay: #000000a6;
-  /* Koyu zeminde koyu gölge kaybolur: daha koyu taban gölgesi + ince sıcak hale */
-  --kb-drop: 6px 8px 0 #0b0b0a, 0 0 0 1px #00000066, 0 18px 44px #000000a0, 0 0 60px #e0662b14;
+  --danger-tint: #e8806a1f;
+  --ok-text: #9cc78b;
+  --ok-tint: #7fb06c24;
+  --info-text: #9dbccb;
+  --info-tint: #7fa3b524;
+  --overlay: #000000a0;
+  --term-bg: #151412;
+  --stage-bg: #1c1b18;
+  --stage-glow: #2a2824;
+  --kb-outline: #0f0f0e;
+  /* Koyu zeminde koyu gölge kaybolur: ince kenar + yumuşak gölge + hafif sıcak hale */
+  --kb-drop: 0 0 0 1px #00000066, 0 3px 5px #00000066, 0 22px 46px -8px #000000b0, 0 0 60px #e0662b12;
 }
 
 /* ===== Renk düzeni temaları (X68 "oyun salonu" renk düzeninden: mor, nane, pembe) ===== */
@@ -146,11 +195,23 @@
   --ink: #24164f; --ink-soft: #55488a;
   --orange: #f45c9c; --orange-dark: #c4386f; --orange-soft: #ffc2db;
   --teal: #2fb3c4; --green: #3fae7a; --red: #d23b5a;
-  --panel: #f7fbff; --panel-alt: #eef0fd; --line-soft: #c3b9ec;
-  --surface: #f1eefd; --surface-hover: #ffffff; --field: #ffffff;
-  --step-sel: #ffe0ee; --warm-bg: #fff0f6; --rec-bg: #ffd6e6;
-  --overlay: #24164f66;
-  --kb-drop: 6px 8px 0 #34206b, 0 18px 40px #34206b38;
+  --bg: #f1f0fa; --bg-deep: #e9e7f6;
+  --chrome: #e6e3f5; --chrome-ink: #24164f; --chrome-soft: #6a5f9c; --chrome-hover: #dad5f0; --chrome-line: #d6d0ee; --chrome-active: #fbfaff;
+  --panel: #fdfcff; --panel-alt: #f4f2fc; --line: #dfdaf1; --line-strong: #c9c1e8; --line-soft: #ebe8f7;
+  --text: #24164f; --text-soft: #62588f;
+  --accent-hover: #e64a8c; --accent-tint: #f45c9c1f; --ring: 0 0 0 3px #f45c9c40;
+  --shadow: 0 1px 2px #24164f10, 0 1px 1px #24164f0a; --shadow-sm: 0 1px 1px #24164f12; --shadow-pop: 0 18px 48px #24164f33, 0 2px 8px #24164f1a;
+  --surface: #ffffff; --surface-hover: #f4f2fc; --surface-ink: #24164f; --field: #ffffff; --knob: #ffffff;
+  --sel-bg: #fde3ee; --sel-ink: #24164f; --sel-muted: #62588f; --sel-accent: #c4386f;
+  --step-sel: #ffe7f1; --row-hover: #f4f2fc; --track: #e1ddf2;
+  --note-bg: #fff0f6; --note-ink: #24164f; --warm-bg: #fff2f7; --rec-bg: #ffdbe9;
+  --accent-text: #c4386f; --danger-text: #d23b5a; --danger-tint: #d23b5a17;
+  --ok-text: #2a7f57; --ok-tint: #3fae7a1f; --info-text: #217f8c; --info-tint: #2fb3c41f;
+  --overlay: #24164f55;
+  --term-bg: #1d1438; --term-ink: #e6e0ff; --term-dim: #8f84c0;
+  --stage-bg: #e9e7f6; --stage-glow: #f8f7fd;
+  --kb-outline: #34206b;
+  --kb-drop: 0 2px 3px #34206b26, 0 18px 36px -10px #34206b66;
 
   --kb-case-1: #c4f6f8; --kb-case-2: #9fe7ec; --kb-case-3: #82d6de;
   --kb-case-hi: #eaffff; --kb-case-lo: #62b9c3;
@@ -177,17 +238,23 @@
   --ink: #1d1438; --ink-soft: #3a2d68;
   --orange: #ff6fae; --orange-dark: #d14a87; --orange-soft: #ffb3d3;
   --teal: #4fd8e0; --green: #4cc38a; --red: #ff5c7a;
-  --bg: #1d1438; --bg-deep: #150e2b; --panel: #2a1f4d; --panel-alt: #33275c;
-  --line: #0c0719; --line-soft: #4a3d7a;
-  --text: #efeaff; --text-soft: #b5aade;
-  --shadow: 3px 3px 0 #0c0719; --shadow-sm: 2px 2px 0 #0c0719;
-  --surface: #3a2d68; --surface-hover: #46387a; --surface-ink: var(--text);
-  --field: #160f2d;
-  --sel-bg: #8ff3ee; --sel-ink: #1d1438; --sel-muted: #3a2d68; --sel-accent: #d14a87;
-  --step-sel: #43285a; --row-hover: var(--panel); --track: #4a3d7a;
-  --note-bg: #4a2342; --note-ink: var(--text); --warm-bg: #3a2240; --rec-bg: #4a2036;
-  --accent-text: #ff8fbd; --danger-text: #ff8c9c; --overlay: #000000a6;
-  --kb-drop: 6px 8px 0 #0b0716, 0 0 0 1px #00000066, 0 18px 44px #000000a0, 0 0 70px #ff6fae1f;
+  --bg: #1b1335; --bg-deep: #160f2c;
+  --chrome: #140d29; --chrome-ink: #efeaff; --chrome-soft: #9f94cc; --chrome-hover: #241a46; --chrome-line: #271d4c; --chrome-active: #2a1f4d;
+  --panel: #241a45; --panel-alt: #2b2050; --line: #372b63; --line-strong: #463a78; --line-soft: #30255a;
+  --text: #efeaff; --text-soft: #b0a6d6;
+  --accent-hover: #ff84bb; --accent-tint: #ff6fae29; --ring: 0 0 0 3px #ff6fae55;
+  --shadow: 0 1px 2px #00000052; --shadow-sm: 0 1px 1px #00000047; --shadow-pop: 0 20px 50px #00000080, 0 2px 8px #00000059;
+  --surface: #2d2253; --surface-hover: #382c63; --surface-ink: var(--text); --field: #170f2e; --knob: #ffffff; --seg-bg: #170f2e; --seg-on: #3a2d68;
+  --sel-bg: #44285e; --sel-ink: #ffffff; --sel-muted: #d9c8ee; --sel-accent: #ff8fbd;
+  --step-sel: #43285a; --row-hover: #2b2050; --track: #463a78;
+  --note-bg: #3d2142; --note-ink: var(--text); --warm-bg: #351f3e; --rec-bg: #4a2036;
+  --accent-text: #ff8fbd; --danger-text: #ff8c9c; --danger-tint: #ff8c9c1f;
+  --ok-text: #7fdcaa; --ok-tint: #4cc38a24; --info-text: #8fe3ea; --info-tint: #4fd8e01f;
+  --overlay: #000000a6;
+  --term-bg: #120c26; --term-ink: #e6e0ff; --term-dim: #8f84c0;
+  --stage-bg: #190f33; --stage-glow: #2a1f4d;
+  --kb-outline: #0c0719;
+  --kb-drop: 0 0 0 1px #00000066, 0 3px 5px #00000066, 0 22px 46px -8px #000000b0, 0 0 70px #ff6fae1a;
 
   --kb-case-1: #4a3784; --kb-case-2: #3a2a6b; --kb-case-3: #2e2157;
   --kb-case-hi: #6d58b0; --kb-case-lo: #22184a;
@@ -210,7 +277,8 @@
 html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--text);
   background: var(--bg);
   overflow: hidden;
@@ -221,5 +289,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 ::selection { background: var(--orange-soft); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--grey-300); border: 2px solid var(--panel); border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border: 3px solid transparent; background-clip: padding-box; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--text-soft); }
 ::-webkit-scrollbar-track { background: transparent; }

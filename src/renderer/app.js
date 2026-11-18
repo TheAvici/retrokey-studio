@@ -27,10 +27,9 @@ function buildShell() {
   document.body.appendChild(h(`
   <div class="app">
     <div class="titlebar">
-      <div class="brand"><span class="brand-mark">${icon('logo')}</span>RETROKEY STUDIO</div>
-      <div class="stripes"><i></i><i></i><i></i></div>
+      <div class="brand"><span class="brand-mark">${icon('logo')}</span>RetroKey Studio</div>
       <div class="spacer"></div>
-      <span class="mode-pill mock" id="modePill" title="Ayarlar şu an sahte cihaza uygulanıyor; gerçek klavyeye hiçbir şey gönderilmez.">SAHTE CİHAZ · GÜVENLİ MOD</span>
+      <span class="safe-mode" id="modePill" title="Ayarlar şu an sahte cihaza uygulanıyor; gerçek klavyeye hiçbir şey yazılmaz.">${icon('lock')}Güvenli mod — yalnızca okuma</span>
       <div class="win-controls">
         <button id="wMin" aria-label="Küçült">${icon('min')}</button>
         <button id="wMax" aria-label="Büyüt">${icon('max')}</button>
@@ -45,7 +44,7 @@ function buildShell() {
           <div class="spacer"></div>
           <div class="device-chip" id="deviceChip"></div>
           <div class="profile-bar">
-            <select class="input" id="profileSelect" aria-label="Profil seç" style="width:180px"></select>
+            <select class="input" id="profileSelect" aria-label="Profil seç" title="Etkin profil" style="width:180px"></select>
             <button class="btn primary" id="saveBtn" title="Profili kaydet (Ctrl+S)">${icon('save')}<span>Kaydet</span></button>
           </div>
         </header>
@@ -119,7 +118,7 @@ function renderDeviceChip() {
     chip.innerHTML = `
       <span class="dot ${r?.noReply ? 'warn' : ''}"></span>
       <div><div class="name">VGN X68</div><div class="meta">gerçek klavye · ${connName}</div></div>
-      <span style="width:18px;height:18px;display:inline-block">${icon(wired ? 'usb' : 'wireless')}</span>
+      <span class="conn">${icon(wired ? 'usb' : 'wireless')}</span>
       ${batteryHtml(lvl, title)}`;
     return;
   }
@@ -132,7 +131,7 @@ function renderDeviceChip() {
   chip.innerHTML = `
     <span class="dot warn"></span>
     <div><div class="name">VGN X68</div><div class="meta">sahte cihaz · klavye bağlı değil</div></div>
-    <span style="width:18px;height:18px;display:inline-block">${icon(connIcon)}</span>
+    <span class="conn">${icon(connIcon)}</span>
     ${batteryHtml(lvl, `Sahte cihazın pili %${lvl}`)}`;
 }
 

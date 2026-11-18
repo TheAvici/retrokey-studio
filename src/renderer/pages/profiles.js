@@ -36,10 +36,10 @@ export default {
           <div class="mini-kb" data-ref="kb" aria-hidden="true"></div>
           <dl class="facts" data-ref="facts"></dl>
           <div class="row">
-            <button class="btn dark" data-act="apply">${icon('refresh')}<span>Klavyeye yeniden uygula</span></button>
+            <button class="btn" data-act="apply">${icon('refresh')}<span>Klavyeye yeniden uygula</span></button>
             <button class="btn" data-act="save">${icon('save')}<span>Kaydet</span></button>
           </div>
-          <p class="hint">Uygulama şu an <b>sahte cihaza</b> yazar; gerçek klavyeye hiçbir komut gönderilmez.</p>
+          <p class="hint">Şimdilik sahte cihaza uygulanır; klavyeye yazma kilitli.</p>
         </div>
       </div>`));
 
@@ -87,7 +87,7 @@ export default {
         <div class="list-item prof-item ${active ? 'active' : ''}" role="listitem" data-id="${esc(p.id)}">
           <span class="led ${active ? 'on' : ''}"></span>
           <div class="info">
-            <div class="nm">${esc(p.name)}${active ? ' <span class="badge orange">ETKİN</span>' : ''}${active && store.dirty ? ' <span class="badge">değişti</span>' : ''}</div>
+            <div class="nm">${esc(p.name)}${active ? ' <span class="badge orange">etkin</span>' : ''}${active && store.dirty ? ' <span class="badge">değişti</span>' : ''}</div>
             <div class="muted meta mono">${esc(p.id)}.json · ${formatDate(p.updated)}</div>
           </div>
           <div class="acts">
@@ -142,7 +142,7 @@ export default {
     renderSummary();
     call(api.app.info(), { quiet: true }).then((info) => {
       if (!alive || !info?.userData || info.userData === '-') return;
-      ref('where').innerHTML = `Profiller bu bilgisayarda, uygulama veri klasöründe saklanır: <span class="mono path">${esc(info.userData)}\\profiles</span>`;
+      ref('where').innerHTML = `Profil klasörü: <span class="mono path">${esc(info.userData)}\\profiles</span>`;
     }).catch(() => {});
 
     // ---- Eylemler ----

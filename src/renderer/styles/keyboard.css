@@ -7,7 +7,7 @@
   border-radius: calc(var(--u) * 0.32);
   background:
     linear-gradient(180deg, var(--kb-case-1) 0%, var(--kb-case-2) 55%, var(--kb-case-3) 100%);
-  border: 2px solid var(--line);
+  border: 2px solid var(--kb-outline);
   box-shadow:
     inset 0 2px 0 var(--kb-case-hi),
     inset 0 -4px 0 var(--kb-case-lo),
@@ -139,5 +139,5 @@
 /* Kasanın sol yanındaki bağlantı anahtarı (2.4G / kablo / BT) */
 .kb::before {
   content: ''; position: absolute; left: -5px; top: 30%; width: 6px; height: 16%;
-  border-radius: 3px 0 0 3px; background: var(--kb-switch); border: 1.5px solid var(--line); border-right: 0;
+  border-radius: 3px 0 0 3px; background: var(--kb-switch); border: 1.5px solid var(--kb-outline); border-right: 0;
 }

@@ -27,12 +27,12 @@ export default {
           <h2>Klavyedeki ayarlar <span class="right"><span class="muted" data-ref="paramsTime"></span>
             <button class="btn sm primary" data-act="readParams">${icon('download')}<span>Klavyeden oku</span></button></span></h2>
           <div data-ref="params"></div>
-          <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki ayar okuma paketi ve bir pil sorgusu gönderilir; klavyede hiçbir ayar değişmez.
-          Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edildi, <span class="tag-h">VGN HUB</span> resmi yazılımdaki anlamla aynı.</p>
+          <p class="hint">Yalnızca okuma paketleri ve pil sorgusu gönderilir; her okuma yedek olarak saklanır.
+          <span class="tag-v">doğrulandı</span> klavyede teyit edildi · <span class="tag-h">VGN HUB</span> resmi yazılımla aynı anlam.</p>
         </div>
 
         <div class="card span-12 wp">
-          <h2>Klavyeye yazma planı <span class="right"><span class="badge wp-lock">${icon('lock')}KİLİTLİ</span></span></h2>
+          <h2>Klavyeye yazma planı <span class="right"><span class="badge wp-lock">${icon('lock')}kilitli</span></span></h2>
           <div class="wp-bar">
             <label class="wp-sel"><span class="label">Neyi yazacağız?</span><span data-ref="wpMode"></span></label>
             <label class="wp-sel"><span class="label">Klavyedeki durum (temel)</span><select class="input" data-ref="wpBase"></select></label>
@@ -43,9 +43,7 @@ export default {
             <button class="btn primary" type="button" disabled title="Kilitli: gerçek yazma için kullanıcının açık onayı gerekiyor">${icon('lock')}<span>Klavyeye yaz</span></button>
             <button class="btn sm" type="button" data-act="wpPackets">Gönderilecek paketleri göster</button>
           </div>
-          <p class="hint">Bu kart yalnızca <b>plan</b> gösterir: klavyedeki ayar bloğu temel alınır, yalnızca değişecek baytlar değiştirilir,
-          bilinmeyen baytlar (saat, ekran, yan ışık) korunur. Yazma kilitli; hiçbir paket gönderilmez.
-          Tuş tuş renkler, tuş atamaları ve makrolar bu bloğun parçası değildir.</p>
+          <p class="hint" title="Bilinmeyen baytlar (saat, ekran, yan ışık) korunur. Tuş tuş renkler, tuş atamaları ve makrolar bu bloğun parçası değildir.">Yalnızca plan: değişecek baytlar gösterilir. Yazma kilitli; hiçbir paket gönderilmez.</p>
         </div>
 
         <div class="card span-5">
@@ -54,7 +52,7 @@ export default {
           <div class="mock-ctl" data-ref="mockCtl" hidden>
             <label class="label">Bağlantı modu (sahte cihaz)</label>
             <div data-ref="conn"></div>
-            <p class="hint">Sahte cihazda bağlantı türünü değiştirerek arayüzün kablosuz durumdaki davranışını deneyebilirsiniz.</p>
+            <p class="hint">Arayüzün kablosuz davranışını denemek için.</p>
           </div>
         </div>
 
@@ -64,8 +62,7 @@ export default {
           <div class="tbl-wrap" data-ref="tblWrap"></div>
           <div class="ro-note">
             ${icon('lock')}
-            <div><b>Salt-okunur.</b> Gerçek klavye listelenir, HID tanımlayıcısı okunur ve isterseniz ayar bloğu okunur
-            (yalnızca okuma paketleri). Yazma, protokol doğrulanana ve sizin açık onayınız alınana kadar kilitlidir.</div>
+            <div><b>Salt okunur.</b> Klavye listelenir; HID tanımlayıcısı ve istenirse ayar bloğu okunur. Yazma, onayınız alınana kadar kilitli.</div>
           </div>
           <div class="row docs">
             <button class="btn sm ghost" data-act="doc" data-doc="arastirma">${icon('device')}<span>Araştırma notları</span></button>
@@ -76,8 +73,8 @@ export default {
         <div class="card span-12">
           <h2>Komut günlüğü <span class="right"><span class="muted" data-ref="logCount"></span>
             <button class="btn sm" data-act="clear">${icon('trash')}<span>Temizle</span></button></span></h2>
-          <div class="log lcd" data-ref="log" role="log" aria-live="off"></div>
-          <p class="hint">Sahte cihaza gönderilen komutlar. Temizle yalnızca bu görünümü boşaltır.</p>
+          <div class="log term" data-ref="log" role="log" aria-live="off" title="Temizle yalnızca bu görünümü boşaltır"></div>
+          <p class="hint">Sahte cihaza gönderilen komutlar.</p>
         </div>
       </div>`));
 
@@ -98,17 +95,17 @@ export default {
       const d = store.device;
       const box = ref('dev');
       if (!d) {
-        ref('kind').innerHTML = '<span class="badge red">YOK</span>';
+        ref('kind').innerHTML = '<span class="badge red">yok</span>';
         box.innerHTML = '<div class="list-empty">Cihaz bilgisi alınamadı.</div>';
         ref('mockCtl').hidden = true;
         return;
       }
       const mock = d.kind === 'mock';
-      ref('kind').innerHTML = mock ? '<span class="badge orange">SAHTE CİHAZ</span>' : '<span class="badge teal">GERÇEK · SALT-OKUNUR</span>';
+      ref('kind').innerHTML = mock ? '<span class="badge orange">sahte cihaz</span>' : '<span class="badge teal">gerçek · salt okunur</span>';
       const b = d.battery;
       const lvl = b?.level ?? null;
       const battery = lvl == null ? '<span class="muted">bilinmiyor</span>'
-        : `<span class="batt"><span class="cell"><span class="fill ${lvl <= 20 ? 'low' : ''}" style="width:${lvl}%"></span></span><span class="mono">${lvl}%</span>${b.charging ? '<span class="badge green">ŞARJ</span>' : ''}</span>`;
+        : `<span class="batt"><span class="cell"><span class="fill ${lvl <= 20 ? 'low' : ''}" style="width:${lvl}%"></span></span><span class="mono">${lvl}%</span>${b.charging ? '<span class="badge green">şarj oluyor</span>' : ''}</span>`;
       const connIcon = d.connection === 'usb' ? 'usb' : d.connection === 'bt' ? 'bluetooth' : 'wireless';
       box.innerHTML = `
         <div class="dev-head">
@@ -119,7 +116,7 @@ export default {
           <dt>Bağlantı</dt><dd>${esc(CONN[d.connection] || d.connection || '—')}</dd>
           <dt>Pil</dt><dd>${battery}</dd>
           <dt>Firmware</dt><dd class="mono">${esc(d.firmware || '—')}</dd>
-          <dt>Yazma</dt><dd>${d.writable ? (mock ? 'Açık (yalnızca bellekte)' : 'Açık') : '<span class="badge">KİLİTLİ</span>'}</dd>
+          <dt>Yazma</dt><dd>${d.writable ? (mock ? 'Açık (yalnızca bellekte)' : 'Açık') : '<span class="badge">kilitli</span>'}</dd>
         </dl>`;
       ref('mockCtl').hidden = !mock;
       if (mock) connSeg.set(d.connection);
@@ -139,7 +136,7 @@ export default {
       sum.innerHTML = `
         <div class="scan-state ${s.found ? 'ok' : ''}">
           <span class="dot"></span>
-          <span class="big">${s.found ? 'X68 BULUNDU' : 'X68 BULUNAMADI'}</span>
+          <span class="big">${s.found ? 'X68 bulundu' : 'X68 bulunamadı'}</span>
         </div>
         <dl class="kv inline">
           <dt>Mod</dt><dd>${esc(modes)}</dd>
@@ -222,7 +219,7 @@ export default {
         return;
       }
       const d = res.decoded;
-      const v = (field) => (d.verified?.includes(field) ? ' <span class="tag-v">DOĞRULANDI</span>'
+      const v = (field) => (d.verified?.includes(field) ? ' <span class="tag-v">doğrulandı</span>'
         : d.hubMapped?.includes(field) ? ' <span class="tag-h" title="VGN HUB yazılımındaki anlamla aynı">VGN HUB</span>' : ' <span class="tag-g">tahmin</span>');
       const onOff = (x) => (x ? 'Açık' : 'Kapalı');
       const sleep = d.sleepMinutes == null ? '—' : d.sleepMinutes === 0 ? 'Kapalı' : `${d.sleepMinutes} dk`;
@@ -232,7 +229,7 @@ export default {
       box.innerHTML = `
         <div class="params">
           <dl class="kv">
-            <dt>Pil</dt><dd>${res.battery ? `<span class="mono">%${res.battery.level}</span> <span class="tag-v">DOĞRULANDI</span>` : '<span class="muted">okunamadı</span>'}</dd>
+            <dt>Pil</dt><dd>${res.battery ? `<span class="mono">%${res.battery.level}</span> <span class="tag-v">doğrulandı</span>` : '<span class="muted">okunamadı</span>'}</dd>
             <dt>Işıklar</dt><dd>${onOff(d.lightOn !== false)}${v('lightOn')}</dd>
             <dt>Işık modu</dt><dd>${esc(d.modeName)} <span class="mono muted">0x${d.modeByte.toString(16).padStart(2, '0')}</span>${v('modeByte')}</dd>
             <dt>Uygulamadaki efekt</dt><dd>${esc(eff)}</dd>
@@ -256,7 +253,7 @@ export default {
               <button class="btn" data-act="applyParams">${icon('check')}<span>Açık profile aktar</span></button>
               <button class="btn" data-act="newFromParams">${icon('plus')}<span>Yeni profil olarak kaydet</span></button>
             </div>
-            <p class="hint">"Açık profile aktar" okunan ışık ve ayarları şu anki profile kopyalar; "Yeni profil olarak kaydet" bunlarla yeni bir profil oluşturur. Klavyeye bir şey yazılmaz.</p>
+            <p class="hint">Okunan ışık ve ayarları profile kopyalar; klavyeye bir şey yazılmaz.</p>
           </div>
         </div>`;
     }
@@ -351,7 +348,7 @@ export default {
             <td>${r.before}</td><td class="muted">→</td><td><b>${r.after}</b></td></tr>`).join('')}
           </tbody>
         </table>
-        <p class="hint">${plan.diff.length} bayt değişirdi. Gönderim sırası: BAŞLA (01) → AYAR YAZ (06) × 2 → BİTİR (02).</p>`;
+        <p class="hint">${plan.diff.length} bayt değişirdi. Gönderim sırası: başla (01) → ayar yaz (06) ×2 → bitir (02).</p>`;
     }
     /** Fark satırlarını okunur hâle getirir: renk (3 bayt) ve uyku süresi (2 bayt) tek satır. */
     function planRows({ base, target, diff }) {
