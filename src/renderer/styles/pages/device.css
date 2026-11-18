@@ -27,7 +27,7 @@
 .pg-device .scan-state .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); background: var(--grey-400); flex: none; }
 .pg-device .scan-state.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
 .pg-device .scan-state .big { font-family: var(--font-pixel); font-size: 24px; line-height: 1; letter-spacing: .04em; }
-.pg-device .warn-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--red); }
+.pg-device .warn-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--danger-text); }
 .pg-device .warn-line svg { width: 16px; height: 16px; flex: none; }
 
 .pg-device .tbl-wrap { overflow: auto; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-alt); }

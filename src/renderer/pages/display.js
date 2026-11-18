@@ -444,12 +444,15 @@ export default {
       if (!file || busy) return;
       if (file.size > MAX_UPLOAD_BYTES) { toast(`Dosya çok büyük (${formatBytes(file.size)}). En çok ${formatBytes(MAX_UPLOAD_BYTES)} olabilir.`, 'error', 5000); return; }
       busy = true;
+      const seq = store.switchSeq;
       setBusy('Dosya okunuyor…', 0);
       try {
         const src = await decodeImageFile(file, {
           maxFrames: DISPLAY_DEFAULTS.maxFrames,
           onProgress: (a, b) => { if (alive) setBusy(`Kareler çözülüyor… ${a}/${b}`, a / b); },
         });
+        // Çözme sürerken çalışma profili değiştiyse kareler yeni profile yazılmasın.
+        if (store.switchSeq !== seq) { releaseSource(src); toast('Profil değiştiği için görsel yüklemesi iptal edildi', 'info'); return; }
         src.file = file;
         src.reduced = src.originalFrameCount > src.frames.length;
         if (alive) setBusy('Ekran boyutuna işleniyor…', 1);
@@ -521,8 +524,9 @@ export default {
         </div>
         <button class="btn sm danger" data-remove type="button">${icon('trash')}<span>Kaldır</span></button>`;
       $('[data-remove]', box).onclick = async () => {
+        const seq = store.switchSeq;
         const ok = await confirmBox('Görseli kaldır', 'Ekran resmi/animasyonu bu profilden silinsin mi? Ekran Saat moduna geçer.', 'Kaldır', 'danger');
-        if (!ok) return;
+        if (!ok || store.switchSeq !== seq) return;
         dropSource();
         store.update('display', (dd) => {
           dd.frames = []; dd.imageName = null;

@@ -19,6 +19,7 @@ export const store = {
   appSettings: { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true },
   applying: 0,
   rev: 0,           // her değişiklikte artar (kaydetme sırasında yapılan düzenlemeleri korumak için)
+  switchSeq: 0,     // çalışma profili her değiştiğinde artar (yarım kalan işler yanlış profile yazmasın)
 
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   emit(what = 'all') { for (const fn of listeners) fn(what); },
@@ -62,6 +63,7 @@ export const store = {
     const { profile, warnings } = await call(api.profiles.load(id));
     this.profile = profile;
     this.profileId = id;
+    this.switchSeq++;
     this.dirty = false;
     await call(api.profiles.setActive(id));
     if (warnings.length) toast(`Profil düzeltmelerle yüklendi (${warnings.length} uyarı)`, 'warn');
@@ -93,6 +95,7 @@ export const store = {
     const res = await call(api.profiles.save(profile, { previousId: null, overwrite }));
     this.profile = res.profile;
     this.profileId = res.id;
+    this.switchSeq++;
     this.dirty = false;
     this.rev++;
     await call(api.profiles.setActive(res.id));

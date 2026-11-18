@@ -54,15 +54,38 @@
   --radius: 6px;
   --radius-sm: 4px;
 
+  /* Bileşen belirteçleri (koyu temada yeniden tanımlanır) */
+  --surface: var(--cream-100);        /* kabarık denetim: düğme, segment, çip */
+  --surface-hover: #fffaf0;
+  --surface-ink: var(--ink);
+  --field: #fffdf7;                   /* metin kutusu zemini */
+  --sel-bg: var(--grey-700);          /* seçili öğe (segment, liste, sekme) */
+  --sel-ink: var(--cream-50);
+  --sel-muted: var(--cream-300);
+  --sel-accent: var(--orange-soft);
+  --step-sel: #fbe3d4;                /* seçili makro adımı */
+  --row-hover: var(--cream-50);
+  --track: var(--cream-300);          /* boş kaydırıcı/anahtar/ilerleme yolu */
+  --note-bg: var(--orange-soft);      /* turuncu bilgi kutusu */
+  --note-ink: var(--ink);
+  --warm-bg: #fbeee0;                 /* uyarı/bırakma alanı zemini */
+  --rec-bg: #f6d9cc;                  /* kayıt sürüyor zemini */
+  --accent-text: var(--orange-dark);  /* zemin üstünde turuncu yazı */
+  --danger-text: var(--red);
+  --overlay: #2b2a2766;
+  --kb-drop: 6px 8px 0 var(--grey-700), 0 18px 40px #0000002e;
+
   --font-ui: 'Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Plex Mono', Consolas, monospace;
   --font-pixel: 'Pixel', 'Plex Mono', monospace;
 
+  color-scheme: light;
   --nav-w: 92px;
   --titlebar-h: 38px;
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --bg: #23221f;
   --bg-deep: #1b1a18;
   --panel: #2e2c28;
@@ -73,6 +96,28 @@
   --text-soft: #b8b1a0;
   --shadow: 3px 3px 0 #0f0f0e;
   --shadow-sm: 2px 2px 0 #0f0f0e;
+
+  --surface: #3e3b35;
+  --surface-hover: #4a463f;
+  --surface-ink: var(--text);
+  --field: #1f1e1b;
+  /* Koyu temada seçili öğe "yanan krem tuş" gibi görünür (sol menüyle aynı) */
+  --sel-bg: var(--cream-100);
+  --sel-ink: var(--ink);
+  --sel-muted: var(--ink-soft);
+  --sel-accent: var(--orange-dark);
+  --step-sel: #4a352a;
+  --row-hover: var(--panel);
+  --track: #514d45;
+  --note-bg: #47321f;
+  --note-ink: var(--text);
+  --warm-bg: #3a2c22;
+  --rec-bg: #4a2a22;
+  --accent-text: #f08a50;
+  --danger-text: #e8806a;
+  --overlay: #000000a6;
+  /* Koyu zeminde koyu gölge kaybolur: daha koyu taban gölgesi + ince sıcak hale */
+  --kb-drop: 6px 8px 0 #0b0b0a, 0 0 0 1px #00000066, 0 18px 44px #000000a0, 0 0 60px #e0662b14;
 }
 
 * { box-sizing: border-box; }

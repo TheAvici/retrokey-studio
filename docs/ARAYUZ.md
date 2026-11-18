@@ -34,6 +34,10 @@ Sayfa değişince uygulama `ledOverride`, seçim, etiketler ve modu sıfırlar.
 - Temel sınıflar: `.page-grid` + `.span-N` (12 sütun), `.card` + `h2`, `.btn` (`primary`, `dark`, `danger`, `ghost`, `sm`, `icon`),
   `.input`, `.tiles/.tile`, `.swatches`, `.list/.list-item`, `.badge`, `.label`, `.hint`, `.row`, `.lcd`.
 - Renk belirteçleri `styles/theme.css` içinde (`--orange`, `--cream-*`, `--grey-*`, `--panel`, `--line`...).
+  Koyu temayla uyumlu kalmak için bileşenlerde sabit krem/mürekkep yerine anlamsal belirteç kullan:
+  `--surface/-hover/-ink` (düğme, segment, çip), `--field` (metin kutusu), `--sel-bg/-ink/-muted` (seçili öğe;
+  koyu temada krem), `--track`, `--note-bg/-ink`, `--warm-bg`, `--accent-text`, `--danger-text`, `--overlay`.
+  `--cream-*` doğrudan yalnızca tuş başlığı gibi "fiziksel" krem parçalarda kullanılır.
 - Sayfaya özgü CSS yalnızca `styles/pages/<id>.css` içine yazılır; seçicileri `.pg-<id>` ile başlat.
 - İkonlar `components/icons.js` (özgün SVG). Başka markadan ikon/görsel kopyalanmaz.
 

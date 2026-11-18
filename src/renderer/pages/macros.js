@@ -448,6 +448,7 @@ export default {
     async function beginRecording() {
       const m = cur();
       if (!m) return;
+      const seq = store.switchSeq;
       let mode = 'replace';
       if (m.steps.length) {
         mode = await modal({
@@ -457,12 +458,12 @@ export default {
         });
         if (!mode) return;
       }
-      if (!cur() || cur().id !== m.id) return;
+      if (!S || store.switchSeq !== seq || !cur() || cur().id !== m.id) return;
       stopPreview();
       const base = mode === 'append' ? structuredClone(m.steps) : [];
       if (base.length >= MAX_MACRO_STEPS - 1) { toast('Makro adım sınırına ulaştı', 'warn'); return; }
       const rec = createRecorder({ recordDelays: prefs.recordDelays, fixedDelay: prefs.fixedDelay, maxSteps: MAX_MACRO_STEPS - base.length });
-      S.rec = { rec, base, id: m.id, raf: 0 };
+      S.rec = { rec, base, id: m.id, raf: 0, seq };
       S.sel = null;
       document.activeElement?.blur?.();
       window.addEventListener('keydown', onRecKey, true);
@@ -494,21 +495,26 @@ export default {
 
     function stopRecording({ save = true, render = true } = {}) {
       if (!S?.rec) return;
-      const { rec, base, id, raf } = S.rec;
+      const { rec, base, id, raf, seq } = S.rec;
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onRecKey, true);
       window.removeEventListener('keyup', onRecKey, true);
       window.removeEventListener('blur', onRecBlur);
       S.rec = null;
       const recorded = rec.finish();
-      if (save && recorded.length && macros().some((x) => x.id === id)) {
+      // Kayıt sürerken çalışma profili değiştiyse adımlar yeni profildeki aynı kimlikli makroya yazılmasın.
+      const stale = store.switchSeq !== seq;
+      if (save && recorded.length && !stale && macros().some((x) => x.id === id)) {
         const steps = mergeDelays([...base, ...recorded]).slice(0, MAX_MACRO_STEPS);
         store.update('macros', (arr) => { const m = arr.find((x) => x.id === id); if (m) m.steps = steps; }, { applyDelay: 120 });
         toast(`${recorded.length} adım kaydedildi`);
-      } else if (render) {
-        if (save) toast('Hiç tuş kaydedilmedi', 'info');
-        renderList();
-        renderEditor();
+      } else {
+        if (save && stale && recorded.length) toast('Profil değiştiği için kayıt atıldı', 'info');
+        if (render) {
+          if (save && !stale) toast('Hiç tuş kaydedilmedi', 'info');
+          renderList();
+          renderEditor();
+        }
       }
     }
 
