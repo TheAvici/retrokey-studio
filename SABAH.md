@@ -49,9 +49,9 @@ Bütün ayarlar "sahte cihaz" (mock) üzerinde çalışıyor. Klavyeyi yalnızca
 Hiçbirini yapmadım. İstersen sırayla, **her adım için ayrı onay** vererek ilerleriz.
 Hepsinde: klavye **kabloyla** bağlı, **resmi VGN yazılımı kapalı** olmalı.
 
-1. **Tek bir okuma komutu** (`05`, aktif profil numarasını okur). Not: aynı çipli başka klavyede, bu komuttan sonra
-   klavye çıkarıp takılana kadar fazladan tuş olayları gönderdiği görülmüş. Zararsız ama bilmen iyi olur.
-2. Profil kaydını okuma (26 bayt) → uygulama gerçek ışık ayarını gösterebilir.
+1. ~~**Tek bir okuma komutu** (`05`, aktif profil numarasını okur).~~ **YAPILDI (18.11.2026), başarılı:**
+   klavye doğru yanıt verdi, aktif profil 0. Ayrıntı: `docs/PROTOKOL.md` §10.
+2. Ayar bloğunu okuma (X68'de 64 bayt, iki paket) → uygulama gerçek ışık ayarını gösterebilir.
 3. Cihaz bilgisi okuma (`03`).
 4. Tuş tablosu ve LED tablosunu okuma → 68 tuşun gerçek sırası bulunur.
 5. **İlk yazma:** okunan profil kaydını **hiç değiştirmeden** geri yazma (güvenli test).

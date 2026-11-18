@@ -188,7 +188,7 @@ baytlarına izin veren bir "izin listesi" olur.
 | Adım | Ne gönderilir | Tür | Beklenen | Risk |
 |---|---|---|---|---|
 | 0 | Hiçbir şey (listeleme + tanımlayıcı) | — | Yapıldı (§2) | Yok |
-| 1 | `05` oku: 1 bayt @0 (aktif profil). BEGIN/END **yok** | Okuma | Yanıt bayt 3 = `05`, bayt 7 = `00` | Çok düşük. §6'daki tuş akışı başlayabilir (çıkar-tak düzeltir) |
+| 1 | `05` oku: 1 bayt @0 (aktif profil). BEGIN/END **yok** | Okuma | Yanıt bayt 3 = `05`, bayt 7 = `00` | **YAPILDI 2026-11-18, başarılı** (§10) |
 | 2 | `05` oku: 26 bayt @0 (profil 0 kaydı) | Okuma | Klavyedeki mevcut mod/renk ile uyumlu değerler | Çok düşük |
 | 3 | `03` oku: 34 bayt bilgi — önce oturumsuz; hata verirse `01, 03, 02` | Okuma (+ boş oturum) | `AA 55`, bayt 5 = slot sayısı | Düşük. END'in boş oturumda bir şey kaydetmesi beklenmez |
 | 4 | `07` (N*3) ve `1B` (N) oku | Okuma | Tuş ve LED tabloları; 68 tuşun yeri çıkarılır | Düşük |
@@ -215,3 +215,42 @@ Seçenekler: (a) bu fonksiyonu sunan bir `node-hid` sürümü varsa ona geçmek 
 olduğu doğrulanmadı; sürüm notlarına bakılmalı), (b) Windows'ta yukarıdaki gibi erişim hakkı 0 ile `HidP_GetCaps` bilgisini okumak,
 (c) şimdilik `HID.devices()`'tan gelen usage page/usage ile yetinmek ve bu tabloyu sabit
 bilgi olarak göstermek.
+
+## 10. X68 üzerinde sonuçlar
+
+### Adım 1 — `05` oku, 1 bayt @0 (2026-11-18, kullanıcı onayıyla)
+
+Kablolu `320F:5055`, MI_01 Col04 (`0xFF1C/0x92`). Tek paket, tekrar gönderilmedi.
+
+```
+TX: 04 06 00 05 01 00 00 00 | 00 × 56
+RX: 04 06 00 05 01 00 00 00 | 00 × 56    (1 ms içinde)
+```
+
+- Klavye ilk 8 baytı **aynen geri yansıtıyor**, veri bayt 8'den başlıyor. Aktif profil = `0`.
+- Başka rapor gelmedi. X68'de paket biçimi ve sağlama toplamı **DOĞRULANDI**.
+
+### Aynı bilgisayarda bulunan ek kaynak: X68Saat
+
+Kullanıcının bilgisayarında (`Downloads\X68Saat`, Go kaynak koduyla birlikte) X68 ekran saatini
+eşitleyen bir araç var. Bu araç 2026-11-17 23:59 – 2026-11-18 00:05 arasında aynı kanala
+`05` okuma ve `01/06/02` yazma göndermiş (kendi kayıt dosyasına göre), son iki eşitleme başarılı.
+Kaynakları: `fatihacan1/vgn-x68-custom-firmware` (MIT), VGN HUB web istemcisi, stock V0113
+firmware statik incelemesi. Ondan öğrenilenler (X68 için gerçek yazma/geri okuma kanıtı var):
+
+- **Bayt 7 durum değil, ofsetin 3. baytı** (ofset 24 bit: bayt 5..7). Yanıtta başlık aynen döner;
+  eşleşme kontrolü "ilk 8 bayt aynı mı" ile yapılmalı.
+- `05`/`06` ile **64 baytlık ayar bloğu** okunur/yazılır (iki parça: 56 + 8). Yazma `01 … 02` arasında.
+- **Saat:** blok ofset `0x23..0x28` = saniye, dakika, saat, haftanın günü (Pazar=0), gün, ay — BCD.
+  Firmware RTC'yi yalnızca saniye ya da dakika baytı değişince günceller; yıl sabit 2022.
+  Ofset `0x29` firmware'in RTC bayrağı (yazmadan sonra değişebilir).
+- X68Saat yedeğindeki gerçek blok (00:05, kablolu):
+  ```
+  00 01 04 02 00 ff ff ff ff 00 00 00 00 00 00 00   ← 0x00
+  00 00 00 00 ff 00 00 00 00 00 00 00 00 00 00 00   ← 0x10
+  00 00 00 21 00 00 03 18 11 00 64 00 00 00 00 00   ← 0x20  (son yazılan saat 00:00:21, gün kodu 3, 18.11; 0x2A = 0x64 = 100 bilinmiyor)
+  00 … 00                                            ← 0x30
+  ```
+  Striker düzeniyle uyumlu görünüyor: profil 0, mod `01` (dalga), parlaklık 4, hız kaydı 2,
+  yön 0, bayt 5..8 `ff`, bayt 20 `ff` (6KRO bayrağı), bayt 21 Win kilidi 0, bayt 22 polling 0.
+  (Tahmin; adım 2'deki okumayla klavyedeki gerçek ışık ayarıyla karşılaştırılacak.)
