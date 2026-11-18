@@ -29,8 +29,8 @@
 - [x] Kod incelemesi ve düzeltmeler
 - [x] Final .exe derlemesi (kurulum + taşınabilir), paketli sürüm doğrulandı
 - [x] SABAH.md
-- [ ] Koyu tema ve görsel cila
-- [ ] Profil değişiminde yarım kalan makro kaydı / resim yüklemesinin yanlış profile yazılmasını önle
+- [x] Koyu tema ve görsel cila
+- [x] Profil değişiminde yarım kalan makro kaydı / resim yüklemesinin yanlış profile yazılmasını önle
 
 ## Sonra (onay gerektirir)
 - [ ] Gerçek klavyeden salt-okuma komutları (docs/PROTOKOL.md test planı, adım adım onayla)

@@ -40,6 +40,8 @@ Bütün ayarlar "sahte cihaz" (mock) üzerinde çalışıyor. Klavyeyi yalnızca
   - **Cihaz:** gerçek klavyeyi salt-okunur tarar, HID kanallarını gösterir, "komut günlüğü"nde gönderilecek komutları listeler.
 - Ekranda klavyenin tıklanabilir bir modeli var; seçilen efekt üzerinde canlı oynuyor. Gerçek klavyende tuşa basınca modelde de yanıyor.
 - Bağımsız bir kod incelemesi yapıldı; bulunan hatalar düzeltildi (kaydetme, profil dosya çakışmaları, performans).
+- Açık ve koyu tema var (Ayar → Tema).
+- Paketlenmiş `.exe` bilgisayarında açılıp 7 ekranın hepsi hatasız test edildi.
 
 ## Senden ne lazım?
 
