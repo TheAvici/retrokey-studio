@@ -70,8 +70,8 @@
 .device-chip .name { font-weight: 600; font-size: 13px; }
 .device-chip .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); }
 .battery { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; }
-.battery .cell { width: 26px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; position: relative; padding: 1px; }
-.battery .cell::after { content: ''; position: absolute; right: -5px; top: 2px; width: 3px; height: 4px; background: var(--ink); border-radius: 0 1px 1px 0; }
+.battery .cell { width: 26px; height: 12px; border: 2px solid var(--text); border-radius: 3px; position: relative; padding: 1px; }
+.battery .cell::after { content: ''; position: absolute; right: -5px; top: 2px; width: 3px; height: 4px; background: var(--text); border-radius: 0 1px 1px 0; }
 .battery .fill { height: 100%; background: var(--green); border-radius: 1px; }
 .battery .fill.low { background: var(--red); }
 
