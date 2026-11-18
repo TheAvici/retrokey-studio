@@ -1,5 +1,5 @@
 // Ekrandaki klavye modeli: tıklanabilir tuşlar, LED renkleri, etiketler, ekran modülü.
-import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT, BADGE_SLOT } from '../../shared/layout.js';
+import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT, SCREEN_SLOT } from '../../shared/layout.js';
 
 export class KeyboardView {
   /**
@@ -28,7 +28,6 @@ export class KeyboardView {
           <span class="kb-led on" data-led="pwr"><i></i>PWR</span>
         </div>
         <div class="kb-plate-text">X68 · 68 KEYS · TRI-MODE</div>
-        <div class="kb-screen" title="Klavye ekranı (önizleme)"><canvas width="160" height="96"></canvas></div>
       </div>
       <div class="kb-deck"></div>`;
     const deck = kb.querySelector('.kb-deck');
@@ -56,14 +55,15 @@ export class KeyboardView {
       deck.appendChild(el);
       this.els.set(k.id, el);
     }
-    const badge = document.createElement('div');
-    badge.className = 'kb-badge';
-    badge.setAttribute('aria-hidden', 'true');
-    badge.style.setProperty('--x', BADGE_SLOT.x);
-    badge.style.setProperty('--y', BADGE_SLOT.y);
-    badge.style.setProperty('--w', BADGE_SLOT.w);
-    badge.innerHTML = '<span><i></i>X68</span>';
-    deck.appendChild(badge);
+    // Klavyenin 1.06" ekranı: gerçek klavyede olduğu gibi Enter'ın sağında
+    const scr = document.createElement('div');
+    scr.className = 'kb-screen';
+    scr.title = 'Klavye ekranı (önizleme)';
+    scr.style.setProperty('--x', SCREEN_SLOT.x);
+    scr.style.setProperty('--y', SCREEN_SLOT.y);
+    scr.style.setProperty('--w', SCREEN_SLOT.w);
+    scr.innerHTML = '<span class="kb-bezel"><canvas width="160" height="96"></canvas></span>';
+    deck.appendChild(scr);
     window.addEventListener('pointerup', () => { this.dragging = false; });
     this.root = kb;
     this.screen = kb.querySelector('.kb-screen canvas');

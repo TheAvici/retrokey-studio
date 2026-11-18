@@ -1,27 +1,28 @@
 // VGN X68 tuş düzeni (68 tuş). Konumlar "u" biriminde (1u = standart tuş).
 // Geometri X68 ürün fotoğrafından çıkarıldı (2026-11-18): 15u ana blok, sağda 2×2 tuş grubu
 // (satır 0–1), Enter'ın sağında tuş yok (rozet alanı), ok tuşları ana bloktan ayrık.
-// Sağ üst 4 tuşun işlevi DOĞRULANMADI (` / PgUp / Del / PgDn varsayıldı; Del'de çöp kutusu simgesi var).
+// Sağ üst 2×2 grup: Insert / PgUp, Delete / PgDn (beyaz X68 fotoğrafındaki etiketler).
+// Enter'ın sağında tuş yok: klavyenin 1.06" ekranı orada (SCREEN_SLOT).
 // Ekran (display) sağ üstte ayrı bir modül olarak çizilir.
 
 /** @typedef {{id:string,label:string,sub?:string,x:number,y:number,w:number,h?:number,code:string,kind:'alpha'|'mod'|'accent',tone?:string}} KeyDef */
 
-// Boşluk: ['_', genişlik]. tone: renk düzeni temalarında tuşun rengi (pink, yellow, blue).
+// Boşluk: ['_', '', genişlik]. tone: tuşun renk rolü (esc, enter, hot, nav, arrow); her tema kendi rengini verir.
 const GAP = (w) => ['_', '', w];
 const rows = [
   // [id, label, width, code, kind, sub, tone]
   [
-    ['esc', 'Esc', 1, 'Escape', 'accent'],
+    ['esc', 'Esc', 1, 'Escape', 'accent', '', 'esc'],
     ['1', '1', 1, 'Digit1', 'alpha', '!'], ['2', '2', 1, 'Digit2', 'alpha', '@'],
     ['3', '3', 1, 'Digit3', 'alpha', '#'], ['4', '4', 1, 'Digit4', 'alpha', '$'],
     ['5', '5', 1, 'Digit5', 'alpha', '%'], ['6', '6', 1, 'Digit6', 'alpha', '^'],
     ['7', '7', 1, 'Digit7', 'alpha', '&'], ['8', '8', 1, 'Digit8', 'alpha', '*'],
     ['9', '9', 1, 'Digit9', 'alpha', '('], ['0', '0', 1, 'Digit0', 'alpha', ')'],
     ['minus', '-', 1, 'Minus', 'alpha', '_'], ['equal', '=', 1, 'Equal', 'alpha', '+'],
-    ['bksp', 'Backspace', 2, 'Backspace', 'mod', '', 'pink'],
+    ['bksp', 'Backspace', 2, 'Backspace', 'mod', '', 'hot'],
     GAP(0.25),
-    ['grave', '`', 1, 'Backquote', 'mod', '~', 'blue'],
-    ['pgup', 'PgUp', 1, 'PageUp', 'mod', '', 'blue'],
+    ['ins', 'Insert', 1, 'Insert', 'mod', '', 'nav'],
+    ['pgup', 'PgUp', 1, 'PageUp', 'mod', '', 'nav'],
   ],
   [
     ['tab', 'Tab', 1.5, 'Tab', 'mod'],
@@ -29,10 +30,10 @@ const rows = [
     ['r', 'R', 1, 'KeyR', 'alpha'], ['t', 'T', 1, 'KeyT', 'alpha'], ['y', 'Y', 1, 'KeyY', 'alpha'],
     ['u', 'U', 1, 'KeyU', 'alpha'], ['i', 'I', 1, 'KeyI', 'alpha'], ['o', 'O', 1, 'KeyO', 'alpha'],
     ['p', 'P', 1, 'KeyP', 'alpha'], ['lbr', '[', 1, 'BracketLeft', 'alpha', '{'],
-    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|', 'pink'],
+    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|', 'hot'],
     GAP(0.25),
-    ['del', 'Del', 1, 'Delete', 'mod', '', 'blue'],
-    ['pgdn', 'PgDn', 1, 'PageDown', 'mod', '', 'blue'],
+    ['del', 'Delete', 1, 'Delete', 'mod', '', 'nav'],
+    ['pgdn', 'PgDn', 1, 'PageDown', 'mod', '', 'nav'],
   ],
   [
     ['caps', 'Caps', 1.75, 'CapsLock', 'mod'],
@@ -40,7 +41,7 @@ const rows = [
     ['f', 'F', 1, 'KeyF', 'alpha'], ['g', 'G', 1, 'KeyG', 'alpha'], ['h', 'H', 1, 'KeyH', 'alpha'],
     ['j', 'J', 1, 'KeyJ', 'alpha'], ['k', 'K', 1, 'KeyK', 'alpha'], ['l', 'L', 1, 'KeyL', 'alpha'],
     ['semi', ';', 1, 'Semicolon', 'alpha', ':'], ['quote', "'", 1, 'Quote', 'alpha', '"'],
-    ['enter', 'Enter', 2.25, 'Enter', 'accent', '', 'yellow'],
+    ['enter', 'Enter', 2.25, 'Enter', 'accent', '', 'enter'],
   ],
   [
     ['lshift', 'Shift', 2.25, 'ShiftLeft', 'mod'],
@@ -48,27 +49,27 @@ const rows = [
     ['v', 'V', 1, 'KeyV', 'alpha'], ['b', 'B', 1, 'KeyB', 'alpha'], ['n', 'N', 1, 'KeyN', 'alpha'],
     ['m', 'M', 1, 'KeyM', 'alpha'], ['comma', ',', 1, 'Comma', 'alpha', '<'],
     ['period', '.', 1, 'Period', 'alpha', '>'], ['slash', '/', 1, 'Slash', 'alpha', '?'],
-    ['rshift', 'Shift', 2.75, 'ShiftRight', 'mod', '', 'pink'],
+    ['rshift', 'Shift', 2.75, 'ShiftRight', 'mod', '', 'hot'],
     GAP(0.25),
-    ['up', '↑', 1, 'ArrowUp', 'mod'],
+    ['up', '↑', 1, 'ArrowUp', 'mod', '', 'arrow'],
   ],
   [
     ['lctrl', 'Ctrl', 1.25, 'ControlLeft', 'mod'],
     ['lwin', 'Win', 1.25, 'MetaLeft', 'mod'],
     ['lalt', 'Alt', 1.25, 'AltLeft', 'mod'],
     ['space', '', 6.25, 'Space', 'alpha'],
-    ['ralt', 'Alt', 1.25, 'AltRight', 'mod', '', 'pink'],
-    ['fn', 'Fn', 1.25, 'Fn', 'accent', '', 'pink'],
-    ['rctrl', 'Ctrl', 1.25, 'ControlRight', 'mod', '', 'pink'],
+    ['ralt', 'Alt', 1.25, 'AltRight', 'mod', '', 'hot'],
+    ['fn', 'Fn', 1.25, 'Fn', 'accent', '', 'hot'],
+    ['rctrl', 'Ctrl', 1.25, 'ControlRight', 'mod', '', 'hot'],
     GAP(0.5),
-    ['left', '←', 1, 'ArrowLeft', 'mod'],
-    ['down', '↓', 1, 'ArrowDown', 'mod'],
-    ['right', '→', 1, 'ArrowRight', 'mod'],
+    ['left', '←', 1, 'ArrowLeft', 'mod', '', 'arrow'],
+    ['down', '↓', 1, 'ArrowDown', 'mod', '', 'arrow'],
+    ['right', '→', 1, 'ArrowRight', 'mod', '', 'arrow'],
   ],
 ];
 
-/** Enter'ın sağındaki tuşsuz alan (modelde rozet çizilir). */
-export const BADGE_SLOT = { x: 15.25, y: 2, w: 2 };
+/** Enter'ın sağındaki tuşsuz alan: klavyenin ekranı burada (160×96, 5:3). */
+export const SCREEN_SLOT = { x: 15.25, y: 2, w: 2 };
 
 /** @type {KeyDef[]} */
 export const KEYS = [];
@@ -86,11 +87,14 @@ export const LAYOUT_HEIGHT = rows.length; // 5u
 export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));
 
-/** Varsayılan Fn katmanı (fabrika davranışına benzer tahmin). */
+/**
+ * Varsayılan Fn katmanı (kullanıcının bildiği X68 davranışı, 2026-11-18):
+ * Fn + sayı satırı = F1–F12, Fn + Win = Win kilidi, Fn + sağdaki 4 tuş = ışık ayarları.
+ * Dört tuştan hangisinin tam olarak ne yaptığı doğrulanmadı (sıra tahmin).
+ */
 export const DEFAULT_FN_LAYER = {
-  esc: 'Backquote', '1': 'F1', '2': 'F2', '3': 'F3', '4': 'F4', '5': 'F5', '6': 'F6',
+  '1': 'F1', '2': 'F2', '3': 'F3', '4': 'F4', '5': 'F5', '6': 'F6',
   '7': 'F7', '8': 'F8', '9': 'F9', '0': 'F10', minus: 'F11', equal: 'F12',
-  del: 'Insert', pgup: 'Home', pgdn: 'End', lwin: 'WinLock',
-  up: 'BrightnessUp', down: 'BrightnessDown', left: 'EffectSpeedDown', right: 'EffectSpeedUp',
-  bslash: 'NextEffect', grave: 'PrintScreen',
+  lwin: 'WinLock',
+  ins: 'NextEffect', del: 'NextColor', pgup: 'BrightnessUp', pgdn: 'BrightnessDown',
 };

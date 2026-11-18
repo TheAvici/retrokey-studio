@@ -27,7 +27,7 @@ export function defaultProfile(name = 'Varsayılan') {
     name,
     lighting: {
       effect: 'flow', color: '#e0662b', multicolor: false, speed: 3, brightness: 75, direction: 'right',
-      perKey: Object.fromEntries(KEYS.map((k) => [k.id, k.kind === 'accent' ? '#e0662b' : k.kind === 'mod' ? '#8a8578' : '#efe6d2'])),
+      perKey: Object.fromEntries(KEYS.map((k) => [k.id, k.tone === 'enter' ? '#4caf50' : (k.tone === 'esc' || k.tone === 'arrow') ? '#ff6f8a' : k.kind === 'alpha' ? '#f2efe6' : '#c9a86a'])),
       sideLight: { enabled: true, color: '#e0662b' },
     },
     keymap: defaultKeymap(),

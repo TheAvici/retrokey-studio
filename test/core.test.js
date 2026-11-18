@@ -21,7 +21,7 @@ test('düzen: 68 tuş, benzersiz kimlikler, X68 geometrisi (15u ana blok + sağ 
     const main = row.filter((k) => k.x < 15 && !['left', 'down', 'right'].includes(k.id));
     if (y < 4) assert.equal(main.reduce((s, k) => s + k.w, 0), 15, `satır ${y} ana blok`);
   }
-  assert.deepEqual(['grave', 'pgup', 'del', 'pgdn'].map((id) => KEYS.find((k) => k.id === id)).map((k) => [k.x, k.y]), [[15.25, 0], [16.25, 0], [15.25, 1], [16.25, 1]]);
+  assert.deepEqual(['ins', 'pgup', 'del', 'pgdn'].map((id) => KEYS.find((k) => k.id === id)).map((k) => [k.x, k.y]), [[15.25, 0], [16.25, 0], [15.25, 1], [16.25, 1]]);
 });
 
 test('her tuşun varsayılan kodu geçerli bir eylem', () => {

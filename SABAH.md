@@ -1,6 +1,11 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Klavye modeli fotoğraflara göre düzeltildi:** sağ üstte Insert / PgUp / Delete / PgDn, ekran Enter'ın sağında,
+  tuşlar artık yüksek (gerçek tuş başlığı gibi). Krem tema beyaz X68'in renklerinde, Salon tema mor X68'in.
+- **Fn katmanı:** Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları.
+  Dört tuştan hangisinin tam ne yaptığını bilmiyorum (şimdilik Insert = efekt, Delete = renk, PgUp/PgDn = parlaklık).
+- `.exe` yeniden derlenmedi (istediğin gibi); denemek için proje klasöründe `npm start`.
 - **Işık efektleri artık X68'in kendi 20 modu** (VGN HUB'daki sırayla: Sabit, Akış, Renkli Bulutlar, Zirve Dönüşü,
   Işık Yargısı, Nefes, Kar Adımı, Dalgacıklar, Dörtnala, Karanlık Dalga, Çiçekler, Meteor, Kanat, Nehir Akışı,
   Yağmur, Sol-Sağ, Birlik, Hız Tutkusu, Tuş Tuş (Özel), Kapalı). Her modda yalnızca klavyenin gerçekten desteklediği

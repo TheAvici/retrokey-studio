@@ -61,6 +61,9 @@
 - [x] 1. Efekt listesi X68'in kendi 20 moduna göre yeniden kuruldu (mod numaraları ve her modun hız/renk/renkli mod/yön desteği VGN HUB ile aynı); her mod için yeni önizleme
   - [x] "Renkli mod" anahtarı, yön Normal/Ters, parlaklık 5 kademe (%25 adım)
   - [x] Eski profillerin efektleri en yakın X68 moduna otomatik çevriliyor (ör. Gökkuşağı Dalgası → Akış + renkli)
+- [x] Klavye modeli ürün fotoğraflarına göre: sağ üst Insert/PgUp/Delete/PgDn, ekran Enter'ın sağında, yüksek 3B tuş başlıkları
+- [x] Krem tema beyaz X68 renk düzeninde (beyaz harf, bej yan tuş, yeşil Enter, pembe Esc/oklar); Salon mor X68
+- [x] Fn katmanı kullanıcının bildiği davranışa göre: Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları (hangi tuşun ne yaptığı tahmin)
 - [ ] 2. Yazmaya hazırlık (kilit kapalı): değişiklik önizlemesi, paket üretimi, yedekten geri yükleme
 - [ ] 3. Tuş atama verisini X68 biçimine çevirme
 - [ ] 4. Üst çubukta gerçek klavye (pil, mod)

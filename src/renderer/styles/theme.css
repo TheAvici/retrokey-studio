@@ -75,15 +75,21 @@
   --overlay: #2b2a2766;
   --kb-drop: 6px 8px 0 var(--grey-700), 0 18px 40px #0000002e;
 
-  /* Klavye modeli (fiziksel parçalar) — renk düzeni temaları bunları değiştirir */
-  --kb-case-1: #f4eedf; --kb-case-2: #e6dcc4; --kb-case-3: #d9ceb3;
-  --kb-case-hi: #fffaf0; --kb-case-lo: #c2b79b;
-  --kb-plate: #2c2b28; --kb-plate-edge: #1c1b19;
-  --kb-print: #8b836f; --kb-print-soft: #a59b83; --kb-led-off: #b9ae95;
-  --cap-border: #3a3833;
-  --cap-alpha-top: #efe7d4; --cap-alpha-side: #d3c8ad; --cap-alpha-ink: #3b3934;
-  --cap-mod-top: #a7a294; --cap-mod-side: #8a8578; --cap-mod-ink: #2b2a27;
-  --cap-accent-top: #e0662b; --cap-accent-side: #b84f1c; --cap-accent-ink: #fff6ec;
+  /* Klavye modeli — Krem/Koyu temada beyaz X68 renk düzeni (beyaz harfler, bej yan tuşlar,
+     yeşil Enter, pembe Esc ve oklar). Renk düzeni temaları bunları değiştirir. */
+  --kb-case-1: #f4f2ec; --kb-case-2: #e8e5dc; --kb-case-3: #d9d5c9;
+  --kb-case-hi: #ffffff; --kb-case-lo: #c4bfb1;
+  --kb-plate: #3a3833; --kb-plate-edge: #26251f;
+  --kb-print: #8f8a7c; --kb-print-soft: #a39e90; --kb-led-off: #c9c4b6;
+  --cap-border: #4a463d;
+  --cap-alpha-top: #f7f5ef; --cap-alpha-side: #d9d4c7; --cap-alpha-ink: #2f2d29;
+  --cap-mod-top: #d6caaf; --cap-mod-side: #b4a687; --cap-mod-ink: #2f2d29;
+  --cap-accent-top: #d6caaf; --cap-accent-side: #b4a687; --cap-accent-ink: #2f2d29;
+  --cap-esc-top: #ee9a97; --cap-esc-side: #cc7572; --cap-esc-ink: #2f2d29;
+  --cap-enter-top: #6a9f67; --cap-enter-side: #4c7d4b; --cap-enter-ink: #ffffff;
+  --cap-hot-top: #d6caaf; --cap-hot-side: #b4a687; --cap-hot-ink: #2f2d29;
+  --cap-nav-top: #d6caaf; --cap-nav-side: #b4a687; --cap-nav-ink: #2f2d29;
+  --cap-arrow-top: #ee9a97; --cap-arrow-side: #cc7572; --cap-arrow-ink: #2f2d29;
 
   --font-ui: 'Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Plex Mono', Consolas, monospace;
@@ -152,9 +158,11 @@
   --cap-alpha-top: #6a55b0; --cap-alpha-side: #4c3a8e; --cap-alpha-ink: #f3eeff;
   --cap-mod-top: #aaf6f4; --cap-mod-side: #7fd6d6; --cap-mod-ink: #2a1b55;
   --cap-accent-top: #ff86b5; --cap-accent-side: #e0598f; --cap-accent-ink: #2a1b55;
-  --cap-pink-top: #ff86b5; --cap-pink-side: #e0598f; --cap-pink-ink: #2a1b55;
-  --cap-yellow-top: #f7e463; --cap-yellow-side: #d9c23c; --cap-yellow-ink: #2a1b55;
-  --cap-blue-top: #5d7fd6; --cap-blue-side: #4361b4; --cap-blue-ink: #ffffff;
+  --cap-esc-top: #ff86b5; --cap-esc-side: #e0598f; --cap-esc-ink: #2a1b55;
+  --cap-hot-top: #ff86b5; --cap-hot-side: #e0598f; --cap-hot-ink: #2a1b55;
+  --cap-enter-top: #f7e463; --cap-enter-side: #d9c23c; --cap-enter-ink: #2a1b55;
+  --cap-nav-top: #5d7fd6; --cap-nav-side: #4361b4; --cap-nav-ink: #ffffff;
+  --cap-arrow-top: #aaf6f4; --cap-arrow-side: #7fd6d6; --cap-arrow-ink: #2a1b55;
 }
 
 /* Varyasyon: aynı renklerin gece hâli (koyu mor zemin, nane seçili öğe, pembe vurgu) */
@@ -185,9 +193,11 @@
   --cap-alpha-top: #3e2f78; --cap-alpha-side: #2c2059; --cap-alpha-ink: #d9d0ff;
   --cap-mod-top: #6fe3e0; --cap-mod-side: #48b9b8; --cap-mod-ink: #1d1438;
   --cap-accent-top: #ff6fae; --cap-accent-side: #cf4884; --cap-accent-ink: #ffffff;
-  --cap-pink-top: #ff6fae; --cap-pink-side: #cf4884; --cap-pink-ink: #ffffff;
-  --cap-yellow-top: #f2d54a; --cap-yellow-side: #c9ac2a; --cap-yellow-ink: #1d1438;
-  --cap-blue-top: #4d6fd0; --cap-blue-side: #3654aa; --cap-blue-ink: #ffffff;
+  --cap-esc-top: #ff6fae; --cap-esc-side: #cf4884; --cap-esc-ink: #ffffff;
+  --cap-hot-top: #ff6fae; --cap-hot-side: #cf4884; --cap-hot-ink: #ffffff;
+  --cap-enter-top: #f2d54a; --cap-enter-side: #c9ac2a; --cap-enter-ink: #1d1438;
+  --cap-nav-top: #4d6fd0; --cap-nav-side: #3654aa; --cap-nav-ink: #ffffff;
+  --cap-arrow-top: #6fe3e0; --cap-arrow-side: #48b9b8; --cap-arrow-ink: #1d1438;
 }
 
 * { box-sizing: border-box; }

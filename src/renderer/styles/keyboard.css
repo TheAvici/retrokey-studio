@@ -25,10 +25,15 @@
 .kb-led i { width: 7px; height: 7px; border-radius: 50%; background: var(--kb-led-off); border: 1px solid var(--kb-print); }
 .kb-led.on i { background: var(--orange); box-shadow: 0 0 6px var(--orange); border-color: var(--orange-dark); }
 .kb-plate-text { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: .32em; color: var(--kb-print-soft); }
+/* Ekran: Enter'ın sağındaki boşlukta, 160×96 (5:3) */
 .kb-screen {
-  margin-left: auto;
-  height: 100%; aspect-ratio: 5 / 3; padding: 3px; border-radius: 5px;
-  background: #2f2e2a; border: 2px solid var(--line); box-shadow: inset 0 0 0 2px #00000055;
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: var(--u);
+  display: grid; place-items: center; pointer-events: none;
+}
+.kb-bezel {
+  display: block; height: 88%; aspect-ratio: 5 / 3; padding: 3px; border-radius: 4px;
+  background: #1a1a18; border: 1.5px solid #000; box-shadow: 0 0 0 2px var(--kb-case-2), 0 2px 4px #0006;
 }
 .kb-screen canvas { width: 100%; height: 100%; display: block; border-radius: 2px; image-rendering: pixelated; background: #0b0d0c; }
 
@@ -59,52 +64,48 @@
   filter: blur(3px); opacity: .95;
   transition: background .12s linear;
 }
+/* Tuş başlığı: geniş taban (etek) + içe çekik üst yüzey → yüksek, mekanik klavye görünümü */
 .cap {
   position: relative; display: block; width: 100%; height: 100%;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1.5px solid var(--cap-border);
-  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-top) 62%, var(--cap-side) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cap-side) 88%, #fff) 0%, var(--cap-side) 45%, color-mix(in srgb, var(--cap-side) 78%, #000) 100%);
   box-shadow:
-    inset 0 -3px 0 var(--cap-side),
-    inset 0 1px 0 #ffffff66,
+    0 calc(var(--u) * 0.05) 0 color-mix(in srgb, var(--cap-side) 55%, #000),
+    0 calc(var(--u) * 0.09) calc(var(--u) * 0.1) #0000004d,
     0 0 0 1px color-mix(in srgb, var(--led) 55%, transparent);
   color: var(--cap-ink);
   transition: transform .06s, box-shadow .12s;
 }
+.cap::before {
+  content: ''; position: absolute; left: 10%; right: 10%; top: 5%; bottom: 21%;
+  border-radius: 5px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cap-top) 86%, #fff) 0%, var(--cap-top) 55%, color-mix(in srgb, var(--cap-top) 94%, #000) 100%);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 1px 0 #0000001f, 0 0 0 1px color-mix(in srgb, var(--cap-side) 70%, #000)33;
+  pointer-events: none;
+}
 .k-alpha { --cap-top: var(--cap-alpha-top); --cap-side: var(--cap-alpha-side); --cap-ink: var(--cap-alpha-ink); }
 .k-mod { --cap-top: var(--cap-mod-top); --cap-side: var(--cap-mod-side); --cap-ink: var(--cap-mod-ink); }
 .k-accent { --cap-top: var(--cap-accent-top); --cap-side: var(--cap-accent-side); --cap-ink: var(--cap-accent-ink); }
-/* Renk düzeni temalarında tuşa özel tonlar (X68 ürün fotoğrafındaki renk düzeni) */
-:root[data-theme^='arcade'] .tone-pink { --cap-top: var(--cap-pink-top); --cap-side: var(--cap-pink-side); --cap-ink: var(--cap-pink-ink); }
-:root[data-theme^='arcade'] .tone-yellow { --cap-top: var(--cap-yellow-top); --cap-side: var(--cap-yellow-side); --cap-ink: var(--cap-yellow-ink); }
-:root[data-theme^='arcade'] .tone-blue { --cap-top: var(--cap-blue-top); --cap-side: var(--cap-blue-side); --cap-ink: var(--cap-blue-ink); }
+/* Tuş renk rolleri (her tema theme.css içinde --cap-<rol>-* verir) */
+.tone-esc { --cap-top: var(--cap-esc-top); --cap-side: var(--cap-esc-side); --cap-ink: var(--cap-esc-ink); }
+.tone-enter { --cap-top: var(--cap-enter-top); --cap-side: var(--cap-enter-side); --cap-ink: var(--cap-enter-ink); }
+.tone-hot { --cap-top: var(--cap-hot-top); --cap-side: var(--cap-hot-side); --cap-ink: var(--cap-hot-ink); }
+.tone-nav { --cap-top: var(--cap-nav-top); --cap-side: var(--cap-nav-side); --cap-ink: var(--cap-nav-ink); }
+.tone-arrow { --cap-top: var(--cap-arrow-top); --cap-side: var(--cap-arrow-side); --cap-ink: var(--cap-arrow-ink); }
 
-/* Enter'ın sağındaki tuşsuz alan: özgün "X68" rozeti */
-.kb-badge {
-  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
-  width: calc(var(--w) * var(--u)); height: var(--u); padding: calc(var(--u) * 0.16) calc(var(--u) * 0.2);
-  pointer-events: none;
-}
-.kb-badge span {
-  display: flex; align-items: center; justify-content: center; height: 100%;
-  border-radius: 5px; border: 1.5px solid var(--cap-border);
-  background: var(--kb-case-1); color: var(--orange-dark);
-  font-family: var(--font-pixel); font-size: calc(var(--u) * 0.44); line-height: 1; letter-spacing: .08em;
-  box-shadow: inset 0 -2px 0 var(--kb-case-lo);
-}
-.kb-badge i { width: calc(var(--u) * 0.13); height: calc(var(--u) * 0.13); border-radius: 2px; background: var(--orange); box-shadow: calc(var(--u) * 0.17) 0 0 var(--teal); margin-right: calc(var(--u) * 0.26); flex: none; }
-.legend { position: absolute; left: 8%; top: 9%; right: 8%; bottom: 20%; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; pointer-events: none; }
+.legend { position: absolute; left: 15%; top: 9%; right: 13%; bottom: 25%; z-index: 1; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; pointer-events: none; }
 .legend .main { font-family: var(--font-ui); font-weight: 600; font-size: calc(var(--u) * 0.24); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .key.long .legend .main { font-size: calc(var(--u) * 0.17); letter-spacing: .02em; }
 .legend .sub { font-size: calc(var(--u) * 0.16); opacity: .6; line-height: 1; min-height: 1px; }
 .tag { position: absolute; right: 4px; bottom: 5px; font-family: var(--font-mono); font-size: 9px; font-weight: 600; padding: 0 3px; border-radius: 3px; background: var(--teal); color: #fff; pointer-events: none; }
 
-.key:hover .cap { transform: translateY(-1px); box-shadow: inset 0 -3px 0 var(--cap-side), inset 0 1px 0 #ffffff66, 0 0 0 2px var(--teal); }
-.key.sel .cap { box-shadow: inset 0 -3px 0 var(--cap-side), 0 0 0 2.5px var(--orange), 0 0 0 5px #fff8; }
+.key:hover .cap { transform: translateY(-1px); box-shadow: 0 calc(var(--u) * 0.06) 0 color-mix(in srgb, var(--cap-side) 55%, #000), 0 calc(var(--u) * 0.1) calc(var(--u) * 0.12) #0000004d, 0 0 0 2px var(--teal); }
+.key.sel .cap { box-shadow: 0 calc(var(--u) * 0.05) 0 color-mix(in srgb, var(--cap-side) 55%, #000), 0 0 0 2.5px var(--orange), 0 0 0 5px #fff8; }
 .key.sel::after { content: ''; position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); border: 1.5px solid #fff; z-index: 2; }
 .key.changed .cap { outline: 2px dashed var(--teal); outline-offset: -5px; }
 .key.press .cap { animation: keypress .22s ease-out; }
-@keyframes keypress { 30% { transform: translateY(2px); } }
+@keyframes keypress { 30% { transform: translateY(calc(var(--u) * 0.05)); box-shadow: 0 1px 0 #0006; } }
 .kb[data-mode='paint'] .key { cursor: crosshair; }
 .kb[data-mode='view'] .key { cursor: default; }
 .kb[data-mode='view'] .key:hover .cap { transform: none; }
