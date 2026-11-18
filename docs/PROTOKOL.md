@@ -439,6 +439,7 @@ Bilinmeyen: gecikmenin olaydan önce mi sonra mı beklendiği, bellek boyutu (ay
 | Fn + → | hız artar | 0x03: 01 → 00 (ters saklanır, 0 = en hızlı) |
 | Fn + Insert | sonraki ışık modu | 0x01: 06 → 07 (numara sırasıyla) |
 | Fn + Delete | ışıklar tamamen kapanır/açılır | **değişiklik yok** (durum bu blokta tutulmuyor) |
+| Fn + Win | Win tuşu kilitlenir | **değişiklik yok** (0x15 bu kısayolla değişmiyor; anlık durum) |
 | Fn + PgUp / PgDn | ekran görüntüleri arasında geçiş (tarih-saat, logo...) | 2.4G'de 0x20–0x2F sıfır geldiği için görülemedi |
 
 Sonuç: 0x01, 0x02, 0x03, 0x05, 0x06–0x08 klavyede doğrulandı. Sabit renk "beyazımsı" görünürken renk baytları
