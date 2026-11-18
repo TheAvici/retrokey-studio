@@ -35,7 +35,8 @@
 ## Sonra (onay gerektirir)
 - [ ] Gerçek klavyeden salt-okuma komutları (docs/PROTOKOL.md test planı, adım adım onayla)
   - [x] Adım 1: `05` oku 1 bayt @0 → başarılı, aktif profil 0 (2026-11-18)
-  - [ ] Adım 2: 64 baytlık ayar bloğunu oku (`05` × 2 parça)
+  - [x] Adım 2: 64 baytlık ayar bloğunu oku (`05` × 2 parça) → başarılı, yedek docs/yedekler/
+  - [ ] Adım 3: `03` cihaz bilgisi oku
 - [ ] Gerçek cihaz sürücüsü: okunan profili arayüze yükleme
 - [ ] Yazma: önce renk, sonra tuş atama, makro (her biri ayrı onay)
 - [ ] Ekran protokolü (resmi sürücü trafiği yakalanmadan çözülemez)

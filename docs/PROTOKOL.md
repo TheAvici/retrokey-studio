@@ -189,7 +189,7 @@ baytlarına izin veren bir "izin listesi" olur.
 |---|---|---|---|---|
 | 0 | Hiçbir şey (listeleme + tanımlayıcı) | — | Yapıldı (§2) | Yok |
 | 1 | `05` oku: 1 bayt @0 (aktif profil). BEGIN/END **yok** | Okuma | Yanıt bayt 3 = `05`, bayt 7 = `00` | **YAPILDI 2026-11-18, başarılı** (§10) |
-| 2 | `05` oku: 26 bayt @0 (profil 0 kaydı) | Okuma | Klavyedeki mevcut mod/renk ile uyumlu değerler | Çok düşük |
+| 2 | `05` oku: 64 bayt @0 (56 + 8, ayar bloğu) | Okuma | Klavyedeki mevcut mod/renk ile uyumlu değerler | **YAPILDI 2026-11-18, başarılı** (§10) |
 | 3 | `03` oku: 34 bayt bilgi — önce oturumsuz; hata verirse `01, 03, 02` | Okuma (+ boş oturum) | `AA 55`, bayt 5 = slot sayısı | Düşük. END'in boş oturumda bir şey kaydetmesi beklenmez |
 | 4 | `07` (N*3) ve `1B` (N) oku | Okuma | Tuş ve LED tabloları; 68 tuşun yeri çıkarılır | Düşük |
 | 5 | `05` ile 0..0xC0 arası oku | Okuma | Profil 1/2'nin yeri (P*25 mi, P*0x40+1 mi?) | Düşük |
@@ -254,3 +254,37 @@ firmware statik incelemesi. Ondan öğrenilenler (X68 için gerçek yazma/geri o
   Striker düzeniyle uyumlu görünüyor: profil 0, mod `01` (dalga), parlaklık 4, hız kaydı 2,
   yön 0, bayt 5..8 `ff`, bayt 20 `ff` (6KRO bayrağı), bayt 21 Win kilidi 0, bayt 22 polling 0.
   (Tahmin; adım 2'deki okumayla klavyedeki gerçek ışık ayarıyla karşılaştırılacak.)
+
+### Adım 2 — 64 baytlık ayar bloğunu oku (2026-11-18, kullanıcı onayıyla)
+
+İki paket, her biri bir kez; ikisi de 2 ms içinde, başlığı aynen yansıtarak yanıtlandı.
+
+```
+TX: 04 3d 00 05 38 00 00 00 | 00 × 56     (56 bayt @0x00)
+TX: 04 45 00 05 08 38 00 00 | 00 × 56     ( 8 bayt @0x38)
+
+0x00  00 01 04 02 00 ff ff ff ff 00 00 00 00 00 00 00
+0x10  00 00 00 00 ff 00 00 00 00 00 00 00 00 00 00 00
+0x20  00 00 00 16 05 00 03 18 11 00 64 00 00 00 00 00
+0x30  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+```
+
+- Yedek: `docs/yedekler/x68-ayar-blogu-2026-11-18T03-23-48-059Z.json` (adım 6'daki "değiştirmeden geri yaz" testi bununla yapılır).
+- X68Saat'in 00:05 yedeğiyle karşılaştırma: yalnızca `0x23–0x24` farklı (X68Saat o sırada saati
+  `00:05:16` olarak yazmıştı: `16 05 00 03 18 11`). Yani blok kararlı; başka bir şey değişmemiş.
+- Striker düzenine göre çözüm (**tahmin**, klavyede gözle doğrulanmalı):
+
+| Ofset | Değer | Anlam (tahmin) |
+|---|---|---|
+| 0x00 | `00` | aktif profil 0 |
+| 0x01 | `01` | mod: dalga |
+| 0x02 | `04` | parlaklık 4/4 (en yüksek) |
+| 0x03 | `02` | hız kaydı 2 → hız 2 (orta) |
+| 0x04 | `00` | yön 0 |
+| 0x05 | `ff` | çok renk açık (Striker'da 0/1; X68'de `ff`) |
+| 0x06–0x08 | `ff ff ff` | renk beyaz |
+| 0x14 | `ff` | 6KRO bayrağı (Striker'la aynı) |
+| 0x15 | `00` | Win kilidi kapalı |
+| 0x16 | `00` | polling 1000 Hz (sıra doğrulanmadı) |
+| 0x23–0x28 | `16 05 00 03 18 11` | son yazılan saat (BCD) |
+| 0x2A | `64` | bilinmiyor (100: belki ekran/ışık parlaklığı ya da uyku) |
