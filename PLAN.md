@@ -3,29 +3,35 @@
 ## Faz 0 — Hazırlık
 - [x] Kurulu araçları kontrol et (Node 24, Python 3.14, Git var; .NET SDK yok → Electron seçildi)
 - [x] Bağlı klavyeyi salt-okunur tanı (VID 320F, PID 5055 "SUBOR X68", PID 5088 alıcı)
-- [ ] İnternet araştırması → docs/ARASTIRMA.md
+- [x] İnternet araştırması → docs/ARASTIRMA.md
 - [x] Alt ajanlar, CLAUDE.md, PLAN.md, git
 
 ## Faz 1 — Çalışan basit sürüm
-- [ ] package.json, Electron kurulumu
-- [ ] Cihaz katmanı: deviceApi, mockDevice, layout, keycodes
-- [ ] Ana süreç + preload (güvenli IPC)
-- [ ] Arayüz kabuğu: kenar menü, üst durum çubuğu, retro tema, klavye modeli
-- [ ] Birim testleri (mock cihaz, düzen)
+- [x] package.json, Electron kurulumu
+- [x] Cihaz katmanı: deviceApi, mockDevice, layout, keycodes
+- [x] Ana süreç + preload (güvenli IPC)
+- [x] Arayüz kabuğu: kenar menü, üst durum çubuğu, retro tema, klavye modeli
+- [x] Birim testleri (mock cihaz, düzen)
 - [ ] İlk .exe derlemesi
 
 ## Faz 2 — Özellikler (mock üzerinde)
-- [ ] Aydınlatma: efekt, hız, parlaklık, renk, yön, canlı önizleme
-- [ ] Tuş tuş renk boyama (fırça, kova, seçim)
-- [ ] Ekran: resim/GIF yükleme, otomatik boyutlandırma, önizleme, saat/tarih modları
-- [ ] Tuş atama: Temel + Fn katmanı, tuş/medya/makro/devre dışı eylemleri
-- [ ] Makrolar: kaydet, düzenle, gecikme, tekrar modu
-- [ ] Profiller: kaydet, yükle, yeniden adlandır, sil, dışa/içe aktar
-- [ ] Ayarlar: polling rate, uyku süresi, debounce, Win kilidi, bağlantı modu, pil
-- [ ] Cihaz sayfası: gerçek cihazı salt-okunur keşif, HID tanımlayıcı çözümleme
+- [x] Aydınlatma: efekt, hız, parlaklık, renk, yön, canlı önizleme
+- [x] Tuş tuş renk boyama (fırça, seçim, kova, damlalık, geri al)
+- [x] Ekran: resim/GIF yükleme, otomatik boyutlandırma, önizleme, saat/tarih modları
+- [x] Tuş atama: Temel + Fn katmanı, tuş/medya/makro/devre dışı eylemleri
+- [x] Makrolar: kaydet, düzenle, gecikme, tekrar modu, metinden makro, önizleme
+- [x] Profiller: kaydet, yükle, yeniden adlandır, sil, çoğalt, dışa/içe aktar
+- [x] Ayarlar: polling rate, uyku süresi, debounce, Win kilidi, NKRO, tema
+- [x] Cihaz sayfası: gerçek cihazı salt-okunur keşif, HID yetenek okuma, komut günlüğü
+- [x] Protokol araştırması → docs/PROTOKOL.md + paket üreticisi (gönderilmez)
 
 ## Faz 3 — Kalite
 - [ ] Kod incelemesi ve düzeltmeler
-- [ ] Testleri genişlet
 - [ ] Final .exe derlemesi (kurulum + taşınabilir)
 - [ ] SABAH.md
+
+## Sonra (onay gerektirir)
+- [ ] Gerçek klavyeden salt-okuma komutları (docs/PROTOKOL.md test planı, adım adım onayla)
+- [ ] Gerçek cihaz sürücüsü: okunan profili arayüze yükleme
+- [ ] Yazma: önce renk, sonra tuş atama, makro (her biri ayrı onay)
+- [ ] Ekran protokolü (resmi sürücü trafiği yakalanmadan çözülemez)

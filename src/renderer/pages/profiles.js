@@ -180,7 +180,7 @@ export default {
       async dup(id) {
         const { profile } = await call(api.profiles.load(id));
         profile.name = uniqueName(`${profile.name} kopya`, store.profiles);
-        const res = await call(api.profiles.save(profile));
+        const res = await call(api.profiles.save(profile, { overwrite: false }));
         await store.refreshProfiles();
         toast(`"${res.profile.name}" oluşturuldu`);
       },
@@ -224,6 +224,7 @@ export default {
         const res = await call(api.profiles.importFile());
         if (!res) return;
         const { profile, warnings = [] } = res;
+        let overwrite = false;
         if (nameTaken(profile.name, store.profiles)) {
           const choice = await modal({
             title: 'Bu adda profil var',
@@ -231,6 +232,7 @@ export default {
             buttons: [{ label: 'Vazgeç', value: null }, { label: 'Üzerine yaz', kind: 'danger', value: 'overwrite' }, { label: 'Yeni adla kaydet', kind: 'primary', value: 'rename' }],
           });
           if (!choice) return;
+          overwrite = choice === 'overwrite';
           if (choice === 'rename') {
             const name = await askName('İçe aktarılan profil', 'Yeni ad', uniqueName(profile.name, store.profiles));
             if (!name) return;
@@ -238,7 +240,7 @@ export default {
           }
         }
         if (!(await guardDirty('İçe aktarılan profile geçilsin mi?'))) return;
-        await store.adoptProfile(profile);
+        await store.adoptProfile(profile, { overwrite });
         if (warnings.length) {
           await modal({
             title: `İçe aktarma uyarıları (${warnings.length})`,

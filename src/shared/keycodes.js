@@ -69,5 +69,5 @@ export function actionLabel(code, macros = []) {
 
 export function isValidAction(code, macros = []) {
   if (isMacroAction(code)) return macros.some((m) => m.id === code.slice(6));
-  return code in ACTION_BY_CODE;
+  return typeof code === 'string' && Object.hasOwn(ACTION_BY_CODE, code);
 }

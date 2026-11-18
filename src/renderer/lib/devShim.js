@@ -42,7 +42,7 @@ window.vgn = {
   profiles: {
     list: () => ok([...profiles].map(([id, p]) => ({ id, name: p.name, updated: Date.now() }))),
     load: (id) => (profiles.has(id) ? ok({ profile: structuredClone(profiles.get(id)), warnings: [] }) : fail('Profil yok')),
-    save: (p) => { const r = normalizeProfile(p); const id = slug(r.profile.name); profiles.set(id, r.profile); return ok({ id, ...r }); },
+    save: (p, o = {}) => { const r = normalizeProfile(p); const id = slug(r.profile.name); if (profiles.has(id) && o.overwrite === false && id !== o.previousId) return fail('Bu adda bir profil zaten var'); profiles.set(id, r.profile); return ok({ id, ...r }); },
     remove: (id) => { profiles.delete(id); return ok(); },
     rename: (id, name) => { const p = profiles.get(id); profiles.delete(id); p.name = name; profiles.set(slug(name), p); return ok({ id: slug(name), profile: p, warnings: [] }); },
     exportFile: (p) => { const blob = new Blob([serializeProfile(normalizeProfile(p).profile)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${p.name}.retrokey.json`; a.click(); return ok('indirildi'); },

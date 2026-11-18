@@ -5,9 +5,17 @@ import { normalizeProfile, serializeProfile, parseProfile, defaultProfile } from
 
 export function slugify(name) {
   const map = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'c', Ğ: 'g', İ: 'i', Ö: 'o', Ş: 's', Ü: 'u' };
+  const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/;
   const s = String(name).replace(/[çğıöşüÇĞİÖŞÜ]/g, (c) => map[c]).toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-  return s || 'profil';
+  if (!s) return 'profil';
+  return RESERVED.test(s) ? `${s}-profil` : s;
+}
+
+async function writeAtomic(file, text) {
+  const tmp = `${file}.tmp`;
+  await fs.writeFile(tmp, text, 'utf8');
+  await fs.rename(tmp, file);
 }
 
 export class ProfileStore {
@@ -41,11 +49,19 @@ export class ProfileStore {
     return parseProfile(txt);
   }
 
-  /** Profili adına göre kaydeder; aynı addaki profilin üzerine yazar. */
-  async save(input) {
+  /**
+   * Profili adına göre kaydeder.
+   * @param {{previousId?:string|null, overwrite?:boolean}} opts
+   *   overwrite=false: başka bir profilin dosyasına düşüyorsa hata verir.
+   *   previousId: profilin önceki kimliği; ad değiştiyse eski dosya silinir.
+   */
+  async save(input, { previousId = null, overwrite = true } = {}) {
     const { profile, warnings } = normalizeProfile(input);
     const id = slugify(profile.name);
-    await fs.writeFile(this.#file(id), serializeProfile(profile), 'utf8');
+    const exists = await fs.access(this.#file(id)).then(() => true, () => false);
+    if (exists && !overwrite && id !== previousId) throw new Error(`"${profile.name}" adında (veya aynı dosya adına düşen) bir profil zaten var`);
+    await writeAtomic(this.#file(id), serializeProfile(profile));
+    if (previousId && previousId !== id && /^[a-z0-9-]{1,40}$/.test(previousId)) await this.remove(previousId);
     return { id, profile, warnings };
   }
 
@@ -56,9 +72,7 @@ export class ProfileStore {
   async rename(id, newName) {
     const { profile } = await this.load(id);
     profile.name = String(newName).trim().slice(0, 40) || profile.name;
-    const res = await this.save(profile);
-    if (res.id !== id) await this.remove(id);
-    return res;
+    return this.save(profile, { previousId: id, overwrite: false });
   }
 
   async getMeta() {
@@ -66,7 +80,7 @@ export class ProfileStore {
   }
   async setMeta(patch) {
     const meta = { ...(await this.getMeta()), ...patch };
-    await fs.writeFile(this.metaFile, JSON.stringify(meta, null, 2), 'utf8');
+    await writeAtomic(this.metaFile, JSON.stringify(meta, null, 2));
     return meta;
   }
 

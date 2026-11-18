@@ -1,6 +1,8 @@
 // Klavye ekranının önizlemesini bir canvas'a çizer (cihaz çözünürlüğünde, piksel piksel).
 const imgCache = new Map();
-function loadImg(url) {
+let cacheOwner = null;
+function loadImg(url, owner) {
+  if (owner !== cacheOwner) { imgCache.clear(); cacheOwner = owner; } // kare dizisi değişti: eski görüntüleri bırak
   let e = imgCache.get(url);
   if (!e) {
     e = { img: new Image(), ready: false };
@@ -54,7 +56,7 @@ export class ScreenRenderer {
           let t = (now - this.start) % total;
           while (t >= frames[idx].delay) { t -= frames[idx].delay; idx++; }
         }
-        const img = loadImg(frames[idx].dataUrl);
+        const img = loadImg(frames[idx].dataUrl, frames);
         if (img) ctx.drawImage(img, 0, 0, W, H);
       }
     } else if (mode === 'clock') {

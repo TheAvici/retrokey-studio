@@ -20,7 +20,7 @@ Electron ile yazılır, electron-builder ile `.exe` (kurulum + taşınabilir) ü
 ```
 src/main/        Electron ana süreç (pencere, IPC, dosya diyalogları, profil deposu)
   main.js        Pencere + IPC kayıtları
-  preload.js     contextBridge ile window.vgn API'si (renderer'ın tek kapısı)
+  preload.cjs    contextBridge ile window.vgn API'si (renderer'ın tek kapısı)
   profileStore.js Profilleri userData/profiles altında JSON olarak saklar
 src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edilir)
   deviceApi.js   Ortak arayüz + doğrulama + WriteBlockedError

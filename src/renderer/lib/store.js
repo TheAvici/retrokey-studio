@@ -6,6 +6,8 @@ import { defaultProfile } from '../../shared/profile.js';
 const api = window.vgn;
 const listeners = new Set();
 const timers = {};
+let lastFramesSig = null;
+const framesSig = (frames = []) => frames.map((f) => `${f.dataUrl.length}:${f.delay}:${f.dataUrl.slice(-24)}`).join('|');
 
 export const store = {
   profile: defaultProfile(),
@@ -16,6 +18,7 @@ export const store = {
   scan: null,       // gerçek klavye taraması
   appSettings: { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true },
   applying: 0,
+  rev: 0,           // her değişiklikte artar (kaydetme sırasında yapılan düzenlemeleri korumak için)
 
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   emit(what = 'all') { for (const fn of listeners) fn(what); },
@@ -23,6 +26,7 @@ export const store = {
   /** profile[section] üzerinde değişiklik yapar ve cihaza uygulamayı zamanlar. */
   update(section, mutate, { applyDelay = 220 } = {}) {
     mutate(this.profile[section], this.profile);
+    this.rev++;
     this.dirty = true;
     this.emit(section);
     clearTimeout(timers[section]);
@@ -31,13 +35,20 @@ export const store = {
 
   async apply(section) {
     this.applying++; this.emit('applying');
-    try { await call(api.device.apply(section, this.profile[section])); }
+    let data = this.profile[section];
+    if (section === 'display') {
+      // Büyük GIF karelerini yalnızca değiştiklerinde gönder
+      const sig = framesSig(data.frames);
+      if (sig === lastFramesSig) { const { frames, ...rest } = data; data = rest; } else lastFramesSig = sig;
+    }
+    try { await call(api.device.apply(section, data)); }
     catch { /* bildirim call() içinde */ }
     finally { this.applying--; this.emit('applying'); }
   },
 
   async applyAll() {
     this.applying++; this.emit('applying');
+    lastFramesSig = framesSig(this.profile.display.frames);
     try { await call(api.device.applyProfile(this.profile)); }
     finally { this.applying--; this.emit('applying'); }
   },
@@ -54,27 +65,42 @@ export const store = {
     this.dirty = false;
     await call(api.profiles.setActive(id));
     if (warnings.length) toast(`Profil düzeltmelerle yüklendi (${warnings.length} uyarı)`, 'warn');
-    this.emit('all');
+    this.emit('switched');
     await this.applyAll();
   },
 
-  async saveProfile() {
-    const res = await call(api.profiles.save(this.profile));
+  /**
+   * Çalışma profilini diske kaydeder. Kaydetme sürerken yapılan düzenlemeler korunur.
+   * @param {{overwrite?:boolean}} opts overwrite=false iken başka bir profilin dosyasının üzerine yazılmaz
+   */
+  async saveProfile({ overwrite = true } = {}) {
+    const revAtStart = this.rev;
+    const res = await call(api.profiles.save(this.profile, { previousId: this.profileId, overwrite }));
     this.profileId = res.id;
-    this.profile = res.profile;
-    this.dirty = false;
+    if (this.rev === revAtStart) {
+      if (res.warnings?.length) this.profile = res.profile;
+      this.dirty = false;
+    }
     await call(api.profiles.setActive(res.id));
     await this.refreshProfiles();
-    this.emit('all');
+    this.emit('saved');
     toast(`"${res.profile.name}" kaydedildi`);
     return res;
   },
 
-  /** Yeni profili (ör. içe aktarılan) çalışma kopyası yapar ve kaydeder. */
-  async adoptProfile(profile) {
-    this.profile = profile;
-    await this.saveProfile();
+  /** Yeni profili (ör. içe aktarılan) kaydeder; başarılı olursa çalışma kopyası yapar. */
+  async adoptProfile(profile, { overwrite = false } = {}) {
+    const res = await call(api.profiles.save(profile, { previousId: null, overwrite }));
+    this.profile = res.profile;
+    this.profileId = res.id;
+    this.dirty = false;
+    this.rev++;
+    await call(api.profiles.setActive(res.id));
+    await this.refreshProfiles();
+    this.emit('switched');
+    toast(`"${res.profile.name}" kaydedildi`);
     await this.applyAll();
+    return res;
   },
 
   async refreshDevice() {

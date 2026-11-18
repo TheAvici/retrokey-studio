@@ -228,8 +228,8 @@ export default {
 
     const unsub = store.subscribe((what) => {
       if (!alive) return;
-      if (what === 'device' || what === 'all') renderDevice();
-      if (what === 'scan' || what === 'all') renderScan();
+      if (what === 'device' || what === 'all' || what === 'switched') renderDevice();
+      if (what === 'scan' || what === 'all' || what === 'switched') renderScan();
     });
 
     renderDevice();

@@ -83,7 +83,13 @@ export class KeyboardView {
 
   /** @param {string[]} colors KEYS sırasıyla hex renkler */
   setLedColors(colors) {
-    KEYS.forEach((k, i) => this.els.get(k.id).style.setProperty('--led', colors[i] || '#000000'));
+    const last = (this.lastColors ||= []);
+    KEYS.forEach((k, i) => {
+      const c = colors[i] || '#000000';
+      if (last[i] === c) return; // değişmeyen tuşa dokunma (gereksiz yeniden çizimi önler)
+      last[i] = c;
+      this.els.get(k.id).style.setProperty('--led', c);
+    });
   }
 
   setSelected(ids) {

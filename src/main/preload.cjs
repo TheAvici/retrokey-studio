@@ -37,7 +37,7 @@ contextBridge.exposeInMainWorld('vgn', {
   profiles: {
     list: () => invoke('profiles:list'),
     load: (id) => invoke('profiles:load', id),
-    save: (profile) => invoke('profiles:save', profile),
+    save: (profile, opts) => invoke('profiles:save', profile, opts),
     remove: (id) => invoke('profiles:remove', id),
     rename: (id, name) => invoke('profiles:rename', id, name),
     exportFile: (profile) => invoke('profiles:export', profile),

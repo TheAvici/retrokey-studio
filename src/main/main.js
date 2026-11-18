@@ -2,7 +2,7 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, Menu } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DeviceManager } from '../device/deviceManager.js';
 import { readDescriptor } from '../device/realDevice.js';
 import { ProfileStore } from './profileStore.js';
@@ -11,7 +11,7 @@ import { serializeProfile, parseProfile, normalizeProfile } from '../shared/prof
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!app.requestSingleInstanceLock()) { app.exit(0); }
 
 let win;
 const manager = new DeviceManager();
@@ -19,8 +19,14 @@ let store;
 const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
 const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 80, pixelFormat: 'rgb565le', theme: 'light', animations: true };
 
+let appSettingsCache = null;
+let settingsWrite = Promise.resolve();
 async function readAppSettings() {
-  try { return { ...DEFAULT_APP_SETTINGS, ...JSON.parse(await fs.readFile(settingsFile(), 'utf8')) }; } catch { return { ...DEFAULT_APP_SETTINGS }; }
+  if (!appSettingsCache) {
+    try { appSettingsCache = { ...DEFAULT_APP_SETTINGS, ...JSON.parse(await fs.readFile(settingsFile(), 'utf8')) }; }
+    catch { appSettingsCache = { ...DEFAULT_APP_SETTINGS }; }
+  }
+  return { ...appSettingsCache };
 }
 
 function createWindow() {
@@ -36,7 +42,7 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   const capIdx = process.argv.indexOf('--capture');
-  if (capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
+  if (!app.isPackaged && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
   win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
   // Dış bağlantılar sistem tarayıcısında açılsın, uygulama içinde gezinme olmasın
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -47,8 +53,11 @@ function createWindow() {
   if (process.argv.includes('--devtools')) win.webContents.openDevTools({ mode: 'detach' });
 }
 
-/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--theme dark]). */
+/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--dark]). */
 async function capturePages(dir) {
+  try { await capturePagesInner(dir); } catch (e) { console.error(e); } finally { app.quit(); }
+}
+async function capturePagesInner(dir) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await fs.mkdir(dir, { recursive: true });
   await wait(1500);
@@ -62,7 +71,6 @@ async function capturePages(dir) {
   }
   const errors = await win.webContents.executeJavaScript('window.__errors || []');
   await fs.writeFile(path.join(dir, 'errors.json'), JSON.stringify(errors, null, 2));
-  app.quit();
 }
 
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
@@ -72,7 +80,9 @@ function wire() {
   manager.mock.on('log', (e) => send('device:log', e));
   manager.mock.on('battery', (b) => send('device:battery', b));
 
-  const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...args) => {
+  const appPage = pathToFileURL(path.join(ROOT, 'src', 'renderer', 'index.html')).href;
+  const handle = (ch, fn) => ipcMain.handle(ch, async (e, ...args) => {
+    if (e.senderFrame?.url !== appPage) return { ok: false, error: 'Yetkisiz çağrı' };
     try { return { ok: true, data: await fn(...args) }; }
     catch (err) { return { ok: false, error: err?.message || String(err), code: err?.code }; }
   });
@@ -82,7 +92,7 @@ function wire() {
     mode: manager.mode,
   }));
   handle('app:getSettings', readAppSettings);
-  handle('app:setSettings', async (patch) => {
+  handle('app:setSettings', (patch) => (settingsWrite = settingsWrite.catch(() => {}).then(async () => {
     const cur = await readAppSettings();
     const next = { ...cur };
     if (Number.isInteger(patch?.displayWidth) && patch.displayWidth >= 32 && patch.displayWidth <= 480) next.displayWidth = patch.displayWidth;
@@ -90,12 +100,13 @@ function wire() {
     if (['rgb565le', 'rgb565be'].includes(patch?.pixelFormat)) next.pixelFormat = patch.pixelFormat;
     if (typeof patch?.animations === 'boolean') next.animations = patch.animations;
     if (['light', 'dark'].includes(patch?.theme)) next.theme = patch.theme;
+    appSettingsCache = next;
     await fs.writeFile(settingsFile(), JSON.stringify(next, null, 2), 'utf8');
     return next;
-  });
+  })));
   handle('app:openDoc', async (name) => {
     const allowed = { arastirma: 'docs/ARASTIRMA.md', protokol: 'docs/PROTOKOL.md' };
-    if (!allowed[name]) throw new Error('Bilinmeyen belge');
+    if (!Object.hasOwn(allowed, name)) throw new Error('Bilinmeyen belge');
     const p = app.isPackaged ? path.join(process.resourcesPath, allowed[name]) : path.join(ROOT, allowed[name]);
     const err = await shell.openPath(p);
     if (err) throw new Error(err);
@@ -109,14 +120,14 @@ function wire() {
   handle('device:state', () => dev().getState());
   handle('device:apply', async (section, data) => {
     const map = { lighting: 'applyLighting', keymap: 'applyKeymap', macros: 'applyMacros', display: 'applyDisplay', settings: 'applySettings' };
-    if (!map[section]) throw new Error('Bilinmeyen bölüm');
+    if (!Object.hasOwn(map, section)) throw new Error('Bilinmeyen bölüm');
     await dev()[map[section]](data);
-    return dev().getState();
+    return null;
   });
   handle('device:applyProfile', async (p) => {
     const { profile } = normalizeProfile(p);
     await dev().applyProfile(profile);
-    return dev().getState();
+    return null;
   });
   handle('device:syncTime', () => dev().syncTime(new Date()));
   handle('device:factoryReset', () => dev().factoryReset());
@@ -131,7 +142,10 @@ function wire() {
 
   handle('profiles:list', () => store.list());
   handle('profiles:load', (id) => store.load(id));
-  handle('profiles:save', (p) => store.save(p));
+  handle('profiles:save', (p, opts) => store.save(p, {
+    previousId: typeof opts?.previousId === 'string' ? opts.previousId : null,
+    overwrite: opts?.overwrite !== false,
+  }));
   handle('profiles:remove', (id) => store.remove(id));
   handle('profiles:rename', (id, name) => store.rename(id, name));
   handle('profiles:getActive', async () => (await store.getMeta()).active || null);
@@ -139,7 +153,7 @@ function wire() {
   handle('profiles:export', async (p) => {
     const { profile } = normalizeProfile(p);
     const res = await dialog.showSaveDialog(win, {
-      title: 'Profili dışa aktar', defaultPath: `${profile.name}.retrokey.json`,
+      title: 'Profili dışa aktar', defaultPath: `${profile.name.replace(/[\/:*?"<>|]/g, '_')}.retrokey.json`,
       filters: [{ name: 'RetroKey profili', extensions: ['json'] }],
     });
     if (res.canceled || !res.filePath) return null;

@@ -114,6 +114,8 @@ function renderDeviceChip() {
 async function showPage(id) {
   const page = PAGES.find((p) => p.id === id) || PAGES[0];
   if (current?.cleanup) try { current.cleanup(); } catch (e) { console.error(e); }
+  const entry = { page, cleanup: null };
+  current = entry;
   ctx.ledOverride = null;
   ctx.kb.setSelected([]);
   ctx.kb.setLegends(null);
@@ -128,7 +130,8 @@ async function showPage(id) {
   let cleanup = null;
   try { cleanup = await page.mount(root, ctx); }
   catch (e) { console.error(e); root.innerHTML = `<div class="card"><h2>Hata</h2><p>${esc(e.message)}</p></div>`; }
-  current = { page, cleanup };
+  if (current !== entry) { try { cleanup?.(); } catch (e) { console.error(e); } return; } // bu arada başka sayfaya geçildi
+  entry.cleanup = cleanup;
   try { localStorage.setItem('lastPage', page.id); } catch { /* yok */ }
 }
 
@@ -167,10 +170,10 @@ async function main() {
   try { await initStore(); } catch (e) { toast(`Başlatma hatası: ${e.message}`, 'error', 8000); }
   document.documentElement.dataset.theme = store.appSettings.theme || 'light';
   store.subscribe((what) => {
-    if (['all', 'profiles', 'lighting', 'keymap', 'macros', 'display', 'settings'].includes(what)) renderProfileSelect();
-    if (['all', 'device'].includes(what)) renderDeviceChip();
-    if (['all', 'settings'].includes(what)) ctx.kb.setIndicators({ win: store.profile.settings.winLock });
-    if (what === 'all' && current) showPage(current.page.id);
+    if (['all', 'switched', 'saved', 'profiles', 'lighting', 'keymap', 'macros', 'display', 'settings'].includes(what)) renderProfileSelect();
+    if (['all', 'switched', 'device', 'scan'].includes(what)) renderDeviceChip();
+    if (['all', 'switched', 'settings'].includes(what)) ctx.kb.setIndicators({ win: store.profile.settings.winLock });
+    if ((what === 'switched' || what === 'all') && current) queueMicrotask(() => showPage(current.page.id));
   });
   renderProfileSelect();
   renderDeviceChip();

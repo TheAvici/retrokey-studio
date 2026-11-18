@@ -69,10 +69,12 @@ export class MockDevice extends Device {
   }
 
   async applyDisplay(display) {
+    // Kareler gönderilmediyse (yalnızca ayar değişti) mevcut kareler korunur
+    if (display && display.frames === undefined) display = { ...display, frames: this.state.display.frames };
     const { profile } = normalizeProfile({ ...this.state, display });
     this.state.display = profile.display;
     const frames = profile.display.frames.length;
-    await this.#io(`Ekran modu: ${profile.display.mode}${frames ? `, ${frames} kare görüntü` : ''}`, frames * 160 * 80 * 2);
+    await this.#io(`Ekran modu: ${profile.display.mode}${frames ? `, ${frames} kare görüntü` : ''}`, frames * (this.displaySize?.w ?? 160) * (this.displaySize?.h ?? 80) * 2);
   }
 
   async applySettings(settings) {

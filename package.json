@@ -40,6 +40,7 @@
     "extraResources": [
       { "from": "docs", "to": "docs", "filter": ["*.md"] }
     ],
+    "npmRebuild": false,
     "asar": true,
     "asarUnpack": [
       "node_modules/node-hid/**"

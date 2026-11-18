@@ -620,7 +620,7 @@ export default {
       tickClock();
       updateCounter();
     }
-    const unsub = store.subscribe((what) => { if (what === 'display' || what === 'all') sync(); });
+    const unsub = store.subscribe((what) => { if (what === 'display' || what === 'all' || what === 'switched') sync(); });
 
     // İlk çizim
     renderModes();

@@ -1,7 +1,7 @@
 // Profil şeması: bir profil klavyenin tüm ayarlarını taşır.
 import { KEYS, KEY_BY_ID, DEFAULT_FN_LAYER } from './layout.js';
 import { EFFECT_BY_ID, DIRECTIONS, isValidHex } from './effects.js';
-import { isValidAction } from './keycodes.js';
+import { isValidAction, ACTION_BY_CODE } from './keycodes.js';
 import { DISPLAY_MODES, DISPLAY_DEFAULTS } from './display.js';
 
 export const PROFILE_FORMAT = 'retrokey-profile';
@@ -10,6 +10,7 @@ export const POLLING_RATES = [125, 250, 500, 1000];
 export const SLEEP_OPTIONS = [0, 1, 3, 5, 10, 30]; // dakika, 0 = kapalı
 export const MAX_MACROS = 32;
 export const MAX_MACRO_STEPS = 256;
+export const MAX_FRAME_DATAURL = 400 * 1024; // kare başına en çok ~400 KB (60 kare ≈ 24 MB, içe aktarma sınırının altında)
 
 export function defaultKeymap() {
   const base = Object.fromEntries(KEYS.map((k) => [k.id, k.code]));
@@ -53,14 +54,14 @@ export function normalizeProfile(input) {
 
   // lighting
   const L = input.lighting || {};
-  if (L.effect in EFFECT_BY_ID) p.lighting.effect = L.effect; else if (L.effect) warnings.push(`Bilinmeyen efekt: ${L.effect}`);
+  if (typeof L.effect === 'string' && Object.hasOwn(EFFECT_BY_ID, L.effect)) p.lighting.effect = L.effect; else if (L.effect) warnings.push(`Bilinmeyen efekt: ${L.effect}`);
   if (isValidHex(L.color)) p.lighting.color = L.color.toLowerCase();
   p.lighting.speed = clampInt(L.speed, 1, 5, d.lighting.speed);
   p.lighting.brightness = clampInt(L.brightness, 0, 100, d.lighting.brightness);
   if (DIRECTIONS.some((x) => x.id === L.direction)) p.lighting.direction = L.direction;
   if (L.perKey && typeof L.perKey === 'object') {
     for (const [id, c] of Object.entries(L.perKey)) {
-      if (id in KEY_BY_ID && isValidHex(c)) p.lighting.perKey[id] = c.toLowerCase();
+      if (Object.hasOwn(KEY_BY_ID, id) && isValidHex(c)) p.lighting.perKey[id] = c.toLowerCase();
     }
   }
   if (L.sideLight) {
@@ -72,7 +73,9 @@ export function normalizeProfile(input) {
   if (Array.isArray(input.macros)) {
     for (const m of input.macros.slice(0, MAX_MACROS)) {
       const nm = normalizeMacro(m);
-      if (nm) p.macros.push(nm); else warnings.push('Hatalı bir makro atlandı');
+      if (!nm) warnings.push('Hatalı bir makro atlandı');
+      else if (p.macros.some((x) => x.id === nm.id)) warnings.push(`Yinelenen makro kimliği atlandı: ${nm.id}`);
+      else p.macros.push(nm);
     }
   }
 
@@ -81,7 +84,7 @@ export function normalizeProfile(input) {
     const src = input.keymap?.[layer];
     if (!src) continue;
     for (const [id, code] of Object.entries(src)) {
-      if (!(id in KEY_BY_ID)) continue;
+      if (!Object.hasOwn(KEY_BY_ID, id)) continue;
       if (isValidAction(code, p.macros)) p.keymap[layer][id] = code;
       else warnings.push(`${layer}/${id}: geçersiz eylem "${code}" varsayılana döndü`);
     }
@@ -98,7 +101,7 @@ export function normalizeProfile(input) {
   if (typeof D.imageName === 'string') p.display.imageName = D.imageName.slice(0, 120);
   if (Array.isArray(D.frames)) {
     p.display.frames = D.frames
-      .filter((f) => f && typeof f.dataUrl === 'string' && f.dataUrl.startsWith('data:image/png;base64,'))
+      .filter((f) => f && typeof f.dataUrl === 'string' && f.dataUrl.startsWith('data:image/png;base64,') && f.dataUrl.length <= MAX_FRAME_DATAURL)
       .slice(0, DISPLAY_DEFAULTS.maxFrames)
       .map((f) => ({ dataUrl: f.dataUrl, delay: clampInt(f.delay, DISPLAY_DEFAULTS.minFrameDelay, 10000, 100) }));
   }
@@ -120,7 +123,7 @@ export function normalizeMacro(m) {
   const clean = [];
   for (const s of steps.slice(0, MAX_MACRO_STEPS)) {
     if (s?.type === 'delay') clean.push({ type: 'delay', ms: clampInt(s.ms, 1, 60000, 50) });
-    else if ((s?.type === 'down' || s?.type === 'up') && typeof s.code === 'string' && s.code.length < 40) clean.push({ type: s.type, code: s.code });
+    else if ((s?.type === 'down' || s?.type === 'up') && typeof s.code === 'string' && Object.hasOwn(ACTION_BY_CODE, s.code)) clean.push({ type: s.type, code: s.code });
   }
   return {
     id: m.id,
