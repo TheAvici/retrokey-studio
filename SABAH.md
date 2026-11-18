@@ -5,6 +5,9 @@
   tuşlar artık yüksek (gerçek tuş başlığı gibi). Krem tema beyaz X68'in renklerinde, Salon tema mor X68'in.
 - **Fn katmanı:** Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları.
   Dört tuştan hangisinin tam ne yaptığını bilmiyorum (şimdilik Insert = efekt, Delete = renk, PgUp/PgDn = parlaklık).
+- Verdiğin kılavuz sayfasından (genel yazılmış, tam güvenilir değil): Fn+\ mod, Fn+↑/↓ parlaklık, Fn+←/→ hız,
+  Fn+Delete renk. Bunlar da Fn katmanına eklendi. Ekran "Durum" modunda artık Caps ve Win kilidi göstergesi de var.
+  **Evde denemen gereken:** Fn+\, Fn+oklar, Fn+Insert/PgUp/PgDn gerçekten ne yapıyor? Söylersen kesinleştiririm.
 - `.exe` yeniden derlenmedi (istediğin gibi); denemek için proje klasöründe `npm start`.
 - **Işık efektleri artık X68'in kendi 20 modu** (VGN HUB'daki sırayla: Sabit, Akış, Renkli Bulutlar, Zirve Dönüşü,
   Işık Yargısı, Nefes, Kar Adımı, Dalgacıklar, Dörtnala, Karanlık Dalga, Çiçekler, Meteor, Kanat, Nehir Akışı,

@@ -78,3 +78,11 @@ Akraba projeler (VID 0x320F, Evision):
 - https://gitlab.com/CalcProgrammer1/OpenRGB/-/issues/4831
 - https://skwrus.duckdns.org/CalcProgrammer1/OpenRGB/pull/91
 - https://lore.kernel.org/lkml/20230125211511.12266-1-lephilousophe@gmail.com/T/
+
+## Ek: manuals.plus X68 kılavuz sayfası (2026-11-18, kullanıcının verdiği bağlantı)
+
+https://manuals.plus/asin/B0CPHPBNKM — Genel/otomatik yazılmış görünüyor (68 tuşlu klavyeye "61 tuş" diyor,
+marka "Generic", "Fn + R ya da benzeri" gibi belirsiz ifadeler). Güvenilirliği düşük; yalnızca ipucu olarak kullanıldı:
+- Fn + \| ışık modu, Fn + ↑/↓ parlaklık, Fn + ←/→ hız ya da yön, Fn + Delete renk (sabit modlarda).
+- Ekranın gösterdikleri: saat, pil, bağlantı türü (kablolu/2.4G/BT), büyük harf (Caps) durumu, Win kilidi.
+- Kullanıcının bildikleri: Fn + sayılar F1–F12, Fn + Win Win kilidi, Fn + sağdaki 4 tuş ışık/renk.

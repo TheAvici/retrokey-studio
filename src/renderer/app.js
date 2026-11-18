@@ -138,6 +138,7 @@ async function showPage(id) {
 
 function startLoop() {
   const screen = new ScreenRenderer(ctx.kb.screen);
+  let capsOn = false;
   const t0 = performance.now();
   let lastScreen = 0;
   const frame = (now) => {
@@ -148,7 +149,7 @@ function startLoop() {
     if (now - lastScreen > 40) {
       lastScreen = now;
       screen.resize(store.appSettings.displayWidth, store.appSettings.displayHeight);
-      screen.draw(store.profile.display, store.device, now);
+      screen.draw(store.profile.display, { ...store.device, caps: capsOn, winLock: store.profile.settings.winLock }, now);
     }
     requestAnimationFrame(frame);
   };
@@ -163,7 +164,7 @@ function startLoop() {
     ctx.kb.flash(k.id);
     current?.page.onPhysicalKey?.(k.id, e);
   });
-  window.addEventListener('keyup', (e) => { if (e.code === 'CapsLock') ctx.kb.setIndicators({ caps: e.getModifierState('CapsLock'), win: store.profile.settings.winLock }); });
+  window.addEventListener('keyup', (e) => { if (e.code === 'CapsLock') { capsOn = e.getModifierState('CapsLock'); ctx.kb.setIndicators({ caps: capsOn, win: store.profile.settings.winLock }); } });
 }
 
 async function main() {

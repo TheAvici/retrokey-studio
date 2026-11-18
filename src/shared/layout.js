@@ -88,13 +88,18 @@ export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));
 
 /**
- * Varsayılan Fn katmanı (kullanıcının bildiği X68 davranışı, 2026-11-18):
- * Fn + sayı satırı = F1–F12, Fn + Win = Win kilidi, Fn + sağdaki 4 tuş = ışık ayarları.
- * Dört tuştan hangisinin tam olarak ne yaptığı doğrulanmadı (sıra tahmin).
+ * Varsayılan Fn katmanı. Kaynaklar:
+ *  - Kullanıcı (2026-11-18): Fn + sayı satırı = F1–F12, Fn + Win = Win kilidi,
+ *    Fn + sağdaki 4 tuş = ışık/renk ayarları.
+ *  - X68 kullanım kılavuzu sayfası (manuals.plus; genel/otomatik yazılmış görünüyor, güvenilirliği düşük):
+ *    Fn + \ mod değiştir, Fn + ↑/↓ parlaklık, Fn + ←/→ hız, Fn + Delete renk.
+ * Insert/PgUp/PgDn'nin tam işlevi doğrulanmadı.
  */
 export const DEFAULT_FN_LAYER = {
   '1': 'F1', '2': 'F2', '3': 'F3', '4': 'F4', '5': 'F5', '6': 'F6',
   '7': 'F7', '8': 'F8', '9': 'F9', '0': 'F10', minus: 'F11', equal: 'F12',
   lwin: 'WinLock',
-  ins: 'NextEffect', del: 'NextColor', pgup: 'BrightnessUp', pgdn: 'BrightnessDown',
+  bslash: 'NextEffect',
+  up: 'BrightnessUp', down: 'BrightnessDown', left: 'EffectSpeedDown', right: 'EffectSpeedUp',
+  del: 'NextColor', ins: 'NextEffect', pgup: 'BrightnessUp', pgdn: 'BrightnessDown',
 };

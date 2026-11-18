@@ -91,8 +91,14 @@ export class ScreenRenderer {
       ctx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * lvl / 100), bh - 6);
       ctx.textAlign = 'right'; ctx.fillStyle = fg; ctx.font = font(H * 0.3);
       ctx.fillText(`${lvl}%`, W * 0.96, by + bh / 2);
-      ctx.textAlign = 'left'; ctx.font = font(H * 0.17); ctx.fillStyle = dim;
-      ctx.fillText(info?.battery?.charging ? 'ŞARJ OLUYOR' : 'PİL', W * 0.06, H * 0.87);
+      // alt satır: büyük harf ve Win kilidi göstergeleri (X68 ekranındaki gibi)
+      ctx.font = font(H * 0.17);
+      ctx.textAlign = 'left'; ctx.fillStyle = info?.caps ? accent : dim;
+      ctx.fillText(info?.caps ? 'ABC' : 'abc', W * 0.06, H * 0.87);
+      ctx.textAlign = 'center'; ctx.fillStyle = dim;
+      ctx.fillText(info?.battery?.charging ? 'ŞARJ' : '', W * 0.5, H * 0.87);
+      ctx.textAlign = 'right'; ctx.fillStyle = info?.winLock ? accent : dim;
+      ctx.fillText(info?.winLock ? 'WIN KİLİT' : 'WIN', W * 0.94, H * 0.87);
     }
     if (br < 1) { ctx.globalAlpha = 1 - br; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   }
