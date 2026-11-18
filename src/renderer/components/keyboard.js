@@ -1,6 +1,24 @@
 // Ekrandaki klavye modeli: tıklanabilir tuşlar, LED renkleri, etiketler, ekran modülü.
 import { KEYS, LAYOUT_WIDTH, DRAW_HEIGHT, SCREEN_SLOT } from '../../shared/layout.js';
 
+/**
+ * Sağ üstteki 4 tuşun özgün simgeleri (Back in the Game temasında yazı yerine görünür).
+ * Ürün fotoğrafındaki fikirle aynı: küp, sayfa, çöp kutusu, not kâğıdı. Çizimler bu uygulamaya aittir.
+ */
+const NAV_ICONS = {
+  ins: '<svg viewBox="0 0 24 24"><path d="M12 3.2l7.6 4.2v8.9L12 20.6l-7.6-4.3V7.4z" fill="#ff8fbf" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.4 7.4L12 11.7l7.6-4.3M12 11.7v8.9" fill="none" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3.2l7.6 4.2L12 11.7 4.4 7.4z" fill="#fff4fa" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  pgup: '<svg viewBox="0 0 24 24"><path d="M6 3.5h8.5l4 4v13H6z" fill="#ff8fbf" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M14.5 3.5v4h4" fill="#fff4fa" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 12.5h6M9 15.5h6M9 18h4" stroke="#2a1b55" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  del: '<svg viewBox="0 0 24 24"><path d="M5 6.5h14" stroke="#2a1b55" stroke-width="1.5" stroke-linecap="round"/><path d="M9.5 6.5V4.2h5v2.3" fill="none" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 6.5l1 14h9l1-14z" fill="#fff4fa" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 9.5v8M12 9.5v8M14 9.5v8" stroke="#ff6fae" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  pgdn: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v10.5l-4.5 4.5H4.5z" fill="#ff8fbf" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><path d="M19.5 15h-4.5v4.5" fill="#fff4fa" stroke="#2a1b55" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.2" fill="#2a1b55"/><path d="M8 13.5h5" stroke="#2a1b55" stroke-width="1.3" stroke-linecap="round"/></svg>',
+};
+
+/** Etiketin tuşa sığacak yazı boyutu (u cinsinden). Tek karakter büyük, kelimeler tuş genişliğine göre. */
+function legendSize(text, w) {
+  const n = [...text].length;
+  if (n <= 1) return 0.27;
+  return Math.max(0.13, Math.min(0.205, (w * 0.64) / (n * 0.6)));
+}
+
 export class KeyboardView {
   /**
    * @param {HTMLElement} host
@@ -40,7 +58,8 @@ export class KeyboardView {
       el.style.setProperty('--y', k.y + (k.dy || 0));
       el.style.setProperty('--w', k.w);
       el.setAttribute('aria-label', k.label || 'Boşluk');
-      el.innerHTML = `<span class="cap"><span class="legend"><span class="main"></span><span class="sub"></span></span><span class="tag"></span></span>`;
+      el.innerHTML = `<span class="cap">${NAV_ICONS[k.id] ? `<span class="ico" aria-hidden="true">${NAV_ICONS[k.id]}</span>` : ''}<span class="legend"><span class="main"></span><span class="sub"></span></span><span class="tag"></span></span>`;
+      el.dataset.w = k.w;
       this.#setLegend(el, { main: k.label, sub: k.sub || '' });
       el.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return;
@@ -76,7 +95,10 @@ export class KeyboardView {
     const t = el.querySelector('.tag');
     t.textContent = tag;
     t.hidden = !tag;
-    el.classList.toggle('long', main.length > 4);
+    el.style.setProperty('--fs', legendSize(main, +el.dataset.w || 1));
+    el.classList.toggle('word', [...main].length > 1);
+    // varsayılan etiket gösteriliyorsa simge (varsa) yazının yerine geçebilir
+    el.classList.toggle('deflegend', !tag && main === (KEYS.find((k) => k.id === el.dataset.id)?.label ?? main));
   }
 
   /** @param {Record<string,{main?:string,sub?:string,tag?:string,changed?:boolean}>|null} map null = varsayılan etiketler */
