@@ -43,7 +43,7 @@ test('yazıcı: rengi değiştirir, yalnızca 01/06/06/02 gönderir, geri okuyup
   const r = await writeX68Settings(kb, { lighting: { effect: 'static', color: '#ff0000', multicolor: false, brightness: 100 } }, { onBackup: (b) => { backup = b; } });
   assert.equal(r.changed, true); assert.equal(r.verified, true);
   assert.equal(decodeParams(kb.mem).color, '#ff0000');
-  assert.equal(decodeParams(kb.mem).modeName, 'Sabit');
+  assert.equal(decodeParams(kb.mem).modeName, 'Sürekli Açık');
   assert.ok(backup && backup.length === 64);
   const cmds = kb.written.map((p) => p[3]).filter((c) => c !== 0x05);
   assert.deepEqual(cmds, [0x01, 0x06, 0x06, 0x02]);
@@ -98,4 +98,13 @@ test('yazıcı: 2.4G yedeğinden kısmi geri yükleme yalnızca ilk 32 baytı ya
   assert.equal(kb.mem[0x06], 0x11, 'ışık alanı geri yüklendi');
   assert.equal(kb.mem[0x23], 0x16, 'saat korunur');
   assert.equal(kb.mem[0x30], 0xff, '0x30 korunur');
+});
+
+test('yazıcı: saat eşitleme 0x23–0x28 alanlarını BCD yazar', async () => {
+  const kb = fakeKeyboard();
+  const when = new Date(2026, 10, 19, 14, 37, 52); // 19 Kasım 2026 Perşembe
+  const r = await writeX68Settings(kb, { clock: () => when });
+  assert.equal(r.verified, true);
+  assert.deepEqual(Array.from(kb.mem.subarray(0x23, 0x29)), [0x52, 0x37, 0x14, 0x04, 0x19, 0x11]);
+  assert.equal(kb.mem[0x06], 0xaa, 'ışık alanlarına dokunulmaz');
 });

@@ -17,7 +17,8 @@ export const store = {
   device: null,     // getInfo() sonucu
   scan: null,       // gerçek klavye taraması
   real: null,       // gerçek klavyeden son okunan durum {battery, mode, time} (yalnızca okuma)
-  appSettings: { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, autoBattery: false },
+  appSettings: { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, autoBattery: false, liveWrite: true, autoClock: true },
+  realWrite: { state: 'idle', time: 0, error: null }, // canlı klavye yazımı durumu
   applying: 0,
   rev: 0,           // her değişiklikte artar (kaydetme sırasında yapılan düzenlemeleri korumak için)
   switchSeq: 0,     // çalışma profili her değiştiğinde artar (yarım kalan işler yanlış profile yazmasın)
@@ -46,9 +47,11 @@ export const store = {
     try { await call(api.device.apply(section, data)); }
     catch { /* bildirim call() içinde */ }
     finally { this.applying--; this.emit('applying'); }
+    if (section === 'lighting' || section === 'settings') queueRealWrite([section]);
   },
 
-  async applyAll() {
+  async applyAll({ real = false } = {}) {
+    if (real) queueRealWrite(['lighting', 'settings']);
     this.applying++; this.emit('applying');
     lastFramesSig = framesSig(this.profile.display.frames);
     try { await call(api.device.applyProfile(this.profile)); }
@@ -69,7 +72,7 @@ export const store = {
     await call(api.profiles.setActive(id));
     if (warnings.length) toast(`Profil düzeltmelerle yüklendi (${warnings.length} uyarı)`, 'warn');
     this.emit('switched');
-    await this.applyAll();
+    await this.applyAll({ real: true });
   },
 
   /**
@@ -103,7 +106,7 @@ export const store = {
     await this.refreshProfiles();
     this.emit('switched');
     toast(`"${res.profile.name}" kaydedildi`);
-    await this.applyAll();
+    await this.applyAll({ real: true });
     return res;
   },
 
@@ -136,6 +139,36 @@ export async function rescan() {
   store.scan = s;
   if (changed) { if (!s?.found) store.real = null; store.emit('scan'); }
   return changed;
+}
+
+/** Kablo bağlı ve "hemen uygula" açıksa ışık/klavye ayarları gerçek klavyeye de yazılır. */
+export const canWriteReal = () => !!store.scan?.modes?.includes('usb');
+export const liveWriteOn = () => store.appSettings.liveWrite !== false && canWriteReal();
+let realPending = new Set();
+let realRunning = false;
+function queueRealWrite(sections) {
+  if (!liveWriteOn()) return;
+  sections.forEach((x) => realPending.add(x));
+  if (!realRunning) runRealWrite();
+}
+async function runRealWrite() {
+  realRunning = true;
+  while (realPending.size) {
+    const secs = [...realPending]; realPending = new Set();
+    const part = {};
+    if (secs.includes('lighting')) part.lighting = structuredClone(store.profile.lighting);
+    if (secs.includes('settings')) part.settings = structuredClone(store.profile.settings);
+    store.realWrite = { state: 'busy', time: Date.now(), error: null }; store.emit('realWrite');
+    try {
+      await call(api.device.writeSettings(part), { quiet: true });
+      store.realWrite = { state: 'ok', time: Date.now(), error: null };
+    } catch (e) {
+      store.realWrite = { state: 'error', time: Date.now(), error: e.message };
+      toast(`Klavyeye yazılamadı: ${e.message}`, 'error');
+    }
+    store.emit('realWrite');
+  }
+  realRunning = false;
 }
 
 export async function initStore() {

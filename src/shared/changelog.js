@@ -2,6 +2,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.6.0',
+    date: '19.11.2026',
+    title: 'Seçince klavyede',
+    items: [
+      'Kablo bağlıyken ışık ve klavye ayarları seçtiğin anda klavyeye yazılır (Ayar → "Hemen klavyeye uygula").',
+      'Üst çubukta "Saati eşitle" düğmesi; klavye kabloyla bağlanınca saat kendiliğinden eşitlenir.',
+      "Işık modları VGN HUB'daki resmi adlarıyla.",
+      'Profil değiştirince ışık ve klavye ayarları klavyeye de uygulanır.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '19.11.2026',
     title: 'Klavyeye yazma',

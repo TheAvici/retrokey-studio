@@ -16,7 +16,7 @@ test('yazma planı: sabit renk yalnızca ilgili baytları değiştirir', () => {
   const after = applyLighting(before, { effect: 'static', color: '#5e01d2', multicolor: false, brightness: 100, speed: 3, direction: 'right' });
   assert.deepEqual(before, real(), 'girdi değişmemeli');
   const d = decodeParams(after);
-  assert.equal(d.modeName, 'Sabit');
+  assert.equal(d.modeName, 'Sürekli Açık');
   assert.equal(d.color, '#5e01d2');
   assert.equal(d.multicolor, false);
   const changed = diffBlocks(before, after).map((x) => x.offset);

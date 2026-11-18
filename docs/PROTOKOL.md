@@ -482,3 +482,8 @@ TX 04 02 00 02 00 00 00 00 | 0…            → YANIT aynı başlık (1 ms)   B
   hepsi doğrulandı.
 - 2.4G yedeklerinden geri yüklemede yalnızca 0x00–0x1F yazılır (alıcı 0x20–0x3F'yi doğru vermiyor).
 - Hâlâ YAZILMAYANLAR (ayrıca onay gerekir): tuş tablosu (09/27), makrolar (15), tuş tuş renkler (0B), ekran (21).
+
+## 20. Saat eşitleme (2026-11-19, kablolu, doğrulandı)
+`applyClock` ayar bloğunda 0x23–0x28'e BCD saniye/dakika/saat/gün kodu (Pazar=0)/gün/ay yazar; saniye ve dakika
+klavyedekiyle aynıysa 1,1 sn beklenir (firmware RTC'yi yalnızca bunlar değişince günceller). Gerçek klavyede yazıldı,
+geri okuma doğrulandı. Uygulama: üst çubukta "Saati eşitle"; kablo bağlanınca otomatik (Ayar).

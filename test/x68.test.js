@@ -13,7 +13,7 @@ test('x68: gerçek blok çözümlenir (dalga + çok renk + en yüksek parlaklık
   const d = decodeParams(realBytes());
   assert.equal(d.hex, REAL);
   assert.equal(d.modeByte, 1);
-  assert.equal(d.modeName, 'Akış');
+  assert.equal(d.modeName, 'Akışı Takip Et');
   assert.equal(d.lightOn, true);
   assert.equal(d.nkro, true);
   assert.equal(d.sleepMinutes, null);
@@ -33,7 +33,7 @@ test('x68: 2.4G alıcıdan okunan blok (Sabit, #5E01D2)', () => {
   // 2026-11-18, VGN HUB'da mor sabit renk ayarlandıktan sonra alıcıdan okundu
   const hex = '00060401000' + '05e01d2' + '00'.repeat(11) + 'ff' + '00'.repeat(35) + 'ff'.repeat(8);
   const d = decodeParams(Uint8Array.from(Buffer.from(hex, 'hex')));
-  assert.equal(d.modeName, 'Sabit');
+  assert.equal(d.modeName, 'Sürekli Açık');
   assert.equal(d.effect, 'static');
   assert.equal(d.multicolor, false);
   assert.equal(d.color, '#5e01d2');

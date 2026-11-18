@@ -13,27 +13,27 @@ const E = (id, mode, name, caps, extra = {}) => ({
   brightness: !extra.noBrightness, ...extra,
 });
 
-/** VGN HUB'daki sırayla. caps: c = renk, m = renkli mod, s = hız, d = yön. */
+/** VGN HUB'daki sırayla ve VGN HUB'daki Türkçe adlarıyla. caps: c = renk, m = renkli mod, s = hız, d = yön. */
 export const EFFECTS = [
-  E('static', 0x06, 'Sabit', 'cm'),
-  E('flow', 0x01, 'Akış', 'cmsd'),
-  E('clouds', 0x02, 'Renkli Bulutlar', 'cmsd'),
+  E('static', 0x06, 'Sürekli Açık', 'cm'),
+  E('flow', 0x01, 'Akışı Takip Et', 'cmsd'),
+  E('clouds', 0x02, 'Uçan Renkli Bulutlar', 'cmsd'),
   E('peak', 0x03, 'Zirve Dönüşü', 'cmsd'),
   E('judgement', 0x04, 'Işık Yargısı', 's'),
   E('breath', 0x05, 'Nefes', 'cms'),
-  E('snowstep', 0x07, 'Kar Adımı', 'cms', { reactive: true }),
-  E('ripples', 0x08, 'Dalgacıklar', 'cms', { reactive: true }),
-  E('gallop', 0x09, 'Dörtnala', 'cms'),
-  E('darkwave', 0x0a, 'Karanlık Dalga', 'cms'),
-  E('flowers', 0x0b, 'Çiçekler', 's'),
-  E('meteor', 0x0c, 'Meteor', 's'),
-  E('wings', 0x0d, 'Kanat', 'cms'),
-  E('river', 0x0e, 'Nehir Akışı', 'cms'),
-  E('rain', 0x0f, 'Yağmur', 'cms'),
-  E('leftright', 0x10, 'Sol-Sağ', 'cm'),
-  E('unity', 0x11, 'Birlik', ''),
+  E('snowstep', 0x07, 'İzsiz Kar Adımı', 'cms', { reactive: true }),
+  E('ripples', 0x08, 'Yükselen Dalgacıklar', 'cms', { reactive: true }),
+  E('gallop', 0x09, 'Dörtnala Toz', 'cms'),
+  E('darkwave', 0x0a, 'Karanlık Akım Dalgası', 'cms'),
+  E('flowers', 0x0b, 'Çiçekler Açıyor', 's'),
+  E('meteor', 0x0c, 'Ayı Kovalayan Meteor', 's'),
+  E('wings', 0x0d, 'Kanat Açan Dapeng', 'cms'),
+  E('river', 0x0e, 'Sichuan Akışı', 'cms'),
+  E('rain', 0x0f, 'Yağmur Yağışı', 'cms'),
+  E('leftright', 0x10, 'Sol-Sağ Şans', 'cm'),
+  E('unity', 0x11, 'Amaç Birliği', ''),
   E('speedrush', 0x12, 'Hız Tutkusu', '', { reactive: true }),
-  E('custom', 0x13, 'Tuş Tuş (Özel)', ''),
+  E('custom', 0x13, 'Özel (tuş tuş)', ''),
   E('off', 0x14, 'Kapalı', '', { noBrightness: true }),
 ];
 

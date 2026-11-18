@@ -21,7 +21,7 @@ const manager = new DeviceManager();
 let store;
 const settingsFile = () => path.join(app.getPath('userData'), 'app-settings.json');
 const THEME_IDS = ['light', 'dark', 'arcade', 'arcade-night'];
-const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false, autoBattery: false };
+const DEFAULT_APP_SETTINGS = { displayWidth: 160, displayHeight: 96, pixelFormat: 'rgb565be', theme: 'light', animations: true, closeToTray: true, launchAtLogin: false, autoBattery: false, liveWrite: true, autoClock: true };
 const CAPTURE = process.argv.includes('--capture');
 const START_HIDDEN = process.argv.includes('--hidden');
 let tray = null;
@@ -45,7 +45,7 @@ async function readAppSettings() {
     if (!(Number.isInteger(c.displayHeight) && c.displayHeight >= 32 && c.displayHeight <= 480)) c.displayHeight = DEFAULT_APP_SETTINGS.displayHeight;
     if (!['rgb565le', 'rgb565be'].includes(c.pixelFormat)) c.pixelFormat = DEFAULT_APP_SETTINGS.pixelFormat;
     if (!THEME_IDS.includes(c.theme)) c.theme = DEFAULT_APP_SETTINGS.theme;
-    for (const k of ['animations', 'closeToTray', 'launchAtLogin', 'autoBattery']) if (typeof c[k] !== 'boolean') c[k] = DEFAULT_APP_SETTINGS[k];
+    for (const k of ['animations', 'closeToTray', 'launchAtLogin', 'autoBattery', 'liveWrite', 'autoClock']) if (typeof c[k] !== 'boolean') c[k] = DEFAULT_APP_SETTINGS[k];
   }
   return { ...appSettingsCache };
 }
@@ -142,6 +142,8 @@ function wire() {
     if (THEME_IDS.includes(patch?.theme)) next.theme = patch.theme;
     if (typeof patch?.closeToTray === 'boolean') next.closeToTray = patch.closeToTray;
     if (typeof patch?.autoBattery === 'boolean') next.autoBattery = patch.autoBattery;
+    if (typeof patch?.liveWrite === 'boolean') next.liveWrite = patch.liveWrite;
+    if (typeof patch?.autoClock === 'boolean') next.autoClock = patch.autoClock;
     if (typeof patch?.welcomed === 'boolean') next.welcomed = patch.welcomed;
     if (typeof patch?.lastSeenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.lastSeenVersion)) next.lastSeenVersion = patch.lastSeenVersion;
     if (typeof patch?.launchAtLogin === 'boolean') {
@@ -202,9 +204,17 @@ function wire() {
   // Kayıtlı ayar bloğu yedekleri (yalnızca dosya okuma; klavyeye bir şey gönderilmez)
   // ---- Klavyeye YAZMA: yalnızca ayar bloğu, yalnızca kablolu, önce yedek, sonra doğrulama ----
   const realLog = (e) => send('device:log', { time: Date.now(), real: true, ...e, text: `[X68] ${e.text}` });
-  const saveBlockBackup = async (bytes, note) => {
+  let lastAutoBackup = 0;
+  const saveBlockBackup = async (bytes, note, { force = false } = {}) => {
+    // Canlı yazmada her değişiklikte yedek almamak için: oturumda 10 dakikada bir (geri yüklemede her zaman)
+    if (!force && Date.now() - lastAutoBackup < 10 * 60 * 1000) return;
+    lastAutoBackup = Date.now();
     const dir = path.join(app.getPath('userData'), 'yedekler');
     await fs.mkdir(dir, { recursive: true });
+    try { // en yeni 100 yedek tutulur
+      const old = (await fs.readdir(dir)).filter((n) => /^x68-ayar-blogu-.*\.json$/i.test(n)).sort();
+      for (const n of old.slice(0, Math.max(0, old.length - 99))) await fs.unlink(path.join(dir, n)).catch(() => {});
+    } catch { /* yoksay */ }
     const created = new Date().toISOString();
     await fs.writeFile(path.join(dir, `x68-ayar-blogu-${created.replace(/[:.]/g, '-')}.json`), JSON.stringify({
       product: 'SUBOR X68', created, mode: 'kablolu', note, parametersHex: Buffer.from(bytes).toString('hex'),
@@ -216,6 +226,7 @@ function wire() {
     return writeSettings({ lighting: part.lighting ? profile.lighting : undefined, settings: part.settings ? profile.settings : undefined },
       { log: realLog, onBackup: (b) => saveBlockBackup(b, 'yazma öncesi') });
   });
+  handle('device:syncClock', () => writeSettings({ clock: true }, { log: realLog }));
   handle('device:restoreBackup', async (file) => {
     if (typeof file !== 'string' || !/^x68-ayar-blogu-[\w.-]+\.json$/i.test(file)) throw new Error('Geçersiz yedek adı');
     const dirs = [path.join(app.getPath('userData'), 'yedekler')];
@@ -227,7 +238,7 @@ function wire() {
       if (typeof j.parametersHex !== 'string' || !/^[0-9a-f]{128}$/i.test(j.parametersHex)) throw new Error('Yedek bozuk');
       const upto = j.mode === 'kablolu' ? 64 : 32; // 2.4G yedeklerinde yalnızca ışık/ayar alanları güvenilir
       return writeSettings({ block: Buffer.from(j.parametersHex, 'hex'), upto },
-        { log: realLog, onBackup: (b) => saveBlockBackup(b, `geri yükleme öncesi (${file})`) });
+        { log: realLog, onBackup: (b) => saveBlockBackup(b, `geri yükleme öncesi (${file})`, { force: true }) });
     }
     throw new Error('Yedek bulunamadı');
   });

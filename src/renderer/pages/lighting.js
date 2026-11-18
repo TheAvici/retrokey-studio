@@ -2,7 +2,7 @@
 import { KEYS, KEY_BY_ID, LAYOUT_WIDTH } from '../../shared/layout.js';
 import { EFFECTS, EFFECT_BY_ID, DIRECTIONS, BRIGHTNESS_STEP, hexToRgb, rgbToHex } from '../../shared/effects.js';
 import { defaultProfile } from '../../shared/profile.js';
-import { setReal } from '../lib/store.js';
+import { setReal, liveWriteOn, canWriteReal } from '../lib/store.js';
 import { $, $$, h, esc, icon, slider, segmented, toggle, call, toast } from '../components/ui.js';
 import { colorPicker } from '../components/colorPicker.js';
 
@@ -137,7 +137,7 @@ export default {
           <div class="lt-paint-off">
             <div class="lt-cta-art" aria-hidden="true"></div>
             <div class="lt-cta-text">
-              <p>Her tuşa ayrı renk vermek için <b>Tuş Tuş (Özel)</b> efektine geçin. Daha önce boyadığınız renkler korunur.</p>
+              <p>Her tuşa ayrı renk vermek için <b>Özel (tuş tuş)</b> moduna geçin. Daha önce boyadığınız renkler korunur.</p>
               <button type="button" class="btn primary lt-go-custom">${icon('brush')}<span>Tuş tuş boyamaya geç</span></button>
             </div>
           </div>
@@ -229,11 +229,20 @@ export default {
       q('.lt-params').textContent = parts.join(' · ');
     }
     function renderStatus() {
-      const busy = pending || store.applying > 0;
       const st = q('.lt-status');
+      if (liveWriteOn()) {
+        const rw = store.realWrite;
+        const busy = pending || rw.state === 'busy';
+        st.dataset.state = rw.state === 'error' ? 'error' : busy ? 'busy' : 'ok';
+        $('span', st).textContent = busy ? 'Klavyeye yazılıyor…' : rw.state === 'error' ? 'Klavyeye yazılamadı' : 'Klavyeye uygulandı';
+        st.title = rw.state === 'error' ? rw.error : 'Seçimler kablo üzerinden hemen klavyeye yazılır (Ayar → Gerçek klavye).';
+        return;
+      }
+      const busy = pending || store.applying > 0;
       st.dataset.state = busy ? 'busy' : 'ok';
-      $('span', st).textContent = busy ? 'Uygulanıyor…' : (store.device?.kind === 'mock' ? 'Sahte cihaza uygulandı' : 'Klavyeye uygulandı');
-      st.title = store.device?.kind === 'mock' ? 'Sahte cihaz: gerçek klavyeye hiçbir şey gönderilmez.' : '';
+      $('span', st).textContent = busy ? 'Uygulanıyor…' : 'Önizleme (klavyeye yazılmadı)';
+      st.title = canWriteReal() ? '"Klavyeye yaz" ile gönderin ya da Ayar → "Hemen klavyeye uygula"yı açın.'
+        : 'Klavyeye yazmak için kabloyla bağlayın.';
     }
 
     // ---------- efekt kutucukları ----------
@@ -425,7 +434,8 @@ export default {
       if (what === 'lighting') { pending = true; sync(); renderStatus(); }
       else if (what === 'applying') { if (store.applying > 0) pending = false; renderStatus(); }
       else if (what === 'device') renderStatus();
-      else if (what === 'scan') renderToKb();
+      else if (what === 'scan' || what === 'appSettings') { renderToKb(); renderStatus(); }
+      else if (what === 'realWrite') renderStatus();
     });
 
     // ---------- tuş olayları (sayfa nesnesinden çağrılır) ----------
@@ -476,6 +486,7 @@ export default {
     const toKb = q('.lt-tokb');
     const renderToKb = () => {
       const w = !!store.scan?.modes?.includes('usb');
+      toKb.hidden = liveWriteOn(); // canlı yazma açıkken ayrı düğmeye gerek yok
       toKb.disabled = !w;
       toKb.title = w ? 'Bu ışık ayarını gerçek klavyeye yazar (önce yedek alınır, sonra doğrulanır)'
         : (store.scan?.found ? 'Klavyeye yazmak için kabloyla bağlayın (2.4G üzerinden yazma kapalı)' : 'Klavye bağlı değil');

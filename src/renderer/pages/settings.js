@@ -69,8 +69,8 @@ export default {
             <label class="label">Hareket</label>
             <div data-ref="anim"></div>
             <label class="label">Gerçek klavye</label>
-            <div data-ref="autoBat"></div>
-            <p class="hint">Açılışta ve 5 dakikada bir okunur; yalnızca okuma.</p>
+            <div class="stack" data-ref="autoBat"></div>
+            <p class="hint">Kablo bağlıyken ışık ve klavye ayarları seçtiğin anda klavyeye yazılır (önce yedek, sonra doğrulama). Saat bağlanınca eşitlenir. Pil açılışta ve 5 dakikada bir okunur.</p>
             <label class="label">Sistem tepsisi</label>
             <div class="stack" data-ref="tray"></div>
             <p class="hint">Çıkmak için tepsi simgesine sağ tıklayın.</p>
@@ -171,6 +171,14 @@ export default {
     ref('anim').appendChild(toggle('Animasyonlar', A.animations !== false, (v) => {
       store.appSettings.animations = v;
       saveApp({ animations: v });
+    }));
+    ref('autoBat').appendChild(toggle('Hemen klavyeye uygula', A.liveWrite !== false, (v) => {
+      store.appSettings.liveWrite = v;
+      saveApp({ liveWrite: v });
+    }));
+    ref('autoBat').appendChild(toggle('Bağlanınca saati eşitle', A.autoClock !== false, (v) => {
+      store.appSettings.autoClock = v;
+      saveApp({ autoClock: v });
     }));
     ref('autoBat').appendChild(toggle('Pili kendiliğinden oku', !!A.autoBattery, (v) => {
       store.appSettings.autoBattery = v;

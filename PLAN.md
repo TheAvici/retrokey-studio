@@ -92,3 +92,5 @@
 - [ ] Renk değiştirip geri alma testi (ayrı onay)
 - [x] Renk değiştirme testi (sabit kırmızı, kullanıcı gördü) ve geri yükleme
 - [x] 0.5.0: Uygulamada "Klavyeye yaz" (Işık sayfası + Cihaz sayfası), yalnızca kablolu, yedek + doğrulama; yedekten geri yükleme
+- [x] 0.6.0: seçince klavyeye yaz (canlı, kablolu), üst çubukta Saati eşitle + bağlanınca otomatik, resmi mod adları
+- [ ] Modların önizlemelerini klavyedeki gerçek görünümle eşleştir (kullanıcı modlara tıklayıp tarif edecek)

@@ -4,7 +4,7 @@ import { computeFrame } from '../shared/effects.js';
 import { KeyboardView } from './components/keyboard.js';
 import { ScreenRenderer } from './components/screenRenderer.js';
 import { $, $$, h, esc, icon, call, toast, confirmBox } from './components/ui.js';
-import { store, initStore, rescan, readRealBattery } from './lib/store.js';
+import { store, initStore, rescan, readRealBattery, canWriteReal } from './lib/store.js';
 import { PAGES } from './pages/index.js';
 import { applyTheme } from './lib/theme.js';
 import { showWhatsNew, showWelcome } from './components/whatsNew.js';
@@ -29,7 +29,7 @@ function buildShell() {
     <div class="titlebar">
       <div class="brand"><span class="brand-mark">${icon('logo')}</span>RetroKey Studio</div>
       <div class="spacer"></div>
-      <span class="safe-mode" id="modePill" title="Ayarlar şu an sahte cihaza uygulanıyor; gerçek klavyeye hiçbir şey yazılmaz.">${icon('lock')}Güvenli mod — yalnızca okuma</span>
+      <span class="safe-mode" id="modePill" title="Klavyeye yalnızca ışık ve klavye ayarları yazılır (kabloyla, yedek alınıp doğrulanarak). Tuş atama, makro, ekran ve firmware yazılmaz.">${icon('lock')}Güvenli mod — yalnızca ayarlar yazılır</span>
       <div class="win-controls">
         <button id="wMin" aria-label="Küçült">${icon('min')}</button>
         <button id="wMax" aria-label="Büyüt">${icon('max')}</button>
@@ -42,6 +42,7 @@ function buildShell() {
         <header class="topbar">
           <div><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
           <div class="spacer"></div>
+          <button class="btn clock-btn" id="clockBtn" type="button" hidden>${icon('clock')}<span>Saati eşitle</span></button>
           <div class="device-chip" id="deviceChip"></div>
           <div class="profile-bar">
             <select class="input" id="profileSelect" aria-label="Profil seç" title="Etkin profil" style="width:180px"></select>
@@ -146,6 +147,24 @@ async function chipClick() {
   finally { batteryBusy = false; }
 }
 
+/** Üst çubuktaki "Saati eşitle": klavye takılıyken görünür, kablo bağlıyken çalışır. */
+function renderClockBtn() {
+  const b = $('#clockBtn');
+  b.hidden = !store.scan?.found;
+  b.disabled = !canWriteReal() || clockBusy;
+  b.title = canWriteReal() ? 'Klavyenin saatini bilgisayarın saatine eşitler' : 'Saati eşitlemek için klavyeyi kabloyla bağlayın';
+}
+let clockBusy = false;
+async function syncClock({ quiet = false } = {}) {
+  if (clockBusy || !canWriteReal()) return;
+  clockBusy = true; renderClockBtn();
+  try {
+    await call(api.device.syncClock(), { quiet });
+    toast(`Klavye saati eşitlendi (${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })})`, 'ok');
+  } catch { /* bildirim call() içinde */ }
+  finally { clockBusy = false; renderClockBtn(); }
+}
+
 /** Takılıp çıkarma için 15 sn'de bir USB listesine bakar; isteğe bağlı olarak 5 dk'da bir pili okur. */
 function startDeviceWatch() {
   let lastAuto = 0;
@@ -156,12 +175,21 @@ function startDeviceWatch() {
     batteryBusy = true;
     try { await readRealBattery(); } catch { /* sessiz */ } finally { batteryBusy = false; }
   };
+  let wasWired = canWriteReal();
+  const autoClock = () => {
+    // Klavye kabloyla bağlandığında (ya da açılışta bağlıysa) saati bir kez eşitle
+    const w = canWriteReal();
+    if (w && !wasWired && store.appSettings.autoClock !== false) syncClock({ quiet: true });
+    wasWired = w;
+  };
   setInterval(async () => {
     const changed = await rescan();
     if (changed && store.scan?.found) lastAuto = 0;
     auto();
+    autoClock();
   }, 15000);
   auto();
+  if (wasWired && store.appSettings.autoClock !== false) syncClock({ quiet: true });
 }
 
 async function showPage(id) {
@@ -229,13 +257,15 @@ async function main() {
   applyTheme(store.appSettings.theme);
   store.subscribe((what) => {
     if (['all', 'switched', 'saved', 'profiles', 'lighting', 'keymap', 'macros', 'display', 'settings'].includes(what)) renderProfileSelect();
-    if (['all', 'switched', 'device', 'scan', 'real'].includes(what)) renderDeviceChip();
+    if (['all', 'switched', 'device', 'scan', 'real'].includes(what)) { renderDeviceChip(); renderClockBtn(); }
     if (['all', 'switched', 'settings'].includes(what)) ctx.kb.setIndicators({ win: store.profile.settings.winLock });
     if ((what === 'switched' || what === 'all') && current) queueMicrotask(() => showPage(current.page.id));
   });
   renderProfileSelect();
   renderDeviceChip();
   $('#deviceChip').addEventListener('click', chipClick);
+  $('#clockBtn').addEventListener('click', () => syncClock());
+  renderClockBtn();
   ctx.kb.setIndicators({ win: store.profile.settings.winLock });
   const info = await call(api.app.info(), { quiet: true }).catch(() => null);
   if (info) {

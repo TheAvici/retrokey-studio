@@ -344,8 +344,9 @@ export default {
       const btn = q('[data-sync]');
       btn.disabled = true;
       try {
-        await call(api.device.syncTime());
-        toast(`Klavye saati eşitlendi (${new Date().toLocaleTimeString('tr-TR')})`);
+        if (ctx.store.scan?.modes?.includes('usb')) await call(api.device.syncClock());
+        else await call(api.device.syncTime());
+        toast(ctx.store.scan?.modes?.includes('usb') ? `Klavye saati eşitlendi (${new Date().toLocaleTimeString('tr-TR')})` : 'Saat sahte cihazda eşitlendi; gerçek klavye için kabloyla bağlayın', 'ok');
       } catch { /* bildirim call() içinde */ }
       finally { btn.disabled = false; }
     });

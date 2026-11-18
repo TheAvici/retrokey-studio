@@ -9,7 +9,7 @@
 // =============================================================================
 import { buildReadChunks, CMD, PACKET_LEN, HEADER_LEN, REPORT_ID, checksum16 } from './protocol/evision.js';
 import { PARAMS_LEN } from './protocol/x68Params.js';
-import { applyLighting, applySettings, diffBlocks, planBlockWrite } from './protocol/x68Write.js';
+import { applyLighting, applySettings, applyClock, diffBlocks, planBlockWrite } from './protocol/x68Write.js';
 import { assertReadOnlyPacket, isEchoReply, findConfigInterface, X68_WIRED_PID, tryLockDevice, unlockDevice } from './x68Reader.js';
 
 const REPLY_TIMEOUT_MS = 2000;
@@ -97,6 +97,15 @@ export async function writeX68Settings(HID, what, { log = () => {}, onBackup } =
       target = b1;
       if (what.lighting) target = applyLighting(target, what.lighting);
       if (what.settings) target = applySettings(target, what.settings);
+      if (what.clock) {
+        const now = typeof what.clock === 'function' ? what.clock : () => new Date();
+        target = applyClock(target, now());
+        // Firmware saati yalnızca saniye ya da dakika değişince yazar: aynıysa bir saniye bekle
+        if (target[0x23] === b1[0x23] && target[0x24] === b1[0x24]) {
+          await new Promise((r) => setTimeout(r, 1100));
+          target = applyClock(target, now());
+        }
+      }
     }
     const diff = diffBlocks(b1, target);
     if (!diff.length) return { changed: false, diff, before: hex(b1), after: hex(b1), verified: true };

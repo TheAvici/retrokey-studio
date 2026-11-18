@@ -1,5 +1,6 @@
 // Profiller sayfası: kayıtlı profilleri listeler, yükler, çoğaltır, adlandırır, siler,
 // dosyaya dışa/içe aktarır ve çalışma profilinin özetini gösterir.
+import { canWriteReal } from '../lib/store.js';
 import { $, h, esc, icon, call, toast, modal, confirmBox, promptBox } from '../components/ui.js';
 import { defaultProfile } from '../../shared/profile.js';
 import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT } from '../../shared/layout.js';
@@ -253,8 +254,8 @@ export default {
       async save() { await store.saveProfile(); },
 
       async apply() {
-        await store.applyAll();
-        toast('Profil cihaza yeniden uygulandı (sahte cihaz)');
+        await store.applyAll({ real: true });
+        toast(canWriteReal() ? 'Profil klavyeye yeniden uygulandı' : 'Profil cihaza yeniden uygulandı (sahte cihaz)');
       },
     };
 

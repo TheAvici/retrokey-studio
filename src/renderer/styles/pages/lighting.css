@@ -133,3 +133,5 @@
 .cpk-sw.on { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .pg-lighting .lt-fromkb { flex: none; }
+
+.pg-lighting .lt-status[data-state='error'] i { background: var(--red); box-shadow: none; animation: none; }

@@ -21,6 +21,7 @@ export const FIELD_NAMES = Object.freeze({
   [O.MULTICOLOR]: 'Renkli mod', [O.RGB]: 'Renk (R)', [O.RGB + 1]: 'Renk (G)', [O.RGB + 2]: 'Renk (B)',
   [O.SLEEP]: 'Uyku (düşük bayt)', [O.SLEEP + 1]: 'Uyku (yüksek bayt)', [O.KRO]: 'Tuş geçişi',
   [O.WIN_LOCK]: 'Win kilidi', [O.POLLING]: 'Yoklama hızı', [O.LIGHT_OFF]: 'Işıklar kapalı bayrağı',
+  0x23: 'Saat (saniye)', 0x24: 'Saat (dakika)', 0x25: 'Saat (saat)', 0x26: 'Saat (gün kodu)', 0x27: 'Saat (gün)', 0x28: 'Saat (ay)',
 });
 
 const toBlock = (b) => {
@@ -69,6 +70,17 @@ export function applySettings(block, settings) {
     const sec = SLEEP_MIN_TO_SEC[settings.sleepMinutes];
     b[O.SLEEP] = sec & 0xff; b[O.SLEEP + 1] = sec >> 8;
   }
+  return b;
+}
+
+const bcd = (n) => ((Math.floor(n / 10) << 4) | (n % 10)) & 0xff;
+/**
+ * Saat alanları (0x23–0x28, BCD): saniye, dakika, saat, haftanın günü (Pazar = 0), gün, ay.
+ * X68Saat ve açık kaynak X68 projesiyle aynı; firmware RTC'yi yalnızca saniye ya da dakika değişince günceller.
+ */
+export function applyClock(block, date = new Date()) {
+  const b = toBlock(block);
+  b.set([bcd(date.getSeconds()), bcd(date.getMinutes()), bcd(date.getHours()), bcd(date.getDay()), bcd(date.getDate()), bcd(date.getMonth() + 1)], 0x23);
   return b;
 }
 
