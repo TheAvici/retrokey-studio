@@ -41,7 +41,8 @@
   - [x] Mod, çok renk, parlaklık kullanıcı tarafından klavyede doğrulandı
   - [x] Hız, renk, Win kilidi kullanıcı tarafından doğrulandı (renk: VGN HUB'da ayarlanan #5E01D2)
   - [x] 2.4G alıcı üzerinden okuma (alıcıda da MI_01 Col04 0xFF1C/0x92 var)
-  - [ ] Yön ve yoklama hızı: değiştirip tekrar okuyarak doğrula
+  - [x] Tüm bayt haritası VGN HUB web sürücüsünün kodundan çıkarıldı (PROTOKOL §11): ışık kapalı, uyku, NKRO, WASD, Mac, yan ışık
+  - [ ] Yön ve yoklama hızı: kullanıcı klavyede değiştirip tekrar okuyarak doğrulasın
   - [ ] Sağ üstteki 2×2 tuş grubunun gerçek işlevleri (` / PgUp / Del / PgDn varsayıldı)
 - [ ] Yazma: önce renk, sonra tuş atama, makro (her biri ayrı onay)
 - [ ] Ekran protokolü (resmi sürücü trafiği yakalanmadan çözülemez)
@@ -52,3 +53,4 @@
 - [x] Klavye modeli renkleri temaya bağlandı (tuş tonları: pembe, sarı Enter, mavi sağ grup)
 - [x] Sistem tepsisi: kapatınca tepside çalış, ikinci açılışta pencereyi geri getir, isteğe bağlı Windows açılışında başlat
 - [x] Işık sayfasına "Klavyeden al" (okuma), durum yazısı sahte cihazda "Sahte cihaza uygulandı"
+- [x] VGN HUB (Chrome) incelendi: X68 mod numaraları (özel 0x13, kapalı 0x14), pil komutu 0x1A, ekran bölümü yok

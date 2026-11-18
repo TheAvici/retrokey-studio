@@ -56,12 +56,15 @@ export const RECORD_STRIDE = 25; // AEON uygulaması P*25 kullanır; OpenRGB V2 
 export const CUSTOM_GROUP_STRIDE = 0x200;
 export const MACRO_MAGIC = 0x55aa;
 
-/** Işık modu baytları (AEON Striker + OpenRGB ile aynı numaralar). */
+/**
+ * Işık modu baytları. 0x01–0x12 numaraları Striker/OpenRGB ile aynı; X68'de (VGN HUB kodu)
+ * özel mod 0x13, KAPALI 0x14'tür (Striker'da 0x14 "özel" idi — X68'de farklı!).
+ */
 export const MODE = Object.freeze({
   WAVE: 0x01, CLOUD: 0x02, VORTEX: 0x03, SPECTRUM: 0x04, BREATH: 0x05, STATIC: 0x06,
   REACTION: 0x07, RIPPLES: 0x08, TRAVERSE: 0x09, STARS: 0x0a, FLOWERS: 0x0b, ROLL: 0x0c,
   WAVE_BAR: 0x0d, CARTOON: 0x0e, RAIN: 0x0f, SCAN: 0x10, SURMOUNT: 0x11, SPEED: 0x12,
-  CUSTOM: 0x14, HOST_DRIVEN: 0xfe,
+  CUSTOM: 0x13, OFF: 0x14, HOST_DRIVEN: 0xfe,
 });
 
 /**
@@ -69,7 +72,7 @@ export const MODE = Object.freeze({
  * (bu efektler yalnızca önizleme/yazılım tarafında kalır). Eşleşmeler isimden tahmindir.
  */
 export const EFFECT_TO_MODE = Object.freeze({
-  off: null, // parlaklık 0 ile yapılabilir; ayrı "kapalı" modu (0x18?) doğrulanmadı
+  off: MODE.OFF, // X68: mod 0x14 (VGN HUB); ayrıca bayt 0x1C ışık kapalı bayrağı
   static: MODE.STATIC, breath: MODE.BREATH, spectrum: MODE.SPECTRUM, wave: MODE.WAVE,
   rainbow: MODE.WAVE, // dalga + çok renk bayrağı
   reactive: MODE.REACTION, ripple: MODE.RIPPLES, rain: MODE.RAIN, stars: MODE.STARS,
@@ -77,7 +80,7 @@ export const EFFECT_TO_MODE = Object.freeze({
   pulse: null, cross: null, spiral: null, fire: null, aurora: null, gradient: null,
 });
 
-/** Tarama hızı -> kayıt baytı 22 (AEON donanımında görüldü: 0 = 1000 Hz). OpenRGB V1 TERS sırayı kullanır! */
+/** Tarama hızı -> kayıt baytı 22 (AEON donanımında ve X68 için VGN HUB kodunda: 0 = 1000 Hz). */
 export const POLLING_RATE_TO_WIRE = Object.freeze({ 1000: 0, 500: 1, 250: 2, 125: 3 });
 
 // ---------------------------------------------------------------- yardımcılar

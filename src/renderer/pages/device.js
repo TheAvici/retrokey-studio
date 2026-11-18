@@ -25,7 +25,7 @@ export default {
             <button class="btn sm primary" data-act="readParams">${icon('download')}<span>Klavyeden oku</span></button></span></h2>
           <div data-ref="params"></div>
           <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki okuma paketi gönderilir; klavyede hiçbir ayar değişmez.
-          Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edilen alanlar; diğerleri tahmin.</p>
+          Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edildi, <span class="tag-h">VGN HUB</span> resmi yazılımdaki anlamla aynı.</p>
         </div>
 
         <div class="card span-5">
@@ -202,20 +202,29 @@ export default {
         return;
       }
       const d = res.decoded;
-      const v = (field) => (d.verified?.includes(field) ? ' <span class="tag-v">DOĞRULANDI</span>' : ' <span class="tag-g">tahmin</span>');
+      const v = (field) => (d.verified?.includes(field) ? ' <span class="tag-v">DOĞRULANDI</span>'
+        : d.hubMapped?.includes(field) ? ' <span class="tag-h" title="VGN HUB yazılımındaki anlamla aynı">VGN HUB</span>' : ' <span class="tag-g">tahmin</span>');
+      const onOff = (x) => (x ? 'Açık' : 'Kapalı');
+      const sleep = d.sleepMinutes == null ? '—' : d.sleepMinutes === 0 ? 'Kapalı' : `${d.sleepMinutes} dk`;
       const eff = d.effect ? (EFFECT_BY_ID[d.effect]?.name || d.effect) : 'karşılığı yok';
       const bytes = (d.hex.match(/../g) || []).map((x) => parseInt(x, 16));
       const c = d.clock;
       box.innerHTML = `
         <div class="params">
           <dl class="kv">
+            <dt>Işıklar</dt><dd>${onOff(d.lightOn !== false)}${v('lightOn')}</dd>
             <dt>Işık modu</dt><dd>${esc(d.modeName)} <span class="mono muted">0x${d.modeByte.toString(16).padStart(2, '0')}</span>${v('modeByte')}</dd>
             <dt>Uygulamadaki efekt</dt><dd>${esc(eff)}</dd>
             <dt>Çok renk</dt><dd>${d.multicolor ? 'Açık' : 'Kapalı'}${v('multicolor')}</dd>
             <dt>Parlaklık</dt><dd class="mono">${d.brightnessLevel} / 4${v('brightnessLevel')}</dd>
             <dt>Hız</dt><dd>${d.speedLevel == null ? '—' : `${esc(SPEED_NAME[d.speedLevel])} <span class="mono muted">${d.speedLevel}/4</span>`}${v('speedLevel')}</dd>
             <dt>Renk</dt><dd><span class="sw" style="background:${esc(d.color)}"></span><span class="mono">${esc(d.color)}</span>${v('color')}</dd>
+            <dt>Yön</dt><dd>${d.direction ? 'Ters' : 'Normal'}${v('direction')}</dd>
             <dt>Win kilidi</dt><dd>${d.winLock ? 'Açık' : 'Kapalı'}${v('winLock')}</dd>
+            <dt>Tuş geçişi</dt><dd>${d.nkro === false ? '6 tuş' : 'Tüm tuşlar (NKRO)'}${v('nkro')}</dd>
+            <dt>WASD ↔ oklar</dt><dd>${onOff(d.wasdSwap)}${v('wasdSwap')}</dd>
+            <dt>Mac modu</dt><dd>${onOff(d.macMode)}${v('macMode')}</dd>
+            <dt>Uyku süresi</dt><dd>${sleep}${v('sleepMinutes')}</dd>
             <dt>Yoklama hızı</dt><dd class="mono">${d.pollingRate ? `${d.pollingRate} Hz` : '—'}${v('pollingRate')}</dd>
             <dt>Son yazılan saat</dt><dd class="mono">${pad2(c.day)}.${pad2(c.month)} ${pad2(c.hour)}:${pad2(c.minute)}:${pad2(c.second)}</dd>
           </dl>

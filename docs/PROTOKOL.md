@@ -313,3 +313,48 @@ Kullanıcı o sırada VGN HUB web'de mor sabit renk ayarlamıştı:
 - Alıcı üzerinden okumada saat alanları (`0x23–0x28`) ve `0x2A` sıfır, `0x38–0x3F` ise `ff` geldi
   (kabloda `00`). Alıcının bu bölgeleri farklı tuttuğu ya da hiç iletmediği düşünülüyor; ışık alanları aynı.
 - Yön (`0x04`) ve yoklama hızı (`0x16`) hâlâ doğrulanmadı.
+
+## 11. VGN HUB web sürücüsünden çıkan bayt haritası (2026-11-18)
+
+Kullanıcının Chrome'unda açık olan VGN HUB web sürücüsü (`drive.vgnlab.com.cn`) X68'i
+"VGN Keyboard" olarak tanıyor (aynı `320F:5055/5088`, `0xFF1C/0x92`, rapor 4). Sitenin kendi
+JavaScript kodu bu 64 baytlık bloğu ("function information") okuyup yazıyor. Kod kopyalanmadı;
+yalnızca hangi baytın ne anlama geldiği okundu. Sitede hiçbir ayar değiştirilmedi.
+
+| Ofset | Anlam | Değerler |
+|---|---|---|
+| 0x01 | ışık modu | aşağıdaki tablo |
+| 0x02 | parlaklık | 0–4 |
+| 0x03 | hız | ters: 4→0, 3→1, 2→2, 1→3, 0→4 |
+| 0x04 | yön | 0 normal, ≠0 ters |
+| 0x05 | çok renk ("renkli mod") | 0/≠0 |
+| 0x06–0x08 | renk R, G, B | |
+| 0x09 | renk dizini (hazır renkler) | |
+| 0x0D–0x0E | uyku süresi, küçük uçlu saniye | `FFFF` kapalı, 60 = 1 dk, 180 = 3, 300 = 5, 600 = 10, 1800 = 30 |
+| 0x12 | renk tetik modu | |
+| 0x13 | WASD ↔ ok tuşları | 0/1 |
+| 0x14 | tuş geçişi | **0 = 6 tuş**, ≠0 tüm tuşlar |
+| 0x15 | Win kilidi | 0/1 |
+| 0x16 | yoklama hızı | 0 = 1000, 1 = 500, 2 = 250, 3 = 125 Hz |
+| 0x17–0x18 | "impact rate / delay" | |
+| 0x19 | özel renk grubu | |
+| 0x1A | yan ışık modu | |
+| 0x1B | işletim sistemi modu (Mac) | 0/1 |
+| 0x1C | **ışık kapalı** bayrağı | 0 = açık |
+| 0x1D–0x20 | yan ışık parlaklık, hız, çok renk, renk dizini | |
+| 0x21 | tuş tarama gecikmesi | |
+| 0x22 | düşük tuş gecikmesi | |
+| 0x23–0x28 | saat (BCD; bkz. §10) | |
+
+X68 ışık modları (VGN HUB'daki sırayla): `06` Sabit, `01` Akış (dalga), `02` Renkli bulutlar,
+`03` Zirve dönüşü, `04` Işık yargısı, `05` Nefes, `07` Kar adımı (tepkili), `08` Dalgacıklar,
+`09` Dörtnala, `0A` Karanlık dalga, `0B` Çiçekler, `0C` Meteor, `0D` Kanat, `0E` Nehir akışı,
+`0F` Yağmur, `10` Sol-sağ, `11` Birlik, `12` Hız tutkusu, **`13` Özel (tuş tuş)**, **`14` Kapalı**.
+Not: Striker'da `14` "özel" idi; X68'de `13` özel, `14` kapalı.
+
+Diğer bulgular:
+- **Pil:** VGN HUB pili ayrı bir komutla (`0x1A`) soruyor; yanıtın ilk veri baytı yüzde. X68'de
+  henüz denenmedi (onay gerekir).
+- **Ekran (resim/GIF):** VGN HUB web sürümünde ekran bölümü **yok**. Ekran protokolü hâlâ bilinmiyor.
+- **Tuş düzeni:** VGN HUB X68'in tuş çizimini göstermiyor (genel cihaz olarak açılıyor); sağ üstteki
+  4 tuşun işlevi buradan öğrenilemedi.

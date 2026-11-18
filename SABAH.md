@@ -9,7 +9,13 @@
 - **Okuma artık 2.4G alıcıyla da çalışıyor.** VGN HUB'da ayarladığın mor (#5E01D2) sabit renk doğru okundu.
   Renk, hız, mod, Win kilidi, parlaklık "DOĞRULANDI" olarak işaretlendi.
 - **Işık sayfasında "Klavyeden al"** düğmesi: klavyedeki ışık ayarını tek tıkla profile alır (yalnızca okuma).
-- VGN HUB web sitesini uygulama içi tarayıcıda açtım ama klavye seçme penceresi bu tarayıcıda çıkmıyor; bağlanamadım.
+- **VGN HUB'a Chrome'dan baktım** (hiçbir ayar değiştirmeden). Sitenin kodundan klavyenin ayar bloğunun
+  tam haritası çıktı: ışık açık/kapalı, uyku süresi, 6 tuş / tüm tuşlar, WASD↔oklar, Mac modu, yan ışık.
+  Bunlar artık Cihaz → "Klavyeden oku" tablosunda **VGN HUB** etiketiyle görünüyor.
+  X68'in ışık modu numaraları da çıktı (özel mod 0x13, kapalı 0x14).
+- VGN HUB web sürümünde **ekran (resim/GIF) bölümü yok**; tuş çizimi de X68 için boş. Yani ekran
+  protokolünü ve sağ üstteki 4 tuşu oradan öğrenemedim.
+- Pil seviyesi VGN HUB'da ayrı bir komutla (`0x1A`) okunuyor. Denemek için onayın lazım (yalnızca okuma).
 - Klavyeye hiçbir şey **yazılmadı**; yalnızca onayladığın `05` okuma komutu kullanıldı.
 
 

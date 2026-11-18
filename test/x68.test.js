@@ -13,7 +13,10 @@ test('x68: gerçek blok çözümlenir (dalga + çok renk + en yüksek parlaklık
   const d = decodeParams(realBytes());
   assert.equal(d.hex, REAL);
   assert.equal(d.modeByte, 1);
-  assert.equal(d.modeName, 'Dalga');
+  assert.equal(d.modeName, 'Akış (dalga)');
+  assert.equal(d.lightOn, true);
+  assert.equal(d.nkro, true);
+  assert.equal(d.sleepMinutes, null);
   assert.equal(d.effect, 'rainbow');
   assert.equal(d.multicolor, true);
   assert.equal(d.brightnessLevel, 4);
@@ -40,11 +43,29 @@ test('x68: 2.4G alıcıdan okunan blok (Sabit, #5E01D2)', () => {
 test('x68: profile aktarım yaması', () => {
   const p = paramsToProfilePatch(decodeParams(realBytes()));
   assert.deepEqual(p.lighting, { effect: 'rainbow', brightness: 100, speed: 3, direction: 'right' });
-  assert.deepEqual(p.settings, { winLock: false, pollingRate: 1000 });
+  assert.deepEqual(p.settings, { winLock: false, pollingRate: 1000, nkro: true });
   const b = realBytes(); b[1] = 0x06; b[5] = 0; b[6] = 0x12; b[7] = 0x34; b[8] = 0x56;
   const s = paramsToProfilePatch(decodeParams(b));
   assert.equal(s.lighting.effect, 'static');
   assert.equal(s.lighting.color, '#123456');
+});
+
+test('x68: VGN HUB bayt haritası (kapalı, uyku, 6KRO, WASD, Mac)', () => {
+  const b = realBytes();
+  b[0x1c] = 1; b[0x0d] = 44; b[0x0e] = 1; b[0x14] = 0; b[0x13] = 1; b[0x1b] = 1; b[0x16] = 3;
+  const d = decodeParams(b);
+  assert.equal(d.lightOn, false);
+  assert.equal(d.effect, 'off');
+  assert.equal(d.sleepMinutes, 5);
+  assert.equal(d.nkro, false);
+  assert.equal(d.wasdSwap, true);
+  assert.equal(d.macMode, true);
+  assert.equal(d.pollingRate, 125);
+  assert.deepEqual(paramsToProfilePatch(d).settings, { winLock: false, pollingRate: 125, nkro: false, sleepMinutes: 5 });
+  const off = realBytes(); off[1] = 0x14;
+  assert.equal(decodeParams(off).modeName, 'Kapalı');
+  const never = realBytes(); never[0x0d] = 0xff; never[0x0e] = 0xff;
+  assert.equal(decodeParams(never).sleepMinutes, 0);
 });
 
 test('x68: izin listesi yalnızca blok içi 05 okumalarını kabul eder', () => {
