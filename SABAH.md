@@ -4,7 +4,10 @@
   Fn+PgUp/PgDn ekran görüntülerini değiştirir, Fn+\ bir şey yapmaz. Uygulamanın Fn katmanı buna göre düzeltildi.
 - **Tuş tablosu okundu (`08`, onayınla, yalnızca okuma):** 68 tuşun klavyedeki yeri bulundu. X68 tuş kodlarında
   diğer VGN modellerinden farklı bir tür baytı (`0x20`) kullanıyor; çevirici düzeltildi.
-- **Sıradaki (açık onay gerekir):** ilk yazma testi — okunan ayar bloğunu hiç değiştirmeden geri yazmak (kablo önerilir).
+- **İlk yazma testi başarılı (onayınla, kablolu):** okunan ayar bloğu hiç değiştirilmeden geri yazıldı; klavye 4 paketi de
+  onayladı, geri okunan blok birebir aynı. Uygulamanın klavyeye yazma yolu doğru çalışıyor.
+  Not: 2.4G üzerinden yazma yapılmamalı (alıcı bloğun bir kısmını eksik veriyor).
+- **Sıradaki (açık onay gerekir):** yalnızca rengi değiştirip eski rengi geri yazmak.
 
 # Günaydın! Gece neler oldu?
 

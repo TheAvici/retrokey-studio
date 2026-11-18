@@ -457,3 +457,19 @@ Sonuç: 0x01, 0x02, 0x03, 0x05, 0x06–0x08 klavyede doğrulandı. Sabit renk "b
   (Japonca/Korece dil tuşları).
 - Uygulama: `X68_FACTORY_TABLE` + `slotMapFromTable` ile 68 tuşun hepsi eşleniyor (test var).
 - Medya tuşlarının X68 kodu (`0x30`?) hâlâ doğrulanmadı; tabloda medya tuşu yok.
+
+## 18. İLK YAZMA TESTİ — değiştirmeden geri yazma (2026-11-19, kullanıcının açık onayıyla, kablolu)
+
+Önce iki okuma (aynı), yedek `docs/yedekler/x68-ayar-blogu-yazma-oncesi-*.json`. Gönderilen tam olarak:
+
+```
+TX 04 01 00 01 00 00 00 00 | 0…            → YANIT aynı başlık (1 ms)   BAŞLA
+TX 04 f4 0c 06 38 00 00 00 | blok[0..55]   → YANIT aynı başlık (3 ms)   AYAR YAZ 56 @0
+TX 04 3e 08 06 08 38 00 00 | blok[56..63]  → YANIT aynı başlık (2 ms)   AYAR YAZ 8 @0x38
+TX 04 02 00 02 00 00 00 00 | 0…            → YANIT aynı başlık (1 ms)   BİTİR
+```
+
+- Geri okuma (iki kez) önceki blokla **birebir aynı**. Yazma yolu (01 → 06 × 2 → 02, kablolu) X68'de **DOĞRULANDI**.
+- 2.4G üzerinden yazma YAPILMAMALI: alıcıdan okunan blokta 0x20–0x3F gerçek değerleri vermiyor (saat/ekran alanları
+  sıfır/ff geliyor); bu bloğu geri yazmak o alanları bozar. Yazma yalnızca kablolu okunan blokla yapılmalı.
+- Sıradaki (ayrı onay): yalnızca rengi değiştirip geri almak.

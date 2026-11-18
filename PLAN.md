@@ -88,3 +88,5 @@
 - [x] 0.4.0: arayüz yeniden düzenlendi (düz paneller, sade tipografi, LCD şeritler ve kaba gölgeler kaldırıldı, az açıklama); klavye modeli korundu
 - [x] 08 tuş tablosu okundu (onaylı): X68 tuş türü 0x20, Fn A0 01 00; 68 tuşun yuvası bulundu (X68_FACTORY_TABLE)
 - [x] Fn testleri gerçek klavyede (PROTOKOL §16)
+- [x] İLK YAZMA TESTİ (onaylı, kablolu): okunan blok değiştirmeden geri yazıldı, geri okuma birebir aynı (PROTOKOL §18)
+- [ ] Renk değiştirip geri alma testi (ayrı onay)
