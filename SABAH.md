@@ -1,3 +1,87 @@
-# Günaydın! Gece neler oldu? (taslak — iş sürdükçe güncellenir)
+# Günaydın! Gece neler oldu?
 
-Bu dosya iş bitince son haline getirilecek.
+## Kısaca
+VGN X68 klavyen için **RetroKey Studio** adında retro temalı bir Windows uygulaması yaptım.
+Gerçek bir `.exe` (kurulum dosyası + kurulumsuz taşınabilir sürüm). Tüm ekranlar çalışıyor.
+
+**Önemli:** Güvenlik kuralın gereği uygulama şu an klavyene **hiçbir şey yazmıyor.**
+Bütün ayarlar "sahte cihaz" (mock) üzerinde çalışıyor. Klavyeyi yalnızca **okuyarak** tanıyor
+(bağlı mı, hangi modda, hangi HID kanalları var). Gerçek klavyeye ayar göndermek için senin onayın lazım (aşağıda).
+
+## .exe nasıl çalıştırılır?
+`dist` klasöründe iki dosya var:
+
+| Dosya | Ne işe yarar |
+|---|---|
+| `dist\RetroKey-Studio-Kurulum-0.1.0.exe` | Kurulum. Çift tıkla, "İleri" de. Masaüstüne kısayol koyar. Yönetici izni istemez (yalnızca senin kullanıcına kurar). |
+| `dist\RetroKey-Studio-Tasinabilir-0.1.0.exe` | Kurmadan direkt açılır. İlk açılış birkaç saniye sürebilir. |
+
+- İmzasız olduğu için Windows "Bilinmeyen yayımcı / SmartScreen" uyarısı verebilir:
+  **"Ek bilgi" → "Yine de çalıştır"** de.
+- Kaynaktan çalıştırmak istersen: proje klasöründe `npm start`.
+- Testler: `npm test` (44 test, hepsi geçiyor).
+
+## Neler yapıldı?
+- **Araştırma** → `docs/ARASTIRMA.md`: X68 özellikleri (68 tuş, 3 mod bağlantı, 8000 mAh, 1.06" renkli ekran, 18 ışık efekti).
+  VIA/QMK desteği **yok**; klavye üreticiye özel (Evision/Telink) bir protokol kullanıyor.
+- **Bilgisayarındaki klavye tanındı:** Windows'ta adı "SUBOR X68", USB kimliği `320F:5055` (kablolu) ve `320F:5088` (2.4G alıcı).
+- **Protokol araştırması** → `docs/PROTOKOL.md`: Aynı çipi kullanan başka bir klavye için yazılmış açık kaynak bir
+  proje bulundu. X68'in ayar kanalı (64 baytlık rapor #4, sayfa 0xFF1C) birebir aynı. Paket biçimi büyük ihtimalle aynı
+  ama **henüz denenmedi**. Paketleri oluşturan kod hazır (`src/device/protocol/evision.js`) ama hiçbir yere bağlı değil, gönderilmiyor.
+- **Uygulama ekranları** (hepsi klavyenin renklerinde: krem, gri, turuncu):
+  - **Işık:** 19 efekt, parlaklık, hız, yön, renk seçici, yan ışık, canlı önizleme.
+    **Tuş tuş boyama:** fırça, seçim, kova, damlalık, hazır desenler, geri al/yinele.
+  - **Ekran:** resim ve GIF yükleme (sürükle-bırak, otomatik boyutlandırma, kırpma/sığdırma, döndürme,
+    parlaklık/kontrast, cihaz renklerinde önizleme, kare listesi), saat / tarih / durum modları, saati eşitle.
+  - **Tuşlar:** temel katman + Fn katmanı, her tuşa tuş/medya/fare/makro/devre dışı atama, iki tuşu değiştirme.
+  - **Makro:** kaydet (gerçek tuş basışlarını zamanlamasıyla), adım adım düzenle, metinden makro, tekrar modu, önizleme, tuşa ata.
+  - **Profil:** kaydet, yükle, çoğalt, yeniden adlandır, sil, dışa/içe aktar (`.json`).
+  - **Ayar:** yoklama hızı (125–1000 Hz), uyku süresi, debounce, Win kilidi, NKRO, açık/koyu tema.
+  - **Cihaz:** gerçek klavyeyi salt-okunur tarar, HID kanallarını gösterir, "komut günlüğü"nde gönderilecek komutları listeler.
+- Ekranda klavyenin tıklanabilir bir modeli var; seçilen efekt üzerinde canlı oynuyor. Gerçek klavyende tuşa basınca modelde de yanıyor.
+- Bağımsız bir kod incelemesi yapıldı; bulunan hatalar düzeltildi (kaydetme, profil dosya çakışmaları, performans).
+
+## Senden ne lazım?
+
+### 1) Denemek için onayın lazım (klavyeye komut gönderme)
+Hiçbirini yapmadım. İstersen sırayla, **her adım için ayrı onay** vererek ilerleriz.
+Hepsinde: klavye **kabloyla** bağlı, **resmi VGN yazılımı kapalı** olmalı.
+
+1. **Tek bir okuma komutu** (`05`, aktif profil numarasını okur). Not: aynı çipli başka klavyede, bu komuttan sonra
+   klavye çıkarıp takılana kadar fazladan tuş olayları gönderdiği görülmüş. Zararsız ama bilmen iyi olur.
+2. Profil kaydını okuma (26 bayt) → uygulama gerçek ışık ayarını gösterebilir.
+3. Cihaz bilgisi okuma (`03`).
+4. Tuş tablosu ve LED tablosunu okuma → 68 tuşun gerçek sırası bulunur.
+5. **İlk yazma:** okunan profil kaydını **hiç değiştirmeden** geri yazma (güvenli test).
+6. Sadece rengi değiştirip sonra eski rengi geri yazma.
+7. Sonra sırayla: tuş atama, makrolar, tuş tuş renk (her biri ayrı onay).
+
+Ayrıntılar ve paketlerin tam baytları: `docs/PROTOKOL.md`.
+
+### 2) Klavye ekranı (resim/GIF) için
+Ekran protokolü internette hiç yok. Çözmek için iki yol:
+- **USBPcap + Wireshark** kurup resmi VGN sürücüsü resim yüklerken trafiği kaydetmek (kurulum **yönetici izni** ister → senin kararın).
+- Ya da resmi sürücü dosyasını çalıştırmadan incelemek (daha yavaş).
+Ekran çözünürlüğü de bilinmiyor; şimdilik **160×80** varsayıldı (Ayarlar'dan değiştirilebilir).
+Klavye ekranının gerçek çözünürlüğünü biliyorsan söyle.
+
+### 3) Senin bakman gerekenler
+- Uygulamayı aç, bak: renkler ve görünüm hoşuna gidiyor mu?
+- Tuş düzeni: X68'in resmi satır satır düzenini bulamadım, standart %65 düzen kullandım
+  (sağ sütun: \` / Del / PgUp / PgDn). Klavyendeki sağ sütun farklıysa söyle, düzeltirim.
+- Fn kısayolları (Fn+1 = F1 vb.) tahmin; gerçek Fn katmanını okuma onayından sonra klavyeden alacağım.
+
+### 4) Kurulacak araç
+- Zorunlu bir şey yok. (Visual Studio Build Tools **gerekmiyor**; node-hid hazır derlenmiş geliyor.)
+
+## Sıradaki adımlar
+1. Senin onayınla salt-okuma komutları → gerçek ayarları uygulamada göstermek.
+2. "Gerçek cihaz" sürücüsünü yazmak (sahte cihazla aynı arayüz; yazma kilidi adım adım açılır).
+3. Ekran protokolü (trafik kaydı gerekiyor).
+4. 2.4G alıcı ve Bluetooth modunda pil seviyesini okumak.
+
+## Teknik notlar
+- Teknoloji: Electron 45 + saf HTML/CSS/JS (derleme adımı yok), node-hid (yalnızca listeleme).
+- Proje yapısı ve kurallar: `CLAUDE.md`. Plan: `PLAN.md`. Her adım git'e commit edildi (`git log`).
+- Profiller şurada saklanıyor: `%APPDATA%\RetroKey Studio\profiles`
+- Ekran görüntüsü almak için (geliştirici): `npx electron . --capture <klasör>`
