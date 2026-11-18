@@ -37,6 +37,8 @@
   - [x] Adım 1: `05` oku 1 bayt @0 → başarılı, aktif profil 0 (2026-11-18)
   - [x] Adım 2: 64 baytlık ayar bloğunu oku (`05` × 2 parça) → başarılı, yedek docs/yedekler/
   - [ ] Adım 3: `03` cihaz bilgisi oku
-- [ ] Gerçek cihaz sürücüsü: okunan profili arayüze yükleme
+- [x] Gerçek cihaz sürücüsü: okunan ayarları arayüzde gösterme + profile aktarma (Cihaz → "Klavyeden oku")
+  - [x] Mod, çok renk, parlaklık kullanıcı tarafından klavyede doğrulandı
+  - [ ] Hız, yön, Win kilidi, polling: değiştirip tekrar okuyarak doğrula (klavyenin kendi Fn kısayollarıyla, yazma gerekmez)
 - [ ] Yazma: önce renk, sonra tuş atama, makro (her biri ayrı onay)
 - [ ] Ekran protokolü (resmi sürücü trafiği yakalanmadan çözülemez)

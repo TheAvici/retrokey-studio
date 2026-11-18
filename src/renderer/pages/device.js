@@ -2,10 +2,14 @@
 // HID tanımlayıcısı okuma ve cihaz komut günlüğü.
 import { $, h, esc, icon, call, toast, modal, segmented } from '../components/ui.js';
 import { hex, hexDump, shortenPath, formatTime } from '../lib/pageHelpers.js';
+import { EFFECT_BY_ID } from '../../shared/effects.js';
 
 const CONN = { usb: 'Kablolu (USB)', '2.4g': '2.4 GHz alıcı', bt: 'Bluetooth' };
 const MODE_NAME = { usb: 'Kablolu', '2.4g': '2.4G alıcı' };
 const MAX_LOG = 200;
+const SPEED_NAME = ['en yavaş', 'yavaş', 'orta', 'hızlı', 'en hızlı'];
+const pad2 = (n) => String(n).padStart(2, '0');
+let lastParams = null; // son okuma (sayfa değişse de kalır)
 
 export default {
   id: 'device', stage: 'compact', title: 'Cihaz', short: 'Cihaz', icon: 'device', subtitle: 'Bağlantı, pil ve donanım bilgisi',
@@ -16,6 +20,14 @@ export default {
 
     root.appendChild(h(`
       <div class="page-grid pg-device">
+        <div class="card span-12">
+          <h2>Klavyedeki ayarlar <span class="right"><span class="muted" data-ref="paramsTime"></span>
+            <button class="btn sm primary" data-act="readParams">${icon('download')}<span>Klavyeden oku</span></button></span></h2>
+          <div data-ref="params"></div>
+          <p class="hint">Kabloyla bağlı X68'e iki okuma paketi gönderilir; klavyede hiçbir ayar değişmez.
+          Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edilen alanlar; diğerleri tahmin.</p>
+        </div>
+
         <div class="card span-5">
           <h2>Etkin cihaz <span class="right" data-ref="kind"></span></h2>
           <div data-ref="dev"></div>
@@ -32,8 +44,8 @@ export default {
           <div class="tbl-wrap" data-ref="tblWrap"></div>
           <div class="ro-note">
             ${icon('lock')}
-            <div><b>Salt-okunur.</b> Gerçek klavye yalnızca listelenir ve HID tanımlayıcısı okunur; klavyeye hiçbir veri gönderilmez.
-            Yazma, protokol doğrulanana ve sizin açık onayınız alınana kadar kilitlidir.</div>
+            <div><b>Salt-okunur.</b> Gerçek klavye listelenir, HID tanımlayıcısı okunur ve isterseniz ayar bloğu okunur
+            (yalnızca okuma paketleri). Yazma, protokol doğrulanana ve sizin açık onayınız alınana kadar kilitlidir.</div>
           </div>
           <div class="row docs">
             <button class="btn sm ghost" data-act="doc" data-doc="arastirma">${icon('device')}<span>Araştırma notları</span></button>
@@ -180,6 +192,60 @@ export default {
       });
     }
 
+    // ---- Klavyedeki ayarlar (05 okuma) ----
+    function renderParams() {
+      const box = ref('params');
+      const res = lastParams;
+      ref('paramsTime').textContent = res ? `Son okuma ${formatTime(res.time)}` : '';
+      if (!res) {
+        box.innerHTML = '<div class="list-empty">Henüz okunmadı. Klavyeyi kabloyla bağlayıp "Klavyeden oku"ya basın.</div>';
+        return;
+      }
+      const d = res.decoded;
+      const v = (field) => (d.verified?.includes(field) ? ' <span class="tag-v">DOĞRULANDI</span>' : ' <span class="tag-g">tahmin</span>');
+      const eff = d.effect ? (EFFECT_BY_ID[d.effect]?.name || d.effect) : 'karşılığı yok';
+      const bytes = (d.hex.match(/../g) || []).map((x) => parseInt(x, 16));
+      const c = d.clock;
+      box.innerHTML = `
+        <div class="params">
+          <dl class="kv">
+            <dt>Işık modu</dt><dd>${esc(d.modeName)} <span class="mono muted">0x${d.modeByte.toString(16).padStart(2, '0')}</span>${v('modeByte')}</dd>
+            <dt>Uygulamadaki efekt</dt><dd>${esc(eff)}</dd>
+            <dt>Çok renk</dt><dd>${d.multicolor ? 'Açık' : 'Kapalı'}${v('multicolor')}</dd>
+            <dt>Parlaklık</dt><dd class="mono">${d.brightnessLevel} / 4${v('brightnessLevel')}</dd>
+            <dt>Hız</dt><dd>${d.speedLevel == null ? '—' : `${esc(SPEED_NAME[d.speedLevel])} <span class="mono muted">${d.speedLevel}/4</span>`}${v('speedLevel')}</dd>
+            <dt>Renk</dt><dd><span class="sw" style="background:${esc(d.color)}"></span><span class="mono">${esc(d.color)}</span>${v('color')}</dd>
+            <dt>Win kilidi</dt><dd>${d.winLock ? 'Açık' : 'Kapalı'}${v('winLock')}</dd>
+            <dt>Yoklama hızı</dt><dd class="mono">${d.pollingRate ? `${d.pollingRate} Hz` : '—'}${v('pollingRate')}</dd>
+            <dt>Son yazılan saat</dt><dd class="mono">${pad2(c.day)}.${pad2(c.month)} ${pad2(c.hour)}:${pad2(c.minute)}:${pad2(c.second)}</dd>
+          </dl>
+          <div class="params-side">
+            <pre class="desc-pre hex">${esc(hexDump(bytes))}</pre>
+            <button class="btn" data-act="applyParams">${icon('check')}<span>Profile aktar</span></button>
+            <p class="hint">Okunan efekt, parlaklık, hız ve ayarları açık profile kopyalar. Klavyeye bir şey yazılmaz.</p>
+          </div>
+        </div>`;
+    }
+
+    async function doReadParams(btn) {
+      btn.disabled = true;
+      try {
+        lastParams = await call(api.device.readParams());
+        if (!alive) return;
+        renderParams();
+        toast(`Klavye ayarları okundu: ${lastParams.decoded.modeName}`, 'ok');
+      } catch { /* bildirim call() içinde */ }
+      finally { if (alive) btn.disabled = false; }
+    }
+
+    function applyParams() {
+      const patch = lastParams?.patch;
+      if (!patch) return;
+      store.update('lighting', (l) => Object.assign(l, patch.lighting));
+      store.update('settings', (s) => Object.assign(s, patch.settings));
+      toast('Okunan ayarlar profile aktarıldı (kaydetmeyi unutmayın)', 'ok');
+    }
+
     // ---- Günlük ----
     const logEl = ref('log');
     let logCount = 0;
@@ -224,6 +290,8 @@ export default {
         if (d) showDescriptor(d, btn);
       } else if (act === 'clear') { logEl.innerHTML = ''; logCount = 0; updateCount(); }
       else if (act === 'doc') call(api.app.openExternalDocs(btn.dataset.doc)).catch(() => {});
+      else if (act === 'readParams') doReadParams(btn);
+      else if (act === 'applyParams') applyParams();
     });
 
     const unsub = store.subscribe((what) => {
@@ -234,6 +302,7 @@ export default {
 
     renderDevice();
     renderScan();
+    renderParams();
     if (!store.device) store.refreshDevice();
 
     return () => { alive = false; unsub(); try { offLog?.(); } catch { /* yoksay */ } };

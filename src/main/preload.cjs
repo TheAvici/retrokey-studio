@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('vgn', {
     log: () => invoke('device:log'),
     scan: () => invoke('device:scan'),
     readDescriptor: (path) => invoke('device:readDescriptor', path),
+    readParams: () => invoke('device:readParams'),
     setMockConnection: (mode) => invoke('device:setMockConnection', mode),
     onLog: (cb) => on('device:log', cb),
     onBattery: (cb) => on('device:battery', cb),

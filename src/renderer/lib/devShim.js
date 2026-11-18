@@ -35,6 +35,11 @@ window.vgn = {
     log: () => ok(log.slice(-200)),
     scan: () => ok({ hidAvailable: false, error: 'Tarayıcı modu', found: false, modes: [], interfaces: [], totalHidDevices: 0 }),
     readDescriptor: () => fail('Tarayıcı modunda kullanılamaz'),
+    readParams: () => ok({
+      time: Date.now(), product: 'SUBOR X68 (taklit)',
+      decoded: { hex: '0001040200ffffffff0000000000000000000000ff00000000000000000000000000001605000318110064000000000000000000000000000000000000000000', profile: 0, modeByte: 1, modeName: 'Dalga', effect: 'rainbow', multicolor: true, brightnessLevel: 4, speedLevel: 2, direction: 0, color: '#ffffff', winLock: false, pollingRate: 1000, kroFlag: 255, clock: { second: 16, minute: 5, hour: 0, weekday: 3, day: 18, month: 11 }, verified: ['modeByte', 'multicolor', 'brightnessLevel'] },
+      patch: { lighting: { effect: 'rainbow', brightness: 100, speed: 3, direction: 'right' }, settings: { winLock: false, pollingRate: 1000 } },
+    }),
     setMockConnection: (m) => { connection = m; battery.charging = m === 'usb'; listeners.battery.forEach((f) => f({ ...battery })); return ok(info()); },
     onLog: (cb) => { listeners.log.add(cb); return () => listeners.log.delete(cb); },
     onBattery: (cb) => { listeners.battery.add(cb); return () => listeners.battery.delete(cb); },

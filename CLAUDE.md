@@ -7,7 +7,9 @@ Electron ile yazılır, electron-builder ile `.exe` (kurulum + taşınabilir) ü
 ## KESİN GÜVENLİK KURALLARI
 1. Klavyeye **ASLA** firmware yükleme, flash, yazma komutu, output report veya
    feature report (set) gönderme. Gerçek cihazla yalnızca **okuma**: cihaz listeleme,
-   HID tanımlayıcısı (report descriptor) okuma.
+   HID tanımlayıcısı (report descriptor) okuma ve — kullanıcı 2026-11-18'de onayladı —
+   `src/device/x68Reader.js` içindeki izin listesinden geçen `05` ayar bloğu okuma paketleri.
+   Başka bir komut (03/07/1B okumaları dahil) her biri için ayrı onay ister.
 2. Gerçek cihaz sürücüsündeki (`src/device/realDevice.js`) tüm yazma yöntemleri
    `WriteBlockedError` fırlatır. Bu kilit kullanıcının açık onayı olmadan kaldırılmaz.
 3. Yazma gerektiren her özellik **mock (sahte) cihaz** ile geliştirilir; denenmesi
@@ -26,6 +28,8 @@ src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edil
   deviceApi.js   Ortak arayüz + doğrulama + WriteBlockedError
   mockDevice.js  Sahte cihaz: tüm özellikler bellekte çalışır
   realDevice.js  Gerçek cihaz: SALT-OKUNUR keşif (node-hid), yazma kilitli
+  x68Reader.js   Onaylı tek G/Ç: 64 baytlık ayar bloğunu 05 ile okur (izin listeli)
+  protocol/      evision.js paket kurucu (gönderilmez), x68Params.js blok çözümleyici
   deviceManager.js Hangi cihazın kullanılacağını seçer
   layout.js      X68 tuş düzeni (konum/genişlik/etiket)
   keycodes.js    Tuş kodları ve eylem tanımları

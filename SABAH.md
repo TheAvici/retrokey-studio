@@ -52,7 +52,9 @@ Hepsinde: klavye **kabloyla** bağlı, **resmi VGN yazılımı kapalı** olmalı
 1. ~~**Tek bir okuma komutu** (`05`, aktif profil numarasını okur).~~ **YAPILDI (18.11.2026), başarılı:**
    klavye doğru yanıt verdi, aktif profil 0. Ayrıntı: `docs/PROTOKOL.md` §10.
 2. ~~Ayar bloğunu okuma (X68'de 64 bayt, iki paket).~~ **YAPILDI (18.11.2026), başarılı.**
-   Yedeği: `docs/yedekler/`. Okunan: dalga efekti, en yüksek parlaklık, orta hız (tahmin).
+   Yedeği: `docs/yedekler/`. Okunan: gökkuşağı dalgası, en yüksek parlaklık (**klavyede doğrulandı**), orta hız (tahmin).
+   Uygulamada artık **Cihaz → "Klavyeden oku"** düğmesi var: ayarları okur, tabloda gösterir, "Profile aktar" ile
+   profile kopyalar. Yalnızca okuma yapar.
 3. Cihaz bilgisi okuma (`03`).
 4. Tuş tablosu ve LED tablosunu okuma → 68 tuşun gerçek sırası bulunur.
 5. **İlk yazma:** okunan profil kaydını **hiç değiştirmeden** geri yazma (güvenli test).

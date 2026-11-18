@@ -207,6 +207,12 @@ Her adımdan önce okunan her şey dosyaya yedeklenir, böylece geri yazılabili
   `realDevice.js`'e bağlı değil. Başlıkta "UNVERIFIED — never sent" uyarısı var.
 - `test/protocol.test.js`: uzunluk, sağlama toplamı, parçalama, Striker donanım yakalamalarıyla
   karşılaştırma ve modülde G/Ç olmadığını kontrol eden testler.
+- `src/device/x68Reader.js` (2026-11-18, onaylı): uygulamadaki **tek** gerçek G/Ç. Yalnızca
+  ayar bloğu içindeki verisiz `05` paketlerini kabul eden izin listesi, yankı eşleşmesi,
+  2 sn zaman aşımı, yeniden gönderme yok. Cihaz sayfasındaki "Klavyeden oku" düğmesi kullanır;
+  her okuma `%APPDATA%\RetroKey Studio\yedekler` altına yedeklenir.
+- `src/device/protocol/x68Params.js`: 64 baytlık bloğun saf çözümleyicisi + profile aktarım.
+- `test/x68.test.js`: gerçek blokla çözümleme, izin listesi, sahte HID ile okuyucu testleri.
 
 ## 9. Düzeltme önerisi (salt okuma)
 
@@ -272,7 +278,8 @@ TX: 04 45 00 05 08 38 00 00 | 00 × 56     ( 8 bayt @0x38)
 - Yedek: `docs/yedekler/x68-ayar-blogu-2026-11-18T03-23-48-059Z.json` (adım 6'daki "değiştirmeden geri yaz" testi bununla yapılır).
 - X68Saat'in 00:05 yedeğiyle karşılaştırma: yalnızca `0x23–0x24` farklı (X68Saat o sırada saati
   `00:05:16` olarak yazmıştı: `16 05 00 03 18 11`). Yani blok kararlı; başka bir şey değişmemiş.
-- Striker düzenine göre çözüm (**tahmin**, klavyede gözle doğrulanmalı):
+- Striker düzenine göre çözüm. Kullanıcı klavyede **gökkuşağı dalgası, en yüksek parlaklık**
+  gördüğünü doğruladı → `0x01` mod, `0x02` parlaklık, `0x05` çok renk **DOĞRULANDI**. Diğerleri tahmin:
 
 | Ofset | Değer | Anlam (tahmin) |
 |---|---|---|

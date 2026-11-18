@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DeviceManager } from '../device/deviceManager.js';
-import { readDescriptor } from '../device/realDevice.js';
+import { readDescriptor, readParams } from '../device/realDevice.js';
 import { ProfileStore } from './profileStore.js';
 import { serializeProfile, parseProfile, normalizeProfile } from '../shared/profile.js';
 
@@ -134,6 +134,20 @@ function wire() {
   handle('device:log', () => manager.mock.log.slice(-200));
   handle('device:scan', () => manager.scan());
   handle('device:readDescriptor', (p) => readDescriptor(String(p)));
+  // Gerçek klavyeden ayar bloğunu oku (yalnızca 05 okuma). Her okuma yedeklenir.
+  handle('device:readParams', async () => {
+    const res = await readParams({ log: (e) => send('device:log', { time: Date.now(), real: true, ...e, text: `[X68] ${e.text}` }) });
+    try {
+      const dir = path.join(app.getPath('userData'), 'yedekler');
+      await fs.mkdir(dir, { recursive: true });
+      const stamp = new Date(res.time).toISOString().replace(/[:.]/g, '-');
+      await fs.writeFile(path.join(dir, `x68-ayar-blogu-${stamp}.json`), JSON.stringify({
+        product: res.product, created: new Date(res.time).toISOString(), mode: 'kablolu', parametersHex: res.decoded.hex,
+      }, null, 2) + '\n');
+      res.backupDir = dir;
+    } catch { /* yedek yazılamazsa okuma sonucu yine döner */ }
+    return res;
+  });
   handle('device:setMockConnection', (mode) => {
     if (!['usb', '2.4g', 'bt'].includes(mode)) throw new Error('Geçersiz mod');
     manager.mock.setConnection(mode);
