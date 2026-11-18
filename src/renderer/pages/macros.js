@@ -69,7 +69,7 @@ function pickKey(title, current) {
 }
 
 export default {
-  id: 'macros', title: 'Makrolar', short: 'Makro', icon: 'macro', subtitle: 'Makro kaydet, düzenle ve tuşlara ata',
+  id: 'macros', stage: 'medium', title: 'Makrolar', short: 'Makro', icon: 'macro', subtitle: 'Makro kaydet, düzenle ve tuşlara ata',
 
   async mount(root, ctx) {
     const { store, kb } = ctx;

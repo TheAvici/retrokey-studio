@@ -8,7 +8,7 @@ const MODE_NAME = { usb: 'Kablolu', '2.4g': '2.4G alıcı' };
 const MAX_LOG = 200;
 
 export default {
-  id: 'device', title: 'Cihaz', short: 'Cihaz', icon: 'device', subtitle: 'Bağlantı, pil ve donanım bilgisi',
+  id: 'device', stage: 'compact', title: 'Cihaz', short: 'Cihaz', icon: 'device', subtitle: 'Bağlantı, pil ve donanım bilgisi',
 
   async mount(root, ctx) {
     const { store, api } = ctx;

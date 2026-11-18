@@ -10,7 +10,7 @@ import { nameTaken, uniqueName, countRemapped, formatDate } from '../lib/pageHel
 const SLEEP_NAME = (m) => (m ? `${m} dk` : 'Kapalı');
 
 export default {
-  id: 'profiles', title: 'Profiller', short: 'Profil', icon: 'profile', subtitle: 'Kaydet, yükle, dışa ve içe aktar',
+  id: 'profiles', stage: 'compact', title: 'Profiller', short: 'Profil', icon: 'profile', subtitle: 'Kaydet, yükle, dışa ve içe aktar',
 
   async mount(root, ctx) {
     const { store, api } = ctx;

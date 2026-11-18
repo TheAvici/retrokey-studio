@@ -5,7 +5,7 @@ import { POLLING_RATES, SLEEP_OPTIONS } from '../../shared/profile.js';
 const DISPLAY_LIMITS = { min: 32, max: 480 };
 
 export default {
-  id: 'settings', title: 'Ayarlar', short: 'Ayar', icon: 'settings', subtitle: 'Yoklama hızı, uyku, debounce ve uygulama',
+  id: 'settings', stage: 'compact', title: 'Ayarlar', short: 'Ayar', icon: 'settings', subtitle: 'Yoklama hızı, uyku, debounce ve uygulama',
 
   async mount(root, ctx) {
     const { store, api } = ctx;

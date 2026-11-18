@@ -52,7 +52,7 @@ function dropSource() {
 }
 
 export default {
-  id: 'display', title: 'Ekran', short: 'Ekran', icon: 'screen', subtitle: 'Klavye ekranı: resim, GIF, saat ve tarih',
+  id: 'display', stage: 'compact', title: 'Ekran', short: 'Ekran', icon: 'screen', subtitle: 'Klavye ekranı: resim, GIF, saat ve tarih',
 
   async mount(root, ctx) {
     const { store, api } = ctx;

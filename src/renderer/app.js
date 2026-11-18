@@ -119,6 +119,7 @@ async function showPage(id) {
   ctx.kb.setLegends(null);
   ctx.kb.setMode('view');
   $$('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.page === page.id));
+  $('#stage').dataset.size = page.stage || 'full';
   $('#pageTitle').textContent = page.title;
   $('#pageSub').textContent = page.subtitle || '';
   const root = $('#page');
