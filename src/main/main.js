@@ -42,7 +42,7 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   const capIdx = process.argv.indexOf('--capture');
-  if (!app.isPackaged && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
+  if ((!app.isPackaged || process.env.RETROKEY_DEV_CAPTURE === '1') && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
   win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
   // Dış bağlantılar sistem tarayıcısında açılsın, uygulama içinde gezinme olmasın
   win.webContents.setWindowOpenHandler(({ url }) => {
