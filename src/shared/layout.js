@@ -7,7 +7,7 @@
 
 /** @typedef {{id:string,label:string,sub?:string,x:number,y:number,w:number,h?:number,code:string,kind:'alpha'|'mod'|'accent',tone?:string}} KeyDef */
 
-// Boşluk: ['_', '', genişlik]. tone: tuşun renk rolü (esc, enter, hot, nav, arrow); her tema kendi rengini verir.
+// Boşluk: ['_', '', genişlik]. tone: tuşun renk rolü (esc, enter, hot, nav, arrow, bslash); her tema kendi rengini verir.
 const GAP = (w) => ['_', '', w];
 const rows = [
   // [id, label, width, code, kind, sub, tone]
@@ -30,7 +30,7 @@ const rows = [
     ['r', 'R', 1, 'KeyR', 'alpha'], ['t', 'T', 1, 'KeyT', 'alpha'], ['y', 'Y', 1, 'KeyY', 'alpha'],
     ['u', 'U', 1, 'KeyU', 'alpha'], ['i', 'I', 1, 'KeyI', 'alpha'], ['o', 'O', 1, 'KeyO', 'alpha'],
     ['p', 'P', 1, 'KeyP', 'alpha'], ['lbr', '[', 1, 'BracketLeft', 'alpha', '{'],
-    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|', 'hot'],
+    ['rbr', ']', 1, 'BracketRight', 'alpha', '}'], ['bslash', '\\', 1.5, 'Backslash', 'mod', '|', 'bslash'],
     GAP(0.25),
     ['del', 'Delete', 1, 'Delete', 'mod', '', 'nav'],
     ['pgdn', 'PgDn', 1, 'PageDown', 'mod', '', 'nav'],
@@ -81,9 +81,14 @@ rows.forEach((row, y) => {
   }
 });
 
+// Ok tuşları gerçek klavyede ana bloğa göre biraz aşağıda durur (yalnızca çizim; satır bilgisi değişmez)
+for (const k of KEYS) if (['up', 'left', 'down', 'right'].includes(k.id)) k.dy = 0.25;
+
 export const KEY_COUNT = KEYS.length; // 68
 export const LAYOUT_WIDTH = Math.max(...KEYS.map((k) => k.x + k.w)); // 17.25u
 export const LAYOUT_HEIGHT = rows.length; // 5u
+/** Çizim yüksekliği (aşağı kaydırılmış ok tuşları dahil). */
+export const DRAW_HEIGHT = Math.max(...KEYS.map((k) => k.y + (k.dy || 0) + 1)); // 5.25u
 export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));
 

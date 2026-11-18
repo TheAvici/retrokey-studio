@@ -75,3 +75,4 @@
 - [x] 6. Sürüm 0.2.0; "Yenilikler" penceresi (yeni sürümde bir kez kendiliğinden, sonra sol alttaki sürüm numarası ya da Ayar → Hakkında); Hakkında'daki güvenli mod metni güncellendi
 - [x] Tema adları resmi sürümlere göre: Retro (krem), Back in the Game (mor), ve Gece hâlleri
 - [x] İkinci kılavuz (VGN): Fn+Boşluk renk, pil süresi, hızlı şarj uyarısı → ARASTIRMA.md
+- [x] Klavye modeli fotoğraflarla birebir: tuş grupları arasında kasa rengi, küçük çerçeveli ekran, aşağı kaydırılmış ok tuşları, Back in the Game space şeritleri, sol yandaki mod anahtarı, Retro'da beyaz \ tuşu; ekran Durum modu gerçek ana ekrana benzer ve yeni profillerde varsayılan

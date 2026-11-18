@@ -13,7 +13,7 @@ export const CHANGELOG = [
       'Üst çubukta gerçek klavye: bağlantı modu ve pil (tıklayınca okunur).',
       'Klavyeye yazma planı: profil yazılsaydı klavyede neyin değişeceği ve gönderilecek paketler gösterilir. Yazma şimdilik kilitli.',
       'Tuş atamalarında X68 kodu görünür; Fn katmanı X68\'e göre (F1–F12, Win kilidi, ışık tuşları).',
-      'Ekran 160×96 (gerçek boyut); durum ekranında Caps ve Win kilidi göstergesi.',
+      'Ekran 160×96 (gerçek boyut), Enter'ın sağında; Durum ekranı gerçek ana ekrana benziyor (bağlantı, pil, saat, tarih, Caps, Win kilidi).',
       'Sistem tepsisi: pencere kapatılınca tepside çalışmaya devam eder.',
     ],
   },

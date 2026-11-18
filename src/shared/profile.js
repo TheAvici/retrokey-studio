@@ -32,7 +32,7 @@ export function defaultProfile(name = 'Varsayılan') {
     },
     keymap: defaultKeymap(),
     macros: [],
-    display: { mode: 'clock', clock24h: true, brightness: 80, imageName: null, frames: [], fit: 'cover' },
+    display: { mode: 'status', clock24h: true, brightness: 80, imageName: null, frames: [], fit: 'cover' },
     settings: { pollingRate: 1000, sleepMinutes: 5, debounceMs: 5, winLock: false, nkro: true },
   };
 }

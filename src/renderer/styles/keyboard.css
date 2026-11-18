@@ -32,8 +32,9 @@
   display: grid; place-items: center; pointer-events: none;
 }
 .kb-bezel {
-  display: block; height: 88%; aspect-ratio: 5 / 3; padding: 3px; border-radius: 4px;
-  background: #1a1a18; border: 1.5px solid #000; box-shadow: 0 0 0 2px var(--kb-case-2), 0 2px 4px #0006;
+  display: block; height: 74%; aspect-ratio: 5 / 3; padding: calc(var(--u) * 0.035); border-radius: 3px;
+  background: #050505; border: calc(var(--u) * 0.045) solid var(--kb-screen-frame);
+  box-shadow: inset 0 0 0 1px #000, 0 1px 2px #0005;
 }
 .kb-screen canvas { width: 100%; height: 100%; display: block; border-radius: 2px; image-rendering: pixelated; background: #0b0d0c; }
 
@@ -42,8 +43,7 @@
   width: calc(var(--cols) * var(--u));
   height: calc(var(--rows) * var(--u));
   padding: 0; border-radius: 6px;
-  background: var(--kb-plate);
-  box-shadow: inset 0 0 0 3px var(--kb-plate-edge), 0 0 0 2px var(--line);
+  background: transparent; /* gerçekteki gibi: tuş grupları arasında kasa görünür */
 }
 
 .key {
@@ -93,6 +93,7 @@
 .tone-hot { --cap-top: var(--cap-hot-top); --cap-side: var(--cap-hot-side); --cap-ink: var(--cap-hot-ink); }
 .tone-nav { --cap-top: var(--cap-nav-top); --cap-side: var(--cap-nav-side); --cap-ink: var(--cap-nav-ink); }
 .tone-arrow { --cap-top: var(--cap-arrow-top); --cap-side: var(--cap-arrow-side); --cap-ink: var(--cap-arrow-ink); }
+.tone-bslash { --cap-top: var(--cap-bslash-top); --cap-side: var(--cap-bslash-side); --cap-ink: var(--cap-bslash-ink); }
 
 .legend { position: absolute; left: 15%; top: 9%; right: 13%; bottom: 25%; z-index: 1; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; pointer-events: none; }
 .legend .main { font-family: var(--font-ui); font-weight: 600; font-size: calc(var(--u) * 0.24); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -109,3 +110,17 @@
 .kb[data-mode='paint'] .key { cursor: crosshair; }
 .kb[data-mode='view'] .key { cursor: default; }
 .kb[data-mode='view'] .key:hover .cap { transform: none; }
+
+/* Back in the Game: space tuşunun solundaki renkli piksel şeritler */
+:root[data-theme^='arcade'] .key[data-id='space'] .cap::before {
+  background:
+    linear-gradient(90deg,
+      var(--cap-mod-top) 0 4%, #f7e463 4% 7.5%, var(--cap-hot-top) 7.5% 11%, #9d8ee6 11% 14.5%, transparent 14.5%),
+    repeating-linear-gradient(0deg, #ffffff18 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, color-mix(in srgb, var(--cap-top) 86%, #fff) 0%, var(--cap-top) 55%, color-mix(in srgb, var(--cap-top) 94%, #000) 100%);
+}
+/* Kasanın sol yanındaki bağlantı anahtarı (2.4G / kablo / BT) */
+.kb::before {
+  content: ''; position: absolute; left: -5px; top: 30%; width: 6px; height: 16%;
+  border-radius: 3px 0 0 3px; background: var(--kb-switch); border: 1.5px solid var(--line); border-right: 0;
+}

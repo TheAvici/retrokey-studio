@@ -1,5 +1,5 @@
 // Ekrandaki klavye modeli: tıklanabilir tuşlar, LED renkleri, etiketler, ekran modülü.
-import { KEYS, LAYOUT_WIDTH, LAYOUT_HEIGHT, SCREEN_SLOT } from '../../shared/layout.js';
+import { KEYS, LAYOUT_WIDTH, DRAW_HEIGHT, SCREEN_SLOT } from '../../shared/layout.js';
 
 export class KeyboardView {
   /**
@@ -19,7 +19,7 @@ export class KeyboardView {
     const kb = document.createElement('div');
     kb.className = 'kb';
     kb.style.setProperty('--cols', LAYOUT_WIDTH);
-    kb.style.setProperty('--rows', LAYOUT_HEIGHT);
+    kb.style.setProperty('--rows', DRAW_HEIGHT);
     kb.innerHTML = `
       <div class="kb-top">
         <div class="kb-leds" aria-label="Durum ışıkları">
@@ -37,7 +37,7 @@ export class KeyboardView {
       el.className = `key k-${k.kind}${k.tone ? ` tone-${k.tone}` : ''}`;
       el.dataset.id = k.id;
       el.style.setProperty('--x', k.x);
-      el.style.setProperty('--y', k.y);
+      el.style.setProperty('--y', k.y + (k.dy || 0));
       el.style.setProperty('--w', k.w);
       el.setAttribute('aria-label', k.label || 'Boşluk');
       el.innerHTML = `<span class="cap"><span class="legend"><span class="main"></span><span class="sub"></span></span><span class="tag"></span></span>`;

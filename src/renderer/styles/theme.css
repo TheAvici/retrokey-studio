@@ -90,6 +90,8 @@
   --cap-hot-top: #d6caaf; --cap-hot-side: #b4a687; --cap-hot-ink: #2f2d29;
   --cap-nav-top: #d6caaf; --cap-nav-side: #b4a687; --cap-nav-ink: #2f2d29;
   --cap-arrow-top: #ee9a97; --cap-arrow-side: #cc7572; --cap-arrow-ink: #2f2d29;
+  --cap-bslash-top: var(--cap-alpha-top); --cap-bslash-side: var(--cap-alpha-side); --cap-bslash-ink: var(--cap-alpha-ink);
+  --kb-screen-frame: #d8d4c8; --kb-switch: #d6caaf;
 
   --font-ui: 'Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Plex Mono', Consolas, monospace;
@@ -163,6 +165,8 @@
   --cap-enter-top: #f7e463; --cap-enter-side: #d9c23c; --cap-enter-ink: #2a1b55;
   --cap-nav-top: #5d7fd6; --cap-nav-side: #4361b4; --cap-nav-ink: #ffffff;
   --cap-arrow-top: #aaf6f4; --cap-arrow-side: #7fd6d6; --cap-arrow-ink: #2a1b55;
+  --cap-bslash-top: #ff86b5; --cap-bslash-side: #e0598f; --cap-bslash-ink: #2a1b55;
+  --kb-screen-frame: #e4f7f8; --kb-switch: #6f9fe6;
 }
 
 /* Varyasyon: aynı renklerin gece hâli (koyu mor zemin, nane seçili öğe, pembe vurgu) */
@@ -198,6 +202,8 @@
   --cap-enter-top: #f2d54a; --cap-enter-side: #c9ac2a; --cap-enter-ink: #1d1438;
   --cap-nav-top: #4d6fd0; --cap-nav-side: #3654aa; --cap-nav-ink: #ffffff;
   --cap-arrow-top: #6fe3e0; --cap-arrow-side: #48b9b8; --cap-arrow-ink: #1d1438;
+  --cap-bslash-top: #ff6fae; --cap-bslash-side: #cf4884; --cap-bslash-ink: #ffffff;
+  --kb-screen-frame: #5a4a94; --kb-switch: #4d6fd0;
 }
 
 * { box-sizing: border-box; }
