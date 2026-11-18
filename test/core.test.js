@@ -153,3 +153,11 @@ test('profil: eski efekt kimlikleri X68 modlarına çevrilir', () => {
   assert.equal(normalizeProfile({ lighting: { effect: 'fire' } }).profile.lighting.effect, 'darkwave');
   assert.equal(normalizeProfile({ lighting: { effect: 'wave', multicolor: true } }).profile.lighting.multicolor, false);
 });
+
+test('yenilikler listesi yüklenir ve sürüm package.json ile aynı', async () => {
+  const { CHANGELOG, LATEST_VERSION } = await import('../src/shared/changelog.js');
+  const { readFile } = await import('node:fs/promises');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(LATEST_VERSION, pkg.version);
+  assert.ok(CHANGELOG.every((v) => v.items.length && v.items.every((t) => typeof t === 'string')));
+});
