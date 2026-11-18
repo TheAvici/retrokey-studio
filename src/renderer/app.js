@@ -7,7 +7,7 @@ import { $, $$, h, esc, icon, call, toast, confirmBox } from './components/ui.js
 import { store, initStore, rescan, readRealBattery } from './lib/store.js';
 import { PAGES } from './pages/index.js';
 import { applyTheme } from './lib/theme.js';
-import { showWhatsNew } from './components/whatsNew.js';
+import { showWhatsNew, showWelcome } from './components/whatsNew.js';
 
 const api = window.vgn;
 
@@ -194,7 +194,12 @@ function startLoop() {
   let capsOn = false;
   const t0 = performance.now();
   let lastScreen = 0;
+  let lastLed = 0;
   const frame = (now) => {
+    requestAnimationFrame(frame);
+    // Pencere gizliyken (tepside) çizim yok; görünürken ışık önizlemesi ~30 kare/sn
+    if (document.hidden || now - lastLed < 32) return;
+    lastLed = now;
     const t = (now - t0) / 1000;
     ctx.presses = ctx.presses.filter((p) => t - p.time < 4);
     const colors = ctx.ledOverride ? ctx.ledOverride(t) : computeFrame(store.profile.lighting, KEYS, store.appSettings.animations ? t : 0, ctx.presses);
@@ -204,7 +209,6 @@ function startLoop() {
       screen.resize(store.appSettings.displayWidth, store.appSettings.displayHeight);
       screen.draw(store.profile.display, { ...store.device, caps: capsOn, winLock: store.profile.settings.winLock }, now);
     }
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   // Fiziksel klavyedeki basışlar önizlemeye yansır (yalnızca bu pencere odaktayken, tarayıcı olaylarıyla)
@@ -241,10 +245,13 @@ async function main() {
     ver.title = 'Yenilikler';
     ver.addEventListener('click', () => showWhatsNew());
     // Yeni sürüm ilk kez açıldıysa yenilikleri bir kez göster
+    // İlk açılışta hoş geldin, sonraki sürümlerde bir kez "Yenilikler"
     if (!info.capture && store.appSettings.lastSeenVersion !== info.version) {
+      const first = !store.appSettings.welcomed && !store.appSettings.lastSeenVersion; // daha önce hiç açılmamış
       store.appSettings.lastSeenVersion = info.version;
-      call(api.app.setSettings({ lastSeenVersion: info.version }), { quiet: true }).catch(() => {});
-      if (!api.__shim) setTimeout(() => showWhatsNew(), 600);
+      store.appSettings.welcomed = true;
+      call(api.app.setSettings({ lastSeenVersion: info.version, welcomed: true }), { quiet: true }).catch(() => {});
+      if (!api.__shim) setTimeout(() => (first ? showWelcome() : showWhatsNew()), 600);
     }
   }
   let last = 'lighting';

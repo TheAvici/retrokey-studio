@@ -77,3 +77,11 @@
 - [x] İkinci kılavuz (VGN): Fn+Boşluk renk, pil süresi, hızlı şarj uyarısı → ARASTIRMA.md
 - [x] Klavye modeli fotoğraflarla birebir: tuş grupları arasında kasa rengi, küçük çerçeveli ekran, aşağı kaydırılmış ok tuşları, Back in the Game space şeritleri, sol yandaki mod anahtarı, Retro'da beyaz \ tuşu; ekran Durum modu gerçek ana ekrana benzer ve yeni profillerde varsayılan
 - [x] Tuş görünümü: sağ 4 tuşta özgün simgeler (Back in the Game: küp, sayfa, çöp kutusu, not), daha derin 3B tuş başlıkları, sade space, yazı boyutları tuş genişliğine göre
+
+## Faz 6 — 0.3.0 (2026-11-18)
+- [x] 0.2.0 yedeği: git etiketi v0.2.0, surum-yedekleri/v0.2.0 (kaynak zip + iki .exe)
+- [x] Tüm sayfalar en küçük pencerede (1180×760) kontrol edildi; --capture için --size seçeneği
+- [x] Klavyeden okunan ayarlarla tek tıkla yeni profil
+- [x] Makrolar → X68 makro bloğu (x68Macros.js, saf); Makrolar sayfasında bellek kullanımı ve desteklenmeyen adım uyarısı; tuşa atamada tekrar baytı
+- [x] İlk açılışta hoş geldin penceresi; ışık önizlemesi ~30 kare/sn, pencere gizliyken çizim yok
+- [x] Sürüm 0.3.0 ve Yenilikler

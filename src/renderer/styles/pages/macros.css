@@ -131,3 +131,11 @@
 .mc-listen:focus .mc-listen-led { background: var(--orange); animation: mc-blink 1s steps(2, start) infinite; }
 .mc-listen.hit .mc-listen-led { animation: none; background: var(--green); }
 .mc-radio { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+
+/* X68 makro belleği özeti */
+.pg-macros .mc-x68 { margin-top: 12px; padding: 10px 12px; border: 2px dashed var(--line-soft); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.pg-macros .mc-x68-head { display: flex; justify-content: space-between; gap: 8px; }
+.pg-macros .mc-x68-bar { height: 8px; border: 2px solid var(--line); border-radius: 4px; background: var(--track); overflow: hidden; }
+.pg-macros .mc-x68-bar i { display: block; height: 100%; background: var(--teal); }
+.pg-macros .mc-x68-bar.over i { background: var(--red); }
+.pg-macros .mc-x68-warn { color: var(--danger-text); }

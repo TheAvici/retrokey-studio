@@ -2,6 +2,7 @@
 import { KEYS, KEY_BY_ID, KEY_BY_CODE } from '../../shared/layout.js';
 import { ACTIONS, ACTION_GROUPS, ACTION_BY_CODE, actionLabel, macroAction } from '../../shared/keycodes.js';
 import { defaultKeymap, macroDuration, MAX_MACROS, MAX_MACRO_STEPS } from '../../shared/profile.js';
+import { encodeMacros } from '../../device/protocol/x68Macros.js';
 import {
   createRecorder, eventCodeToAction, mergeDelays, analyzeSteps, textToSteps,
   clearMacroRefs, macroRefs, newMacroId, uniqueName, stepTimeline, MAX_DELAY_MS,
@@ -80,6 +81,7 @@ export default {
         <button class="btn primary mc-new" style="width:100%">${icon('plus')}<span>Yeni makro</span></button>
         <div class="mc-list"></div>
         <p class="hint">Makrolar profille birlikte saklanır. Bir makroyu kullanmak için bir tuşa atayın.</p>
+        <div class="mc-x68" aria-live="polite"></div>
       </section>
       <section class="card mc-col-edit"><div class="mc-editor"></div></section>
     </div>`;
@@ -95,7 +97,25 @@ export default {
     };
 
     // ---------- liste ----------
+    /** X68 belleği özeti: tüm makroların bayt boyutu ve seçili makronun olay sayısı. */
+    function renderX68() {
+      const box = $('.mc-x68', root);
+      if (!box) return;
+      let r;
+      try { r = encodeMacros(macros()); } catch (e) { box.innerHTML = `<span class="mc-x68-warn">X68 biçimine çevrilemedi: ${esc(e.message)}</span>`; return; }
+      const pct = Math.min(100, Math.round((r.bytes / r.capacity) * 100));
+      const m = cur();
+      const pm = m && r.perMacro[m.id];
+      box.innerHTML = `
+        <div class="mc-x68-head"><b>X68 makro belleği</b><span class="mono">${r.bytes} / ${r.capacity} bayt</span></div>
+        <div class="mc-x68-bar ${r.fits ? '' : 'over'}"><i style="width:${pct}%"></i></div>
+        ${pm ? `<div class="muted">Seçili makro: ${pm.events} olay · ${pm.bytes} bayt</div>` : ''}
+        ${pm?.skipped.length ? `<div class="mc-x68-warn">X68 makrosunda karşılığı olmayan adımlar atlanır: ${esc(pm.skipped.map((c) => codeLabel(c)).join(', '))}</div>` : ''}
+        <div class="muted">Bellek sınırı tahmin; makrolar klavyeye henüz yazılmıyor.</div>`;
+    }
+
     function renderList() {
+      renderX68();
       const list = macros();
       const refsAll = store.profile.keymap;
       $('.mc-count', root).textContent = `${list.length}/${MAX_MACROS}`;

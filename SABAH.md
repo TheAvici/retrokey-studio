@@ -1,5 +1,12 @@
 # Günaydın! Gece neler oldu?
 
+## 0.3.0 (18.11.2026)
+- **Yedek:** 0.2.0 `surum-yedekleri/v0.2.0/` klasöründe (kurulum + taşınabilir .exe + kaynak zip); git'te `v0.2.0` etiketi.
+- Klavye görünümü fotoğraflara birebir (simgeli sağ 4 tuş, şeritli space, derin tuşlar, düzgün yazı boyutları).
+- Cihaz → Klavyeden oku → **Yeni profil olarak kaydet**.
+- Makrolar sayfasında **X68 makro belleği** kullanımı; klavyede karşılığı olmayan adımlar (medya tuşları) için uyarı.
+- İlk açılışta hoş geldin penceresi; pencere gizliyken önizleme durur (daha az işlemci).
+
 ## En son (18.11.2026, sen okuldayken)
 - **Sürüm 0.2.0** ve uygulama içinde **"Yenilikler"** penceresi (yeni sürüm ilk açılınca bir kez çıkar; sol alttaki
   sürüm numarasına ya da Ayar → Hakkında → Yenilikler'e tıklayarak tekrar açılır).

@@ -2,7 +2,8 @@
 // HID tanımlayıcısı okuma ve cihaz komut günlüğü.
 import { setReal } from '../lib/store.js';
 import { $, h, esc, icon, call, toast, modal, segmented } from '../components/ui.js';
-import { hex, hexDump, shortenPath, formatTime } from '../lib/pageHelpers.js';
+import { hex, hexDump, shortenPath, formatTime, uniqueName } from '../lib/pageHelpers.js';
+import { defaultProfile } from '../../shared/profile.js';
 import { EFFECT_BY_ID, EFFECT_BY_MODE } from '../../shared/effects.js';
 import { applyProfile, diffBlocks, planBlockWrite, describePackets } from '../../device/protocol/x68Write.js';
 
@@ -251,8 +252,11 @@ export default {
           </dl>
           <div class="params-side">
             <pre class="desc-pre hex">${esc(hexDump(bytes))}</pre>
-            <button class="btn" data-act="applyParams">${icon('check')}<span>Profile aktar</span></button>
-            <p class="hint">Okunan efekt, parlaklık, hız ve ayarları açık profile kopyalar. Klavyeye bir şey yazılmaz.</p>
+            <div class="row">
+              <button class="btn" data-act="applyParams">${icon('check')}<span>Açık profile aktar</span></button>
+              <button class="btn" data-act="newFromParams">${icon('plus')}<span>Yeni profil olarak kaydet</span></button>
+            </div>
+            <p class="hint">"Açık profile aktar" okunan ışık ve ayarları şu anki profile kopyalar; "Yeni profil olarak kaydet" bunlarla yeni bir profil oluşturur. Klavyeye bir şey yazılmaz.</p>
           </div>
         </div>`;
     }
@@ -266,6 +270,22 @@ export default {
         renderParams();
         renderBaseOptions(); ref('wpBase').value = 'last'; renderPlan(); loadBackups();
         toast(`Klavye ayarları okundu: ${lastParams.decoded.modeName}${lastParams.battery ? ` · pil %${lastParams.battery.level}` : ''}`, 'ok');
+      } catch { /* bildirim call() içinde */ }
+      finally { if (alive) btn.disabled = false; }
+    }
+
+    /** Klavyedeki ayarlarla temiz, yeni bir profil oluşturup ona geçer (tuş atama ve makrolar varsayılan). */
+    async function newFromParams(btn) {
+      const patch = lastParams?.patch;
+      if (!patch) return;
+      btn.disabled = true;
+      try {
+        const d = new Date(lastParams.time);
+        const name = uniqueName(`Klavyeden ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`, store.profiles);
+        const p = defaultProfile(name);
+        Object.assign(p.lighting, patch.lighting);
+        Object.assign(p.settings, patch.settings);
+        await store.adoptProfile(p);
       } catch { /* bildirim call() içinde */ }
       finally { if (alive) btn.disabled = false; }
     }
@@ -418,6 +438,7 @@ export default {
       else if (act === 'doc') call(api.app.openExternalDocs(btn.dataset.doc)).catch(() => {});
       else if (act === 'readParams') doReadParams(btn);
       else if (act === 'applyParams') applyParams();
+      else if (act === 'newFromParams') newFromParams(btn);
       else if (act === 'wpPackets') showPackets();
     });
 

@@ -87,7 +87,7 @@ function createWindow() {
   if (process.argv.includes('--devtools')) win.webContents.openDevTools({ mode: 'detach' });
 }
 
-/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--dark | --theme <id>]). */
+/** Geliştirme: her sayfanın ekran görüntüsünü alıp çıkar (--capture <klasör> [--dark | --theme <id>] [--size GxY]). */
 async function capturePages(dir) {
   try { await capturePagesInner(dir); } catch (e) { console.error(e); } finally { app.quit(); }
 }
@@ -95,6 +95,9 @@ async function capturePagesInner(dir) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await fs.mkdir(dir, { recursive: true });
   await wait(1500);
+  const sizeIdx = process.argv.indexOf('--size');
+  const sz = sizeIdx > 0 ? /^(\d{3,4})x(\d{3,4})$/.exec(process.argv[sizeIdx + 1] || '') : null;
+  if (sz) { win.setContentSize(+sz[1], +sz[2]); await wait(400); }
   const themeIdx = process.argv.indexOf('--theme');
   const theme = process.argv.includes('--dark') ? 'dark' : (THEME_IDS.includes(process.argv[themeIdx + 1]) && themeIdx > 0 ? process.argv[themeIdx + 1] : null);
   if (theme) await win.webContents.executeJavaScript(`document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.dataset.tone=${JSON.stringify(theme.endsWith('dark') || theme.endsWith('night') ? 'dark' : 'light')}`);
@@ -139,6 +142,7 @@ function wire() {
     if (THEME_IDS.includes(patch?.theme)) next.theme = patch.theme;
     if (typeof patch?.closeToTray === 'boolean') next.closeToTray = patch.closeToTray;
     if (typeof patch?.autoBattery === 'boolean') next.autoBattery = patch.autoBattery;
+    if (typeof patch?.welcomed === 'boolean') next.welcomed = patch.welcomed;
     if (typeof patch?.lastSeenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.lastSeenVersion)) next.lastSeenVersion = patch.lastSeenVersion;
     if (typeof patch?.launchAtLogin === 'boolean') {
       next.launchAtLogin = patch.launchAtLogin;

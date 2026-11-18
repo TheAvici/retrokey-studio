@@ -19,6 +19,7 @@
 import { buildPacket, wrapSession } from './evision.js';
 import { ACTION_BY_CODE, isMacroAction } from '../../shared/keycodes.js';
 import { KEYS } from '../../shared/layout.js';
+import { macroRepeatByte } from './x68Macros.js';
 
 export const KEY_CMD = Object.freeze({ READ: 0x08, WRITE: 0x09, FN_READ: 0x26, FN_WRITE: 0x27 });
 export const KEY_SLOTS = 128;
@@ -53,7 +54,7 @@ export function encodeAction(code, macros = []) {
   if (Object.hasOwn(CONSUMER, code)) { const u = CONSUMER[code]; return [TYPE.CONSUMER, u & 0xff, u >> 8]; }
   if (isMacroAction(code)) {
     const idx = macros.findIndex((m) => m.id === code.slice(6));
-    return idx < 0 ? null : [TYPE.MACRO, idx, 0];
+    return idx < 0 ? null : [TYPE.MACRO, idx, macroRepeatByte(macros[idx])];
   }
   const a = ACTION_BY_CODE[code];
   if (a?.usage != null) return [TYPE.KEY, 0, a.usage];

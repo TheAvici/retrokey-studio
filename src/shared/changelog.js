@@ -2,6 +2,20 @@
 
 export const CHANGELOG = [
   {
+    version: '0.3.0',
+    date: '18.11.2026',
+    title: 'Fotoğraftaki X68',
+    items: [
+      'Klavye modeli fotoğraflara birebir: tuş grupları arasında kasa rengi, Enter yanında çerçeveli ekran, biraz aşağıda ok tuşları.',
+      'Back in the Game temasında sağ üst 4 tuşta simgeler ve space tuşunda renkli şeritler; Retro temada beyaz \\ tuşu.',
+      'Daha yüksek, gölgeli tuş başlıkları; tuş yazıları tuş genişliğine göre boyutlanıyor.',
+      'Ekranın Durum modu gerçek ana ekrana benziyor ve yeni profillerde varsayılan.',
+      'Cihaz → Klavyeden oku: okunan ayarlar tek tıkla yeni profil olarak kaydedilebiliyor.',
+      "Makrolar sayfasında X68 makro belleği kullanımı ve X68'de karşılığı olmayan adımlar için uyarı.",
+      'İlk açılışta kısa bir hoş geldin penceresi; pencere gizliyken önizleme durur, işlemci daha az yorulur.',
+    ],
+  },
+  {
     version: '0.2.0',
     date: '18.11.2026',
     title: 'Gerçek X68 ile tanışma',

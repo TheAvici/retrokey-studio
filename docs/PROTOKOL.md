@@ -421,3 +421,10 @@ Değiştirici bitleri: Sol Ctrl 01, Sol Shift 02, Sol Alt 04, Sol Win 08, Sağ C
 - Fare tuşlarının ve klavye işlevlerinin (parlaklık, efekt) kodları bulunamadı.
 
 Kodda: `src/device/protocol/x68Keymap.js` (saf; G/Ç yok). Okuma `08` bile henüz onaylı değil; okuyucunun izin listesi reddeder.
+
+## 15. Makro bloğu (VGN HUB ile aynı biçim) — X68'de DENENMEDİ
+
+`src/device/protocol/x68Macros.js` (saf): `[AA 55][toplam][adet][10 bayt 0][adresler]`, her makro `[olay sayısı][0]` +
+olaylar `gecikme u16, tür|0x80 (basış), kod` (tür 10 klavye/HID kodu, tür 1 fare/düğme biti). Yazma `15` ile 56'lık
+parçalar (oturum içinde). Tuşa atama `70 sıra tekrar` (tekrar: 0 bir kez, 1–254 sayı, 255 basılı tut/aç-kapa — tahmin).
+Bilinmeyen: gecikmenin olaydan önce mi sonra mı beklendiği, bellek boyutu (aynı ailede 6144 bayt).
