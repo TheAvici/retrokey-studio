@@ -90,3 +90,5 @@
 - [x] Fn testleri gerçek klavyede (PROTOKOL §16)
 - [x] İLK YAZMA TESTİ (onaylı, kablolu): okunan blok değiştirmeden geri yazıldı, geri okuma birebir aynı (PROTOKOL §18)
 - [ ] Renk değiştirip geri alma testi (ayrı onay)
+- [x] Renk değiştirme testi (sabit kırmızı, kullanıcı gördü) ve geri yükleme
+- [x] 0.5.0: Uygulamada "Klavyeye yaz" (Işık sayfası + Cihaz sayfası), yalnızca kablolu, yedek + doğrulama; yedekten geri yükleme

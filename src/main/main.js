@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DeviceManager } from '../device/deviceManager.js';
-import { readDescriptor, readParams, readBattery } from '../device/realDevice.js';
+import { readDescriptor, readParams, readBattery, writeSettings } from '../device/realDevice.js';
 import { ProfileStore } from './profileStore.js';
 import { createTray } from './tray.js';
 import { serializeProfile, parseProfile, normalizeProfile } from '../shared/profile.js';
@@ -200,6 +200,37 @@ function wire() {
   });
   handle('device:readBattery', () => readBattery({ log: (e) => send('device:log', { time: Date.now(), real: true, ...e, text: `[X68] ${e.text}` }) }));
   // Kayıtlı ayar bloğu yedekleri (yalnızca dosya okuma; klavyeye bir şey gönderilmez)
+  // ---- Klavyeye YAZMA: yalnızca ayar bloğu, yalnızca kablolu, önce yedek, sonra doğrulama ----
+  const realLog = (e) => send('device:log', { time: Date.now(), real: true, ...e, text: `[X68] ${e.text}` });
+  const saveBlockBackup = async (bytes, note) => {
+    const dir = path.join(app.getPath('userData'), 'yedekler');
+    await fs.mkdir(dir, { recursive: true });
+    const created = new Date().toISOString();
+    await fs.writeFile(path.join(dir, `x68-ayar-blogu-${created.replace(/[:.]/g, '-')}.json`), JSON.stringify({
+      product: 'SUBOR X68', created, mode: 'kablolu', note, parametersHex: Buffer.from(bytes).toString('hex'),
+    }, null, 2) + '\n');
+  };
+  handle('device:writeSettings', async (part) => {
+    if (!part || typeof part !== 'object') throw new Error('Geçersiz istek');
+    const { profile } = normalizeProfile({ lighting: part.lighting, settings: part.settings });
+    return writeSettings({ lighting: part.lighting ? profile.lighting : undefined, settings: part.settings ? profile.settings : undefined },
+      { log: realLog, onBackup: (b) => saveBlockBackup(b, 'yazma öncesi') });
+  });
+  handle('device:restoreBackup', async (file) => {
+    if (typeof file !== 'string' || !/^x68-ayar-blogu-[\w.-]+\.json$/i.test(file)) throw new Error('Geçersiz yedek adı');
+    const dirs = [path.join(app.getPath('userData'), 'yedekler')];
+    if (!app.isPackaged) dirs.push(path.join(ROOT, 'docs', 'yedekler'));
+    for (const dir of dirs) {
+      const fp = path.join(dir, file);
+      let j;
+      try { if ((await fs.stat(fp)).size > 64 * 1024) continue; j = JSON.parse(await fs.readFile(fp, 'utf8')); } catch { continue; }
+      if (typeof j.parametersHex !== 'string' || !/^[0-9a-f]{128}$/i.test(j.parametersHex)) throw new Error('Yedek bozuk');
+      const upto = j.mode === 'kablolu' ? 64 : 32; // 2.4G yedeklerinde yalnızca ışık/ayar alanları güvenilir
+      return writeSettings({ block: Buffer.from(j.parametersHex, 'hex'), upto },
+        { log: realLog, onBackup: (b) => saveBlockBackup(b, `geri yükleme öncesi (${file})`) });
+    }
+    throw new Error('Yedek bulunamadı');
+  });
   handle('device:listBackups', async () => {
     const dirs = [path.join(app.getPath('userData'), 'yedekler')];
     if (!app.isPackaged) dirs.push(path.join(ROOT, 'docs', 'yedekler'));

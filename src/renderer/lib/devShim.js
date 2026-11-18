@@ -34,9 +34,11 @@ window.vgn = {
     factoryReset: () => { state = defaultProfile('Klavye belleği'); record('Fabrika ayarı'); return ok(); },
     log: () => ok(log.slice(-200)),
     scan: () => ok(location.search.includes('x68')
-      ? { hidAvailable: true, error: null, found: true, modes: ['2.4g'], interfaces: [], totalHidDevices: 1 }
+      ? { hidAvailable: true, error: null, found: true, modes: location.search.includes('usb') ? ['usb', '2.4g'] : ['2.4g'], interfaces: [], totalHidDevices: 1 }
       : { hidAvailable: false, error: 'Tarayıcı modu', found: false, modes: [], interfaces: [], totalHidDevices: 0 }),
     readDescriptor: () => fail('Tarayıcı modunda kullanılamaz'),
+    writeSettings: () => ok({ changed: true, verified: true, diff: [{ offset: 6 }] }),
+    restoreBackup: () => ok({ changed: true, verified: true, diff: [{ offset: 6 }] }),
     readBattery: () => ok({ level: 100, flag: 1, mode: 'kablolu', time: Date.now() }),
     listBackups: () => ok([{ file: 'x68-ayar-blogu-ornek.json', created: '2026-11-18T03:23:48.059Z', mode: 'kablolu', hex: '0001040200ffffffff0000000000000000000000ff00000000000000000000000000001605000318110064000000000000000000000000000000000000000000' }]),
     readParams: () => ok({

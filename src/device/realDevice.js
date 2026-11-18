@@ -1,11 +1,13 @@
 // GERÇEK cihaz sürücüsü — SALT OKUNUR.
 // İzin verilenler: cihaz listeleme, HID report descriptor okuma ve (kullanıcı onayıyla,
-// 2026-11-18) x68Reader.js üzerinden yalnızca `05` ayar bloğu okuma paketleri.
+// 2026-11-18/19) x68Reader.js üzerinden 05/1A/08 okumaları ve x68Writer.js üzerinden yalnızca
+// ayar bloğu yazma (kablolu, doğrulamalı). Aşağıdaki apply* yöntemleri kilitli kalır.
 // YASAK: ayar yazma, sendFeatureReport(), getFeatureReport(), firmware/flash. Hepsi kilitli.
 import { createRequire } from 'node:module';
 import { Device, WriteBlockedError, CAPABILITIES } from './deviceApi.js';
 import { readWindowsHidCaps, describeCaps } from './winHidCaps.js';
 import { readX68Params, readX68Battery } from './x68Reader.js';
+import { writeX68Settings } from './x68Writer.js';
 
 export const X68_VID = 0x320f;
 export const X68_PIDS = { 0x5055: 'usb', 0x5088: '2.4g' };
@@ -65,6 +67,13 @@ export async function readBattery(opts) {
   const HID = loadHid();
   if (!HID) throw new Error('node-hid yüklenemedi');
   return readX68Battery(HID, opts);
+}
+
+/** Ayar bloğunu yazar (yalnızca kablolu; x68Writer.js izin listesi ve doğrulama ile). */
+export async function writeSettings(what, opts) {
+  const HID = loadHid();
+  if (!HID) throw new Error('node-hid yüklenemedi');
+  return writeX68Settings(HID, what, opts);
 }
 
 export class RealDeviceReadOnly extends Device {

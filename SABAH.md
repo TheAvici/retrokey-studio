@@ -1,3 +1,10 @@
+## 19.11.2026 — klavyeye yazma açıldı (0.5.0)
+- Senin onayınla ayar bloğu yazmaları serbest; riskli olanlar (tuş tablosu, makro, tuş tuş renk, ekran, fabrika ayarı)
+  için yine sorulacak. Firmware hiçbir zaman.
+- **Işık → "Klavyeye yaz"**: seçtiğin efekt/renk/parlaklık/hız/yön klavyeye yazılır. **Cihaz → "Klavyeye yaz"**: açık
+  profilin ışık ve klavye ayarları ya da bir yedek yazılır. Yalnızca kablo bağlıyken; her seferinde önce yedek, sonra doğrulama.
+- Denendi: sabit kırmızı (gördün), Nefes + yeşil, yedekten geri yükleme. Klavye şu an testlerden önceki hâlinde.
+
 ## 19.11.2026 — gerçek klavye testleri
 - **Fn testleri:** Fn+↑/↓ parlaklık, Fn+←/→ hız, Fn+Insert sonraki mod, Fn+Boşluk renk (gökkuşağı dahil) — ayar baytları
   okumayla doğrulandı. Fn+Delete ışıkları kapatır, Fn+Win Win'i kilitler (ikisi de ayar bloğunda iz bırakmıyor),

@@ -5,15 +5,18 @@ VGN X68 klavyesi (Windows'ta "SUBOR X68", USB VID `0x320F`, kablolu PID `0x5055`
 Electron ile yazılır, electron-builder ile `.exe` (kurulum + taşınabilir) üretilir.
 
 ## KESİN GÜVENLİK KURALLARI
-1. Klavyeye **ASLA** firmware yükleme, flash, yazma komutu, output report veya
-   feature report (set) gönderme. Gerçek cihazla yalnızca **okuma**: cihaz listeleme,
-   HID tanımlayıcısı (report descriptor) okuma ve — kullanıcı 2026-11-18'de onayladı —
-   `src/device/x68Reader.js` içindeki izin listesinden geçen `05` ayar bloğu okuma paketleri
-   ve `1A` pil sorgusu (kullanıcı onayı 2026-11-18) ve `08` temel katman tuş tablosu okuma
-   (kullanıcı onayı 2026-11-19).
-   Başka bir komut (03/07/1B/26 okumaları dahil) ve HER yazma komutu (01/02/06/09/15/27...) ayrı onay ister.
-2. Gerçek cihaz sürücüsündeki (`src/device/realDevice.js`) tüm yazma yöntemleri
-   `WriteBlockedError` fırlatır. Bu kilit kullanıcının açık onayı olmadan kaldırılmaz.
+1. Klavyeye **ASLA** firmware yükleme / firmware güncelleme / bootloader komutu gönderme.
+2. **İzinli G/Ç (kullanıcı onayları 2026-11-18/19):**
+   - Okuma: cihaz listeleme, HID tanımlayıcısı, `05` ayar bloğu, `1A` pil, `08` temel tuş tablosu
+     (`src/device/x68Reader.js` izin listesi).
+   - Yazma: **yalnızca 64 baytlık ayar bloğu** (`01` → `06` × 2 → `02`), **yalnızca kablolu bağlantıda**,
+     önce iki okuma + yedek, sonra geri okuma doğrulaması (`src/device/x68Writer.js` izin listesi).
+     Kullanıcı 2026-11-19'da "her şeye onay, en riskliler için sor" dedi: ayar bloğu yazmaları onaysız yapılabilir.
+   - **Her seferinde AYRICA SOR (riskli):** tuş tablosu yazma (`09`/`27`), makro belleği (`15`),
+     tuş tuş renk tablosu (`0B`), ekran/flash (`21`), fabrika ayarı (`0D`), 2.4G üzerinden herhangi bir yazma,
+     izin listesinde olmayan her yeni komut.
+   - Gerçek cihaz sürücüsünün (`realDevice.js`) `apply*` yöntemleri `WriteBlockedError` fırlatmaya devam eder;
+     yazma yalnızca `x68Writer.js` üzerinden ve kullanıcı tıklamasıyla yapılır.
 3. Yazma gerektiren her özellik **mock (sahte) cihaz** ile geliştirilir; denenmesi
    gereken şeyler `SABAH.md` içinde "denemek için onayın lazım" başlığına yazılır.
 4. Yönetici izni isteyen veya sistem ayarı değiştiren hiçbir şey yapılmaz.
@@ -31,7 +34,8 @@ src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edil
   deviceApi.js   Ortak arayüz + doğrulama + WriteBlockedError
   mockDevice.js  Sahte cihaz: tüm özellikler bellekte çalışır
   realDevice.js  Gerçek cihaz: SALT-OKUNUR keşif (node-hid), yazma kilitli
-  x68Reader.js   Onaylı tek G/Ç: 64 baytlık ayar bloğunu 05 ile okur (izin listeli)
+  x68Reader.js   Okuma G/Ç'si: 05 ayar bloğu, 1A pil, 08 tuş tablosu (izin listeli, ortak kilit)
+  x68Writer.js   Yazma G/Ç'si: YALNIZCA ayar bloğu (01/06/02), kablolu, yedek + geri okuma doğrulaması
   protocol/      evision.js paket kurucu (gönderilmez), x68Params.js blok çözümleyici,
                  x68Write.js ayar bloğu yazma PLANI, x68Keymap.js tuş tablosu çevirici,
                  x68Macros.js makro bloğu çevirici (hepsi saf, G/Ç yok)

@@ -108,6 +108,7 @@ export default {
           <div class="lt-readout" aria-live="polite"><span class="lt-eff"></span><span class="lt-params"></span></div>
           <div class="lt-status" role="status"><i></i><span></span></div>
           <button class="btn sm lt-fromkb" type="button" title="Gerçek klavyedeki ışık ayarını okuyup buraya alır (yalnızca okuma)">${icon('download')}<span>Klavyeden al</span></button>
+          <button class="btn sm primary lt-tokb" type="button">${icon('upload')}<span>Klavyeye yaz</span></button>
         </div>
 
         <section class="card span-7 lt-effects">
@@ -424,6 +425,7 @@ export default {
       if (what === 'lighting') { pending = true; sync(); renderStatus(); }
       else if (what === 'applying') { if (store.applying > 0) pending = false; renderStatus(); }
       else if (what === 'device') renderStatus();
+      else if (what === 'scan') renderToKb();
     });
 
     // ---------- tuş olayları (sayfa nesnesinden çağrılır) ----------
@@ -469,6 +471,25 @@ export default {
       } catch { /* bildirim call() içinde */ }
       finally { if (alive) btn.disabled = false; }
     });
+
+    // ---------- klavyeye yaz (yalnızca ışık; kablolu, yedek + doğrulama) ----------
+    const toKb = q('.lt-tokb');
+    const renderToKb = () => {
+      const w = !!store.scan?.modes?.includes('usb');
+      toKb.disabled = !w;
+      toKb.title = w ? 'Bu ışık ayarını gerçek klavyeye yazar (önce yedek alınır, sonra doğrulanır)'
+        : (store.scan?.found ? 'Klavyeye yazmak için kabloyla bağlayın (2.4G üzerinden yazma kapalı)' : 'Klavye bağlı değil');
+    };
+    toKb.addEventListener('click', async () => {
+      if (L().effect === 'custom') { toast('Tuş tuş renkler henüz klavyeye yazılamıyor; yalnızca mod seçilir', 'warn'); }
+      toKb.disabled = true;
+      try {
+        const res = await call(api.device.writeSettings({ lighting: L() }));
+        toast(res.changed ? 'Işık ayarı klavyeye yazıldı' : 'Klavyedeki ışık zaten aynı', 'ok');
+      } catch { /* bildirim call() içinde */ }
+      finally { if (alive) renderToKb(); }
+    });
+    renderToKb();
 
     // ---------- ilk çizim ----------
     renderTools();

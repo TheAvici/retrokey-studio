@@ -33,6 +33,8 @@ contextBridge.exposeInMainWorld('vgn', {
     readParams: () => invoke('device:readParams'),
     listBackups: () => invoke('device:listBackups'),
     readBattery: () => invoke('device:readBattery'),
+    writeSettings: (part) => invoke('device:writeSettings', part),
+    restoreBackup: (file) => invoke('device:restoreBackup', file),
     setMockConnection: (mode) => invoke('device:setMockConnection', mode),
     onLog: (cb) => on('device:log', cb),
     onBattery: (cb) => on('device:battery', cb),

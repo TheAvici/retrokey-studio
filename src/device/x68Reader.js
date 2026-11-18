@@ -48,6 +48,9 @@ export function findConfigInterface(devices) {
 
 const hex = (a) => Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(' ');
 let busy = false;
+/** Okuyucu ve yazıcı (x68Writer) aynı kilidi paylaşır: klavyeyle aynı anda tek işlem. */
+export function tryLockDevice() { if (busy) return false; busy = true; return true; }
+export function unlockDevice() { busy = false; }
 
 /**
  * 64 baytlık ayar bloğunu okur (iki 05 paketi: 56 + 8).

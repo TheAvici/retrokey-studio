@@ -2,6 +2,18 @@
 
 export const CHANGELOG = [
   {
+    version: '0.5.0',
+    date: '19.11.2026',
+    title: 'Klavyeye yazma',
+    items: [
+      'Işık sayfasında "Klavyeye yaz": seçtiğin mod, renk, parlaklık, hız ve yön gerçek klavyeye yazılır.',
+      'Cihaz sayfasında "Klavyeye yaz": açık profilin ışık ve klavye ayarları ya da kayıtlı bir yedek klavyeye yazılır.',
+      'Her yazmadan önce yedek alınır, sonra klavyeden geri okunup doğrulanır. Yazma yalnızca kablo bağlıyken açıktır.',
+      "Tuş tablosu klavyeden okundu: 68 tuşun yeri ve X68'in gerçek tuş kodları biliniyor.",
+      'Fn kısayolları gerçek klavyede denendi ve uygulamadaki Fn katmanı düzeltildi.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '19.11.2026',
     title: 'Sade, yeni arayüz',

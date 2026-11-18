@@ -473,3 +473,12 @@ TX 04 02 00 02 00 00 00 00 | 0…            → YANIT aynı başlık (1 ms)   B
 - 2.4G üzerinden yazma YAPILMAMALI: alıcıdan okunan blokta 0x20–0x3F gerçek değerleri vermiyor (saat/ekran alanları
   sıfır/ff geliyor); bu bloğu geri yazmak o alanları bozar. Yazma yalnızca kablolu okunan blokla yapılmalı.
 - Sıradaki (ayrı onay): yalnızca rengi değiştirip geri almak.
+
+## 19. Uygulamadan klavyeye yazma (2026-11-19, kullanıcı onayı: ayar bloğu yazmaları serbest)
+
+- `src/device/x68Writer.js`: yalnızca boş 01/02 ve blok içi 06 paketleri (izin listesi + test). Yalnızca kablolu.
+  İki okuma (aynı) → hedef blok (değişen alanlar) → yedek → 01, 06×2, 02 → geri okuma; 0x29 hariç birebir aynı olmalı.
+- Gerçek klavyede denendi: sabit kırmızı (kullanıcı ışığı kırmızı gördü), Nefes + yeşil, ardından yedekten geri yükleme —
+  hepsi doğrulandı.
+- 2.4G yedeklerinden geri yüklemede yalnızca 0x00–0x1F yazılır (alıcı 0x20–0x3F'yi doğru vermiyor).
+- Hâlâ YAZILMAYANLAR (ayrıca onay gerekir): tuş tablosu (09/27), makrolar (15), tuş tuş renkler (0B), ekran (21).

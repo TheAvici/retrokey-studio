@@ -1,7 +1,7 @@
 // Cihaz sayfası: etkin (sahte) cihaz, gerçek klavyenin salt-okunur algılanması,
 // HID tanımlayıcısı okuma ve cihaz komut günlüğü.
 import { setReal } from '../lib/store.js';
-import { $, h, esc, icon, call, toast, modal, segmented } from '../components/ui.js';
+import { $, h, esc, icon, call, toast, modal, segmented, confirmBox } from '../components/ui.js';
 import { hex, hexDump, shortenPath, formatTime, uniqueName } from '../lib/pageHelpers.js';
 import { defaultProfile } from '../../shared/profile.js';
 import { EFFECT_BY_ID, EFFECT_BY_MODE } from '../../shared/effects.js';
@@ -32,7 +32,7 @@ export default {
         </div>
 
         <div class="card span-12 wp">
-          <h2>Klavyeye yazma planı <span class="right"><span class="badge wp-lock">${icon('lock')}kilitli</span></span></h2>
+          <h2>Klavyeye yaz <span class="right"><span class="badge wp-lock" data-ref="wpState"></span></span></h2>
           <div class="wp-bar">
             <label class="wp-sel"><span class="label">Neyi yazacağız?</span><span data-ref="wpMode"></span></label>
             <label class="wp-sel"><span class="label">Klavyedeki durum (temel)</span><select class="input" data-ref="wpBase"></select></label>
@@ -40,10 +40,10 @@ export default {
           </div>
           <div data-ref="wpBody"></div>
           <div class="row wp-actions">
-            <button class="btn primary" type="button" disabled title="Kilitli: gerçek yazma için kullanıcının açık onayı gerekiyor">${icon('lock')}<span>Klavyeye yaz</span></button>
+            <button class="btn primary" type="button" data-act="wpWrite" data-ref="wpWriteBtn">${icon('upload')}<span>Klavyeye yaz</span></button>
             <button class="btn sm" type="button" data-act="wpPackets">Gönderilecek paketleri göster</button>
           </div>
-          <p class="hint" title="Bilinmeyen baytlar (saat, ekran, yan ışık) korunur. Tuş tuş renkler, tuş atamaları ve makrolar bu bloğun parçası değildir.">Yalnızca plan: değişecek baytlar gösterilir. Yazma kilitli; hiçbir paket gönderilmez.</p>
+          <p class="hint" title="Bilinmeyen baytlar (saat, ekran, yan ışık) korunur. Tuş tuş renkler, tuş atamaları ve makrolar bu bloğun parçası değildir.">Yalnızca ışık ve klavye ayarları yazılır, yalnızca kablo bağlıyken. Önce yedek alınır, sonra geri okunup doğrulanır.</p>
         </div>
 
         <div class="card span-5">
@@ -335,6 +335,7 @@ export default {
       return { base, target, diff: diffBlocks(base, target) };
     }
     function renderPlan() {
+      queueMicrotask(renderWriteState);
       ref('wpTargetBox').hidden = wpMode !== 'restore';
       const body = ref('wpBody');
       const plan = currentPlan();
@@ -376,6 +377,33 @@ export default {
       renderBaseOptions();
       renderPlan();
     }
+    const wired = () => !!store.scan?.modes?.includes('usb');
+    function renderWriteState() {
+      const btn = ref('wpWriteBtn'); if (!btn) return;
+      const w = wired();
+      btn.disabled = !w || !currentPlan()?.diff.length;
+      btn.title = w ? '' : 'Klavyeye yazmak için kabloyla bağlayın (2.4G üzerinden yazma kapalı)';
+      ref('wpState').innerHTML = w ? `${icon('usb')}kablolu` : `${icon('lock')}kablo gerekir`;
+    }
+    async function doWrite(btn) {
+      const plan = currentPlan();
+      if (!plan?.diff.length) return;
+      const restoring = wpMode === 'restore';
+      const ok = await confirmBox('Klavyeye yaz', `${planRows(plan).length} ayar klavyeye yazılacak${restoring ? ' (seçili yedekten)' : ''}. Önce mevcut ayarların yedeği alınır, sonra geri okunup doğrulanır.`, 'Yaz');
+      if (!ok) return;
+      btn.disabled = true;
+      try {
+        const res = restoring
+          ? await call(api.device.restoreBackup(backupOf(ref('wpTarget').value)?.file))
+          : await call(api.device.writeSettings({ lighting: store.profile.lighting, settings: store.profile.settings }));
+        toast(res.changed ? 'Klavyeye yazıldı ve doğrulandı' : 'Klavyedeki ayarlar zaten aynı', 'ok');
+        lastParams = await call(api.device.readParams(), { quiet: true }).catch(() => lastParams);
+        if (!alive) return;
+        renderParams(); renderBaseOptions(); ref('wpBase').value = 'last'; renderPlan(); loadBackups();
+      } catch { /* bildirim call() içinde */ }
+      finally { if (alive) renderWriteState(); }
+    }
+
     async function showPackets() {
       const plan = currentPlan();
       if (!plan) { toast('Önce bir temel durum seçin', 'info'); return; }
@@ -437,12 +465,13 @@ export default {
       else if (act === 'applyParams') applyParams();
       else if (act === 'newFromParams') newFromParams(btn);
       else if (act === 'wpPackets') showPackets();
+      else if (act === 'wpWrite') doWrite(btn);
     });
 
     const unsub = store.subscribe((what) => {
       if (!alive) return;
       if (what === 'device' || what === 'all' || what === 'switched') renderDevice();
-      if (what === 'scan' || what === 'all' || what === 'switched') renderScan();
+      if (what === 'scan' || what === 'all' || what === 'switched') { renderScan(); renderWriteState(); }
       if (['lighting', 'settings', 'all', 'switched'].includes(what) && wpMode === 'profile') renderPlan();
     });
 
