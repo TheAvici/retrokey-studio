@@ -31,7 +31,8 @@ src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edil
   mockDevice.js  Sahte cihaz: tüm özellikler bellekte çalışır
   realDevice.js  Gerçek cihaz: SALT-OKUNUR keşif (node-hid), yazma kilitli
   x68Reader.js   Onaylı tek G/Ç: 64 baytlık ayar bloğunu 05 ile okur (izin listeli)
-  protocol/      evision.js paket kurucu (gönderilmez), x68Params.js blok çözümleyici
+  protocol/      evision.js paket kurucu (gönderilmez), x68Params.js blok çözümleyici,
+                 x68Write.js ayar bloğu yazma PLANI, x68Keymap.js tuş tablosu çevirici (hepsi saf, G/Ç yok)
   deviceManager.js Hangi cihazın kullanılacağını seçer
   layout.js      X68 tuş düzeni (konum/genişlik/etiket)
   keycodes.js    Tuş kodları ve eylem tanımları

@@ -65,7 +65,8 @@
 - [x] Krem tema beyaz X68 renk düzeninde (beyaz harf, bej yan tuş, yeşil Enter, pembe Esc/oklar); Salon mor X68
 - [x] Fn katmanı kullanıcının bildiği davranışa göre: Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları (hangi tuşun ne yaptığı tahmin)
 - [x] 2. Yazmaya hazırlık (kilit kapalı): Cihaz → "Klavyeye yazma planı" kartı; açık profil ya da bir yedek için hangi baytların değişeceğini ve gönderilecek paketleri gösterir (x68Write.js, saf, G/Ç yok). Gönder düğmesi kilitli
-- [ ] 3. Tuş atama verisini X68 biçimine çevirme
+- [x] 3. Tuş atama verisini X68 biçimine çevirme (x68Keymap.js: 3 baytlık kodlar, 128 yuvalık tablo, 08/09 ve Fn 26/27 paket planı; Tuşlar sayfasında "X68 kodu")
+  - [ ] Onay gerekir: tabloyu bir kez `08` ile okumak → 68 tuşun yuvası kendiliğinden bulunur
 - [ ] 4. Üst çubukta gerçek klavye (pil, mod)
 - [ ] 5. Bağımsız kod incelemesi
 - [ ] 6. Küçük cilalar (sürüm 0.2.0, Yenilikler)

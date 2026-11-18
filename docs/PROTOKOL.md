@@ -387,3 +387,37 @@ Kaynak: `github.com/fatihacan1/vgn-x68-custom-firmware` (MIT). Kod kopyalanmadı
   zamanlamayı varsaymıyor. Yani stok X68'de ekran yüklemesi **doğrulanmamış** ve flaş yazması içeriyor.
 - Karar: Kullanıcının güvenlik kuralı (firmware/flaş yok) gereği uygulama ekrana görüntü göndermez. Önizleme ve
   dönüştürme 160×96'ya göre çalışır. İleride denenecekse ayrı ve açık onay gerekir; risk: ekran bölgesi silinir.
+
+## 14. Tuş tablosu (VGN HUB kodundan, 2026-11-18) — X68'de DENENMEDİ
+
+VGN HUB'ın bu klavye ailesi için kullandığı tuş tablosu biçimi (kod kopyalanmadı):
+
+| Komut | İş |
+|---|---|
+| `08` | Temel katman tuş tablosunu oku |
+| `09` | Temel katman tuş tablosunu yaz |
+| `26` | Fn katmanı tuş tablosunu oku |
+| `27` | Fn katmanı tuş tablosunu yaz |
+
+- Tablo **128 yuva × 3 bayt = 384 bayt**. Kablolu yazma: `01`, 7 parça (`56@0x000`, `56@0x038`, `56@0x070`,
+  `56@0x0A8`, `56@0x0E0`, `56@0x118`, `48@0x150`), `02`. Alıcıda 24'lük parçalar, oturumsuz.
+- Not: Striker belgesindeki `07` okuma burada geçmiyor; X68 ailesinde okuma `08`.
+
+Tuş kodu (3 bayt):
+
+| Tür | Biçim | Örnek |
+|---|---|---|
+| Klavye tuşu | `10 değiştirici-bitleri HID-kodu` | A = `10 00 04`, Esc = `10 00 29`, Sağ Shift = `10 20 00` |
+| Medya | `30 kullanım-düşük kullanım-yüksek` | Sessiz = `30 E2 00`, Bilgisayarım = `30 94 01` |
+| Fn | `F0 FF 01` | |
+| Makro | `70 sıra tekrar` (aynı ailede; X68'de doğrulanmadı) | |
+| Boş | `00 00 00` | |
+
+Değiştirici bitleri: Sol Ctrl 01, Sol Shift 02, Sol Alt 04, Sol Win 08, Sağ Ctrl 10, Sağ Shift 20, Sağ Alt 40, Sağ Win 80.
+
+- **Hangi yuvanın hangi tuş olduğu X68 için bilinmiyor** (VGN HUB'da X68 haritası yok). Fabrika tablosunda her yuva kendi
+  tuşunun kodunu taşıdığı için tek bir `08` okumasıyla eşleme kendiliğinden çıkarılabilir (`slotMapFromTable`).
+- Makro bloğu (`15`, `AA 55` başlıklı) VGN HUB'daki biçimle evision.js'deki biçim aynı.
+- Fare tuşlarının ve klavye işlevlerinin (parlaklık, efekt) kodları bulunamadı.
+
+Kodda: `src/device/protocol/x68Keymap.js` (saf; G/Ç yok). Okuma `08` bile henüz onaylı değil; okuyucunun izin listesi reddeder.

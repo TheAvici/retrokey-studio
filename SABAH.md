@@ -1,6 +1,10 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Tuş atama ↔ X68 kodları:** VGN HUB'ın kodundan klavyenin tuş tablosunun biçimi çıktı (tuş başına 3 bayt, 128 yuva;
+  temel katman `08`/`09`, Fn katmanı `26`/`27`). Uygulama artık her tuş atamasını bu koda çevirebiliyor; Tuşlar sayfasında
+  seçili tuşun **"X68 kodu"** görünüyor (ör. A = 10 00 04). Fare tuşları ve ışık kısayollarının kodu henüz bilinmiyor.
+  **Onayın lazım:** tuş tablosunu bir kez okumak (`08`, yalnızca okuma). Böylece 68 tuşun klavyedeki yeri kendiliğinden bulunur.
 - **Tema adları:** Retro (krem), Retro Gece, Back in the Game (mor), Back in the Game Gece.
 - **Yazmaya hazırlık (kilitli):** Cihaz sayfasında "Klavyeye yazma planı" kartı var. Klavyeden okunan durumu (ya da bir
   yedeği) temel alıp, açık profil yazılsaydı **hangi ayarın neye değişeceğini** tablo hâlinde gösteriyor; "Bir yedeğe dön"

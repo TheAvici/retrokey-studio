@@ -2,6 +2,7 @@
 import { KEYS, KEY_BY_ID } from '../../shared/layout.js';
 import { ACTIONS, ACTION_GROUPS, ACTION_BY_CODE, actionLabel, macroAction, isMacroAction } from '../../shared/keycodes.js';
 import { defaultKeymap } from '../../shared/profile.js';
+import { encodeAction, tripleHex } from '../../device/protocol/x68Keymap.js';
 import { $, $$, h, esc, icon, toast, confirmBox, segmented, toggle } from '../components/ui.js';
 
 const LAYERS = [{ id: 'base', name: 'Temel katman' }, { id: 'fn', name: 'Fn katmanı' }];
@@ -204,6 +205,7 @@ export default {
         <dl class="km-dl">
           <dt>Şu anki eylem</dt><dd class="km-cur">${esc(actionLabel(code, m))}${isMacroAction(code) ? ' <span class="badge orange">M</span>' : ''}</dd>
           <dt>Varsayılan</dt><dd>${esc(actionLabel(def, m))}</dd>
+          <dt>X68 kodu</dt><dd>${(() => { const tr = encodeAction(code, m); return tr ? `<span class="mono">${tripleHex(tr)}</span>` : '<span class="muted">karşılığı bilinmiyor</span>'; })()}</dd>
         </dl>
         <div class="row">
           <button class="btn sm" data-act="revert" ${changed ? '' : 'disabled'}>${icon('refresh')}<span>Varsayılana döndür</span></button>
