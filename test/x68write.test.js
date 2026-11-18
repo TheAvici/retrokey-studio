@@ -42,9 +42,10 @@ test('yazma planı: hız, yön, parlaklık, kapalı, ayarlar', () => {
   const off = decodeParams(applyLighting(real(), { effect: 'off' }));
   assert.equal(off.modeName, 'Kapalı');
   assert.equal(off.lightOn, false);
-  const s = decodeParams(applySettings(real(), { winLock: true, pollingRate: 250, nkro: false, sleepMinutes: 10 }));
+  const withSleep = () => { const x = real(); x[0x0d] = 60; return x; }; // uyku ayarlı bir klavye
+  const s = decodeParams(applySettings(withSleep(), { winLock: true, pollingRate: 250, nkro: false, sleepMinutes: 10 }));
   assert.deepEqual([s.winLock, s.pollingRate, s.nkro, s.sleepMinutes], [true, 250, false, 10]);
-  const never = decodeParams(applySettings(real(), { sleepMinutes: 0 }));
+  const never = decodeParams(applySettings(withSleep(), { sleepMinutes: 0 }));
   assert.equal(never.sleepMinutes, 0);
   const full = applyProfile(real(), defaultProfile());
   assert.equal(full.length, 64);
@@ -69,4 +70,25 @@ test('yazma planı: modülde G/Ç yok', async () => {
   const src = await readFile(new URL('../src/device/protocol/x68Write.js', import.meta.url), 'utf8');
   const code = src.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.doesNotMatch(code, /node-hid|HIDAsync|\.write\(|sendFeatureReport|require\(/);
+});
+
+test('yazma planı: profile aktarılan ayarlar + varsayılan profil uyku süresini değiştirmez', () => {
+  const d = decodeParams(real());
+  const patch = paramsToProfilePatch(d);
+  const p = defaultProfile();
+  Object.assign(p.lighting, patch.lighting);
+  Object.assign(p.settings, patch.settings); // uyku bilinmediği için profil 5 dk kalır
+  assert.deepEqual(diffBlocks(real(), applyProfile(real(), p)), []);
+  // klavyede uyku ayarlıysa değişiklik yazılır
+  const b = real(); b[0x0d] = 60; b[0x0e] = 0;
+  assert.equal(decodeParams(applySettings(b, { sleepMinutes: 10 })).sleepMinutes, 10);
+});
+
+test('yazma planı: bayrakla kapalı ışıklar "Kapalı" seçilince kayıtlı mod korunur', () => {
+  const b = real(); b[0x1c] = 1; // mod 0x01, ışıklar bayrakla kapalı
+  assert.equal(decodeParams(b).effect, 'off');
+  assert.deepEqual(diffBlocks(b, applyLighting(b, { effect: 'off' })), []);
+  const on = applyLighting(b, { effect: 'breath', color: '#ff0000', speed: 3, brightness: 100 });
+  assert.equal(on[0x1c], 0);
+  assert.equal(on[0x01], 0x05);
 });

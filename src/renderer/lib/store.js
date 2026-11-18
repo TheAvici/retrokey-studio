@@ -122,7 +122,7 @@ export function setReal(patch) {
 /** Gerçek klavyenin pilini okur (tek 1A sorgusu). Yanıt yoksa null. */
 export async function readRealBattery({ quiet = true } = {}) {
   const b = await call(api.device.readBattery(), { quiet });
-  if (b) setReal({ battery: { level: b.level, flag: b.flag }, mode: b.mode, time: b.time });
+  if (b) setReal({ battery: { level: b.level, flag: b.flag }, mode: b.mode, time: b.time, noReply: false });
   else setReal({ battery: null, time: Date.now(), noReply: true });
   return b;
 }
@@ -131,7 +131,7 @@ export async function readRealBattery({ quiet = true } = {}) {
 export async function rescan() {
   let s = null;
   try { s = await call(api.device.scan(), { quiet: true }); } catch { s = null; }
-  const sig = (x) => (x ? `${x.found}|${(x.modes || []).join(',')}` : 'none');
+  const sig = (x) => (x ? `${x.found}|${(x.modes || []).join(',')}|${(x.interfaces || []).map((i) => i.path).join(',')}` : 'none');
   const changed = sig(s) !== sig(store.scan);
   store.scan = s;
   if (changed) { if (!s?.found) store.real = null; store.emit('scan'); }

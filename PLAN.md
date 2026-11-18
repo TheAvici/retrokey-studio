@@ -68,7 +68,10 @@
 - [x] 3. Tuş atama verisini X68 biçimine çevirme (x68Keymap.js: 3 baytlık kodlar, 128 yuvalık tablo, 08/09 ve Fn 26/27 paket planı; Tuşlar sayfasında "X68 kodu")
   - [ ] Onay gerekir: tabloyu bir kez `08` ile okumak → 68 tuşun yuvası kendiliğinden bulunur
 - [x] 4. Üst çubukta gerçek klavye: takılıysa mod + gerçek pil (çipe tıklayınca tek 1A okuma), 15 sn'de bir yalnızca USB listesi taraması, isteğe bağlı 5 dk'da bir pil okuma (Ayar, varsayılan kapalı)
-- [ ] 5. Bağımsız kod incelemesi
+- [x] 5. Bağımsız kod incelemesi (kod-inceleyici): klavyeye yazma yolu YOK (doğrulandı). Düzeltilenler: aynı anda iki okuma yarışı,
+  yazma planında ayarsız uyku baytlarına dokunma, bayrakla kapalı ışıklarda kayıtlı modu koruma, pil uyarısının takılı kalması,
+  yedek seçiminin listeyle kayması, yeniden takınca eski arabirim listesi, taşınabilir sürümde açılışta başlatma yolu,
+  Windows kapanırken tepsiye saklanma, paketli sürümde --capture tek kopya istisnası, ayar dosyası doğrulama, yedek dosya boyut sınırı
 - [ ] 6. Küçük cilalar (sürüm 0.2.0, Yenilikler)
 - [x] Tema adları resmi sürümlere göre: Retro (krem), Back in the Game (mor), ve Gece hâlleri
 - [x] İkinci kılavuz (VGN): Fn+Boşluk renk, pil süresi, hızlı şarj uyarısı → ARASTIRMA.md

@@ -37,8 +37,13 @@ export function applyLighting(block, lighting) {
   const b = toBlock(block);
   const e = EFFECT_BY_ID[lighting.effect];
   if (!e) throw new Error(`bilinmeyen efekt: ${lighting.effect}`);
-  b[O.MODE] = e.mode;
-  if (e.id !== 'off') b[O.LIGHT_OFF] = 0; // efekt seçildiyse ışıklar açık
+  if (e.id === 'off') {
+    // Işıklar zaten "kapalı" bayrağıyla kapalıysa kayıtlı modu silme (geri açınca aynı efekt dönsün)
+    if (!b[O.LIGHT_OFF]) b[O.MODE] = e.mode;
+  } else {
+    b[O.MODE] = e.mode;
+    b[O.LIGHT_OFF] = 0; // efekt seçildiyse ışıklar açık
+  }
   if (e.brightness) b[O.BRIGHTNESS] = Math.max(0, Math.min(4, Math.round((lighting.brightness ?? 100) / 25)));
   if (e.speed) b[O.SPEED] = 4 - Math.max(0, Math.min(4, (lighting.speed ?? 3) - 1)); // kayıt = 4 − hız
   if (e.direction) b[O.DIRECTION] = lighting.direction === 'left' ? 1 : 0;
@@ -58,7 +63,9 @@ export function applySettings(block, settings) {
   if (Object.hasOwn(POLL_TO_WIRE, settings.pollingRate)) b[O.POLLING] = POLL_TO_WIRE[settings.pollingRate];
   // 0 = 6 tuş sınırı; tüm tuşlar için okunan değer 0xFF idi (değişmiyorsa mevcut değer korunur)
   if (typeof settings.nkro === 'boolean') b[O.KRO] = settings.nkro ? (b[O.KRO] || 0xff) : 0;
-  if (Object.hasOwn(SLEEP_MIN_TO_SEC, settings.sleepMinutes)) {
+  // Uyku: klavyede bu baytlar hiç ayarlanmamışsa (00 00) X68 bu alanı kullanmıyor olabilir; dokunma.
+  const sleepNow = b[O.SLEEP] | (b[O.SLEEP + 1] << 8);
+  if (sleepNow !== 0 && Object.hasOwn(SLEEP_MIN_TO_SEC, settings.sleepMinutes)) {
     const sec = SLEEP_MIN_TO_SEC[settings.sleepMinutes];
     b[O.SLEEP] = sec & 0xff; b[O.SLEEP + 1] = sec >> 8;
   }

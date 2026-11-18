@@ -301,12 +301,15 @@ export default {
       const prev = sel.value;
       const opts = [];
       if (lastParams) opts.push(`<option value="last">Son okuma · ${esc(formatTime(lastParams.time))}${lastParams.mode ? ` · ${esc(lastParams.mode)}` : ''}</option>`);
-      backups.forEach((b, i) => opts.push(`<option value="b${i}">Yedek · ${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`));
+      backups.forEach((b) => opts.push(`<option value="f:${esc(b.file)}">Yedek · ${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`));
       sel.innerHTML = opts.join('') || '<option value="">Önce "Klavyeden oku" (ya da yedek yok)</option>';
       if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
-      ref('wpTarget').innerHTML = backups.map((b, i) => `<option value="b${i}">${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`).join('') || '<option value="">Yedek yok</option>';
+      const prevT = ref('wpTarget').value;
+      ref('wpTarget').innerHTML = backups.map((b) => `<option value="f:${esc(b.file)}">${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`).join('') || '<option value="">Yedek yok</option>';
+      if ([...ref('wpTarget').options].some((o) => o.value === prevT)) ref('wpTarget').value = prevT;
     }
-    const blockOf = (v) => (v === 'last' && lastParams ? hexToBytes(lastParams.decoded.hex) : v?.startsWith('b') && backups[+v.slice(1)] ? hexToBytes(backups[+v.slice(1)].hex) : null);
+    const backupOf = (v) => (v?.startsWith('f:') ? backups.find((b) => b.file === v.slice(2)) : null);
+    const blockOf = (v) => (v === 'last' && lastParams ? hexToBytes(lastParams.decoded.hex) : backupOf(v) ? hexToBytes(backupOf(v).hex) : null);
     function currentPlan() {
       const base = blockOf(ref('wpBase').value);
       if (!base) return null;

@@ -169,3 +169,13 @@ test('x68: yalnızca pil okuma tek 1A paketi gönderir', async () => {
   assert.equal(await readX68Battery(silent), null);
   assert.equal(silent.written.length, 1, 'yanıt yoksa tekrar göndermez');
 });
+
+test('x68: aynı anda iki okuma başlatılamaz (ikincisi hemen reddedilir)', async () => {
+  const hid = fakeHid();
+  const a = readX68Params(hid);
+  await assert.rejects(readX68Battery(hid), /zaten sürüyor/);
+  await a;
+  assert.equal(hid.written.length, 3, 'yalnızca ilk okumanın paketleri gönderildi');
+  const b = await readX68Battery(hid); // ilk bitince yenisi çalışır
+  assert.equal(b.level, 87);
+});

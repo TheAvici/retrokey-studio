@@ -47,7 +47,10 @@ export const CMD = Object.freeze({
   GET_BATTERY: 0x1a, //      R: pil yüzdesi (VGN HUB; X68'de 2026-11-18 doğrulandı)
 });
 
-/** Yalnızca okuma yapan komutlar (ilk güvenli test bunlarla sınırlı tutulmalı). */
+/**
+ * Okuma türündeki komutların BİLGİ amaçlı listesi. Bu bir İZİN LİSTESİ DEĞİLDİR: gerçek klavyeye
+ * gönderilebilecekler yalnızca x68Reader.js assertReadOnlyPacket ile belirlenir (03/07/1B onaylı değil).
+ */
 export const READ_ONLY_COMMANDS = Object.freeze([CMD.READ_INFO, CMD.READ_CONFIG, CMD.READ_KEY_TABLE, CMD.READ_LED_TABLE, CMD.GET_BATTERY]);
 export const isReadOnlyCommand = (cmd) => READ_ONLY_COMMANDS.includes(cmd);
 

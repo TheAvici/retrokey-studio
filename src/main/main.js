@@ -13,7 +13,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 
 // Tek kopya. Geliştirici ekran görüntüsü modu (--capture) açık uygulamaya takılmasın diye hariç.
-if (!process.argv.includes('--capture') && !app.requestSingleInstanceLock()) { app.exit(0); }
+const CAPTURE_ALLOWED = !app.isPackaged || process.env.RETROKEY_DEV_CAPTURE === '1';
+if (!(CAPTURE_ALLOWED && process.argv.includes('--capture')) && !app.requestSingleInstanceLock()) { app.exit(0); }
 
 let win;
 const manager = new DeviceManager();
@@ -39,6 +40,12 @@ async function readAppSettings() {
       Object.assign(c, { displayHeight: 96, pixelFormat: 'rgb565be' });
     }
     c.displayMigrated = true;
+    // Elle düzenlenmiş dosyaya karşı alanları doğrula
+    if (!(Number.isInteger(c.displayWidth) && c.displayWidth >= 32 && c.displayWidth <= 480)) c.displayWidth = DEFAULT_APP_SETTINGS.displayWidth;
+    if (!(Number.isInteger(c.displayHeight) && c.displayHeight >= 32 && c.displayHeight <= 480)) c.displayHeight = DEFAULT_APP_SETTINGS.displayHeight;
+    if (!['rgb565le', 'rgb565be'].includes(c.pixelFormat)) c.pixelFormat = DEFAULT_APP_SETTINGS.pixelFormat;
+    if (!THEME_IDS.includes(c.theme)) c.theme = DEFAULT_APP_SETTINGS.theme;
+    for (const k of ['animations', 'closeToTray', 'launchAtLogin', 'autoBattery']) if (typeof c[k] !== 'boolean') c[k] = DEFAULT_APP_SETTINGS[k];
   }
   return { ...appSettingsCache };
 }
@@ -55,6 +62,9 @@ function createWindow() {
     },
   });
   win.once('ready-to-show', () => { if (!(START_HIDDEN && tray)) win.show(); });
+  // Windows oturumu kapanırken/kapatılırken tepsiye saklanma, gerçekten çık
+  win.on('query-session-end', () => { quitting = true; });
+  win.on('session-end', () => { quitting = true; });
   // Kapatınca tepside çalışmaya devam et (ayar açıksa). Çıkış tepsi menüsünden yapılır.
   win.on('close', (e) => {
     if (quitting || !tray || appSettingsCache?.closeToTray === false) return;
@@ -66,7 +76,7 @@ function createWindow() {
     }
   });
   const capIdx = process.argv.indexOf('--capture');
-  if ((!app.isPackaged || process.env.RETROKEY_DEV_CAPTURE === '1') && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
+  if (CAPTURE_ALLOWED && capIdx > 0 && process.argv[capIdx + 1]) win.webContents.once('did-finish-load', () => capturePages(process.argv[capIdx + 1]));
   win.loadFile(path.join(ROOT, 'src', 'renderer', 'index.html'));
   // Dış bağlantılar sistem tarayıcısında açılsın, uygulama içinde gezinme olmasın
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -131,7 +141,8 @@ function wire() {
     if (typeof patch?.launchAtLogin === 'boolean') {
       next.launchAtLogin = patch.launchAtLogin;
       // Yalnızca kullanıcı ayarı açıp kapatınca, yalnızca paketli sürümde (geliştirmede electron.exe kaydedilmesin)
-      if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: patch.launchAtLogin, args: ['--hidden'] });
+      // Taşınabilir sürüm geçici klasörden çalışır; kayıt asıl .exe'yi göstermeli
+      if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: patch.launchAtLogin, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--hidden'] });
     }
     appSettingsCache = next;
     await fs.writeFile(settingsFile(), JSON.stringify(next, null, 2), 'utf8');
@@ -192,7 +203,9 @@ function wire() {
       try { names = (await fs.readdir(dir)).filter((n) => /^x68-ayar-blogu-.*\.json$/i.test(n)); } catch { continue; }
       for (const name of names.slice(-200)) {
         try {
-          const j = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
+          const fp = path.join(dir, name);
+          if ((await fs.stat(fp)).size > 64 * 1024) continue; // yedek dosyası küçük olmalı
+          const j = JSON.parse(await fs.readFile(fp, 'utf8'));
           if (typeof j.parametersHex !== 'string' || !/^[0-9a-f]{128}$/i.test(j.parametersHex)) continue;
           out.push({ file: name, created: String(j.created || ''), mode: String(j.mode || ''), hex: j.parametersHex.toLowerCase() });
         } catch { /* bozuk dosya atlanır */ }

@@ -1,6 +1,9 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Bağımsız kod incelemesi yapıldı:** klavyeye yazma yapılabilecek **hiçbir yol yok** (her paket okuma kilidinden geçiyor).
+  Bulunan 9 küçük/orta sorun düzeltildi (ör. iki okuma aynı anda başlayamıyor; yazma planı klavyede ayarlanmamış uyku
+  süresine dokunmuyor; Windows kapanırken uygulama tepside takılı kalmıyor).
 - **Üst çubuk artık gerçek klavyeyi gösteriyor:** klavye (ya da alıcı) takılıysa "gerçek klavye · Kablolu/2.4 GHz" yazar;
   çipe tıklayınca pil bir kez okunur (tek okuma komutu) ve yüzde görünür. Takılı değilse "sahte cihaz · klavye bağlı değil".
   Takıp çıkarma 15 saniyede bir yalnızca USB listesine bakılarak fark edilir (klavyeye bir şey gönderilmez).

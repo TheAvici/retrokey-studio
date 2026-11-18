@@ -16,7 +16,7 @@
 // Hangi yuvanın hangi fiziksel tuş olduğu X68 için BİLİNMİYOR: VGN HUB'da X68'in tuş haritası yok.
 // Bulmanın güvenli yolu: tabloyu bir kez 08 ile okumak; fabrika tablosunda her yuva kendi tuşunun
 // kodunu taşıdığı için slotMapFromTable() eşlemeyi kendiliğinden çıkarır.
-import { buildPacket, wrapSession, CMD as EV } from './evision.js';
+import { buildPacket, wrapSession } from './evision.js';
 import { ACTION_BY_CODE, isMacroAction } from '../../shared/keycodes.js';
 import { KEYS } from '../../shared/layout.js';
 
@@ -136,5 +136,3 @@ export function planTableWrite(table, layer = 'base') {
 /** Kodu "10 00 04" biçiminde yazar. */
 export const tripleHex = (tr) => (tr ? tr.map((x) => x.toString(16).padStart(2, '0')).join(' ').toUpperCase() : '—');
 
-// evision.js'deki eski (Striker) tuş komutları X68'de kullanılmaz; karışmasın diye burada belirtilir.
-export const STRIKER_KEY_CMDS = Object.freeze({ READ: EV.READ_KEY_TABLE, WRITE: EV.WRITE_KEYMAP });

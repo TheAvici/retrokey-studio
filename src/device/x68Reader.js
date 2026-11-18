@@ -51,12 +51,12 @@ let busy = false;
  */
 export async function readX68Params(HID, { log = () => {} } = {}) {
   if (busy) throw new Error('Okuma zaten sürüyor');
-  const dev = findConfigInterface(await HID.devicesAsync());
-  if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
-  const packets = buildReadChunks(CMD.READ_CONFIG, PARAMS_LEN, 0).map(assertReadOnlyPacket);
-  busy = true;
+  busy = true; // ilk await'ten ÖNCE: iki okuma aynı anda başlayamasın
   let h;
   try {
+    const dev = findConfigInterface(await HID.devicesAsync());
+    if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
+    const packets = buildReadChunks(CMD.READ_CONFIG, PARAMS_LEN, 0).map(assertReadOnlyPacket);
     h = await HID.HIDAsync.open(dev.path);
     for (let i = 0; i < 8; i++) { const r = await h.read(15); if (!r || !r.length) break; } // eski raporları boşalt
     const block = [];
@@ -103,12 +103,12 @@ export async function readX68Params(HID, { log = () => {} } = {}) {
  */
 export async function readX68Battery(HID, { log = () => {} } = {}) {
   if (busy) throw new Error('Okuma zaten sürüyor');
-  const dev = findConfigInterface(await HID.devicesAsync());
-  if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
-  const bp = batteryPacket();
-  busy = true;
+  busy = true; // ilk await'ten ÖNCE
   let h;
   try {
+    const dev = findConfigInterface(await HID.devicesAsync());
+    if (!dev) throw new Error('X68 bulunamadı. Klavyeyi kabloyla ya da 2.4G alıcıyla bağlayın.');
+    const bp = batteryPacket();
     h = await HID.HIDAsync.open(dev.path);
     for (let i = 0; i < 8; i++) { const r = await h.read(15); if (!r || !r.length) break; }
     log({ dir: 'out', text: `1A PİL · ${hex(bp.subarray(0, 8))}`, bytes: PACKET_LEN });
