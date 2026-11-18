@@ -93,20 +93,17 @@ export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));
 
 /**
- * Varsayılan Fn katmanı. Kaynaklar:
- *  - Kullanıcı (2026-11-18): Fn + sayı satırı = F1–F12, Fn + Win = Win kilidi,
- *    Fn + sağdaki 4 tuş = ışık/renk ayarları.
- *  - VGN X68 kılavuzu (manuals.plus/ae/1005007413345229, marka VGN): Fn + Boşluk = arka ışık rengi.
- *  - X68 kullanım kılavuzu sayfası (manuals.plus; genel/otomatik yazılmış görünüyor, güvenilirliği düşük):
- *    Fn + \ mod değiştir, Fn + ↑/↓ parlaklık, Fn + ←/→ hız, Fn + Delete renk.
- * Insert/PgUp/PgDn'nin tam işlevi doğrulanmadı.
+ * Varsayılan Fn katmanı — kullanıcı gerçek X68'de denedi (2026-11-19), bayt değişimleri okumayla doğrulandı:
+ *  Fn + ↑/↓ parlaklık (0x02), Fn + ←/→ hız (0x03; → daha hızlı), Fn + Insert sonraki ışık modu (0x01, sayı sırasıyla),
+ *  Fn + Boşluk renk döngüsü (0x06–0x08; döngüde gökkuşağı = 0x05), Fn + Delete ışıkları tamamen kapatır/açar
+ *  (ayar bloğunda iz bırakmıyor), Fn + PgUp/PgDn ekran görüntüleri arasında geçiş (tarih-saat, logo...),
+ *  Fn + \ hiçbir şey yapmıyor. Fn + sayı satırı F1–F12 ve Fn + Win Win kilidi kullanıcının bilgisi.
  */
 export const DEFAULT_FN_LAYER = {
   '1': 'F1', '2': 'F2', '3': 'F3', '4': 'F4', '5': 'F5', '6': 'F6',
   '7': 'F7', '8': 'F8', '9': 'F9', '0': 'F10', minus: 'F11', equal: 'F12',
   lwin: 'WinLock',
-  bslash: 'NextEffect',
   up: 'BrightnessUp', down: 'BrightnessDown', left: 'EffectSpeedDown', right: 'EffectSpeedUp',
-  del: 'NextColor', ins: 'NextEffect', pgup: 'BrightnessUp', pgdn: 'BrightnessDown',
-  space: 'NextColor',
+  ins: 'NextEffect', del: 'ToggleLight', space: 'NextColor',
+  pgup: 'NextDisplayMode', pgdn: 'PrevDisplayMode',
 };

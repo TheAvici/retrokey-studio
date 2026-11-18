@@ -43,7 +43,7 @@ export const ACTIONS = [
   L('WinLock', 'Win Kilidi', 'Klavye'), L('BrightnessUp', 'Parlaklık +', 'Klavye'),
   L('BrightnessDown', 'Parlaklık −', 'Klavye'), L('EffectSpeedUp', 'Efekt Hızı +', 'Klavye'),
   L('EffectSpeedDown', 'Efekt Hızı −', 'Klavye'), L('NextEffect', 'Sonraki Efekt', 'Klavye'), L('NextColor', 'Renk Değiştir', 'Klavye'),
-  L('ToggleLight', 'Işık Aç/Kapa', 'Klavye'), L('NextDisplayMode', 'Ekran Modu', 'Klavye'),
+  L('ToggleLight', 'Işık Aç/Kapa', 'Klavye'), L('NextDisplayMode', 'Sonraki Ekran', 'Klavye'), L('PrevDisplayMode', 'Önceki Ekran', 'Klavye'),
   L('ModeUSB', 'Kablolu Mod', 'Klavye'), L('Mode24G', '2.4G Mod', 'Klavye'),
   L('ModeBT1', 'Bluetooth 1', 'Klavye'), L('ModeBT2', 'Bluetooth 2', 'Klavye'), L('ModeBT3', 'Bluetooth 3', 'Klavye'),
   L('BatteryCheck', 'Pil Göster', 'Klavye'),

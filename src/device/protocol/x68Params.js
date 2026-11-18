@@ -33,6 +33,7 @@ const SLEEP_SECONDS_TO_MIN = Object.freeze({ 0xffff: 0, 60: 1, 180: 3, 300: 5, 6
 
 /** Kullanıcının klavyede gözle doğruladığı alanlar. */
 export const USER_VERIFIED = Object.freeze(['modeByte', 'multicolor', 'brightnessLevel', 'speedLevel', 'color', 'winLock']);
+// 2026-11-19 Fn testleriyle ayrıca doğrulandı: 0x01 (Fn+Insert), 0x02 (Fn+↓), 0x03 (Fn+→, ters), 0x05/0x06–0x08 (Fn+Boşluk).
 /** VGN HUB'ın kendi kodundaki anlamla eşleşen (kullanıcı ayrıca denemedi) alanlar. */
 export const HUB_MAPPED = Object.freeze(['direction', 'pollingRate', 'lightOn', 'sleepMinutes', 'nkro', 'wasdSwap', 'macMode']);
 

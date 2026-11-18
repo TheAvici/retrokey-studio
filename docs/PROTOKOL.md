@@ -428,3 +428,18 @@ Kodda: `src/device/protocol/x68Keymap.js` (saf; G/Ç yok). Okuma `08` bile henü
 olaylar `gecikme u16, tür|0x80 (basış), kod` (tür 10 klavye/HID kodu, tür 1 fare/düğme biti). Yazma `15` ile 56'lık
 parçalar (oturum içinde). Tuşa atama `70 sıra tekrar` (tekrar: 0 bir kez, 1–254 sayı, 255 basılı tut/aç-kapa — tahmin).
 Bilinmeyen: gecikmenin olaydan önce mi sonra mı beklendiği, bellek boyutu (aynı ailede 6144 bayt).
+
+## 16. Fn kısayolları gerçek X68'de (2026-11-19, kullanıcı bastı, uygulama yalnızca okudu — 2.4G)
+
+| Kısayol | Klavyede | Ayar bloğunda |
+|---|---|---|
+| Fn + \ | hiçbir şey | değişiklik yok |
+| Fn + Boşluk | renk döngüsü (bir adımı gökkuşağı) | 0x06–0x08 renk; gökkuşağında 0x05 = `ff` |
+| Fn + ↓ | parlaklık bir kademe azalır | 0x02: 04 → 03 |
+| Fn + → | hız artar | 0x03: 01 → 00 (ters saklanır, 0 = en hızlı) |
+| Fn + Insert | sonraki ışık modu | 0x01: 06 → 07 (numara sırasıyla) |
+| Fn + Delete | ışıklar tamamen kapanır/açılır | **değişiklik yok** (durum bu blokta tutulmuyor) |
+| Fn + PgUp / PgDn | ekran görüntüleri arasında geçiş (tarih-saat, logo...) | 2.4G'de 0x20–0x2F sıfır geldiği için görülemedi |
+
+Sonuç: 0x01, 0x02, 0x03, 0x05, 0x06–0x08 klavyede doğrulandı. Sabit renk "beyazımsı" görünürken renk baytları
+`28 28 28` idi; klavye bu değeri kendi paletine göre yorumluyor olabilir (renk yazma testinde netleşecek).
