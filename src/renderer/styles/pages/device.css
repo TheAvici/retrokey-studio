@@ -73,7 +73,7 @@
 
 /* Klavyedeki ayarlar (05 okuma) */
 .pg-device .params { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.pg-device .params .sw { width: 16px; height: 16px; border: 2px solid var(--line); border-radius: 3px; display: inline-block; }
+.pg-device .params .sw, .pg-device .wp-tbl .sw { width: 16px; vertical-align: middle; margin-right: 6px; height: 16px; border: 2px solid var(--line); border-radius: 3px; display: inline-block; }
 .pg-device .params-side { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .pg-device .params-side .hint { margin: 0; }
 .pg-device .params-side .desc-pre {
@@ -86,3 +86,13 @@
 .pg-device .tag-v { background: var(--green); color: #fff; }
 .pg-device .tag-g { background: var(--surface); color: var(--text-soft); border-color: var(--line-soft); }
 @media (max-width: 1100px) { .pg-device .params { grid-template-columns: 1fr; } }
+
+/* Yazma planı (kilitli) */
+.pg-device .wp-lock { gap: 4px; }
+.pg-device .wp-lock svg { width: 12px; height: 12px; }
+.pg-device .wp-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 12px; }
+.pg-device .wp-sel { display: flex; flex-direction: column; min-width: 220px; }
+.pg-device .wp-sel .label { margin-top: 0; }
+.pg-device .wp-tbl { border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; display: table; }
+.pg-device .wp-actions { margin-top: 12px; }
+.pg-device .wp-sel[hidden] { display: none; }

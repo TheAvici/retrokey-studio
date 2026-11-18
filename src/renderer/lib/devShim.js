@@ -35,6 +35,7 @@ window.vgn = {
     log: () => ok(log.slice(-200)),
     scan: () => ok({ hidAvailable: false, error: 'Tarayıcı modu', found: false, modes: [], interfaces: [], totalHidDevices: 0 }),
     readDescriptor: () => fail('Tarayıcı modunda kullanılamaz'),
+    listBackups: () => ok([{ file: 'x68-ayar-blogu-ornek.json', created: '2026-11-18T03:23:48.059Z', mode: 'kablolu', hex: '0001040200ffffffff0000000000000000000000ff00000000000000000000000000001605000318110064000000000000000000000000000000000000000000' }]),
     readParams: () => ok({
       time: Date.now(), product: 'SUBOR X68 (taklit)', battery: { level: 100, flag: 1 },
       decoded: { hex: '0001040200ffffffff0000000000000000000000ff00000000000000000000000000001605000318110064000000000000000000000000000000000000000000', profile: 0, modeByte: 1, modeName: 'Akış', lightOn: true, nkro: true, wasdSwap: false, macMode: false, sleepMinutes: null, hubMapped: ['direction', 'pollingRate', 'lightOn', 'sleepMinutes', 'nkro', 'wasdSwap', 'macMode'], effect: 'flow', multicolor: true, brightnessLevel: 4, speedLevel: 2, direction: 0, color: '#ffffff', winLock: false, pollingRate: 1000, kroFlag: 255, clock: { second: 16, minute: 5, hour: 0, weekday: 3, day: 18, month: 11 }, verified: ['modeByte', 'multicolor', 'brightnessLevel', 'speedLevel', 'color', 'winLock'] }, mode: 'kablolu',

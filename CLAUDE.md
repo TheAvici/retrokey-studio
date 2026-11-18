@@ -41,7 +41,7 @@ src/device/      CİHAZ KATMANI (arayüzden bağımsız, node:test ile test edil
   hidDescriptor.js HID report descriptor çözümleyici (salt okuma)
 src/renderer/    Arayüz (saf HTML/CSS/ES modülleri, derleme adımı yok)
   index.html, styles/*.css, app.js, components/*, pages/*
-  lib/theme.js   Tema listesi (Krem, Koyu, Salon, Gece Salonu); renkler styles/theme.css
+  lib/theme.js   Tema listesi (Retro, Retro Gece, Back in the Game, Back in the Game Gece); renkler styles/theme.css
 test/            node:test birim testleri (npm test)
 docs/            ARASTIRMA.md, PROTOKOL.md
 build/           Uygulama ikonu

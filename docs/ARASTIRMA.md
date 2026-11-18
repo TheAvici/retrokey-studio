@@ -86,3 +86,16 @@ marka "Generic", "Fn + R ya da benzeri" gibi belirsiz ifadeler). Güvenilirliği
 - Fn + \| ışık modu, Fn + ↑/↓ parlaklık, Fn + ←/→ hız ya da yön, Fn + Delete renk (sabit modlarda).
 - Ekranın gösterdikleri: saat, pil, bağlantı türü (kablolu/2.4G/BT), büyük harf (Caps) durumu, Win kilidi.
 - Kullanıcının bildikleri: Fn + sayılar F1–F12, Fn + Win Win kilidi, Fn + sağdaki 4 tuş ışık/renk.
+
+## Ek: manuals.plus VGN X68 kılavuzu (2026-11-18, kullanıcının verdiği ikinci bağlantı)
+
+https://manuals.plus/ae/1005007413345229 — Marka VGN, "68 tuş + ekran"; ilk sayfadan daha güvenilir.
+- **Fn + Boşluk** arka ışık rengini değiştirir.
+- Ekran: saat, pil, bağlantı (2.4G/kablolu/BT), büyük-küçük harf durumu, Win kilidi.
+- Bağlantı anahtarı klavyenin **sol yanında**; Windows / macOS / Linux.
+- Pil 8000 mAh: ışık kapalı ~40 gün, açık ~40 saat (günde 8 saat). **Hızlı şarj adaptörü kullanılmamalı.**
+- Gasket yapı, tüm tuşlar hot-swap (3/5 pin), Kailh yuvası; anahtarlar "Ice Cream Pro" (lineer, 45 gf) ve
+  "Blueberry Ice Cream Pro" (lineer, 40 gf).
+- Tuş başlıkları PBT, orijinal yükseklik (satır yükseklikleri R4 9.2, R3 6.8, R2 5.5, R1 6.1 mm).
+  "Retro" sürüm çift renk enjeksiyon, "Back in the game" beş yüzey süblimasyon.
+- Boyut 346.8 × 113.8 × 42 mm, ağırlık 874 g.

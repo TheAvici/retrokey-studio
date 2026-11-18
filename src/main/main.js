@@ -180,6 +180,24 @@ function wire() {
     } catch { /* yedek yazılamazsa okuma sonucu yine döner */ }
     return res;
   });
+  // Kayıtlı ayar bloğu yedekleri (yalnızca dosya okuma; klavyeye bir şey gönderilmez)
+  handle('device:listBackups', async () => {
+    const dirs = [path.join(app.getPath('userData'), 'yedekler')];
+    if (!app.isPackaged) dirs.push(path.join(ROOT, 'docs', 'yedekler'));
+    const out = [];
+    for (const dir of dirs) {
+      let names = [];
+      try { names = (await fs.readdir(dir)).filter((n) => /^x68-ayar-blogu-.*\.json$/i.test(n)); } catch { continue; }
+      for (const name of names.slice(-200)) {
+        try {
+          const j = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
+          if (typeof j.parametersHex !== 'string' || !/^[0-9a-f]{128}$/i.test(j.parametersHex)) continue;
+          out.push({ file: name, created: String(j.created || ''), mode: String(j.mode || ''), hex: j.parametersHex.toLowerCase() });
+        } catch { /* bozuk dosya atlanır */ }
+      }
+    }
+    return out.sort((a, b) => b.created.localeCompare(a.created)).slice(0, 100);
+  });
   handle('device:setMockConnection', (mode) => {
     if (!['usb', '2.4g', 'bt'].includes(mode)) throw new Error('Geçersiz mod');
     manager.mock.setConnection(mode);

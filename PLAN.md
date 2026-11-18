@@ -64,8 +64,10 @@
 - [x] Klavye modeli ürün fotoğraflarına göre: sağ üst Insert/PgUp/Delete/PgDn, ekran Enter'ın sağında, yüksek 3B tuş başlıkları
 - [x] Krem tema beyaz X68 renk düzeninde (beyaz harf, bej yan tuş, yeşil Enter, pembe Esc/oklar); Salon mor X68
 - [x] Fn katmanı kullanıcının bildiği davranışa göre: Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları (hangi tuşun ne yaptığı tahmin)
-- [ ] 2. Yazmaya hazırlık (kilit kapalı): değişiklik önizlemesi, paket üretimi, yedekten geri yükleme
+- [x] 2. Yazmaya hazırlık (kilit kapalı): Cihaz → "Klavyeye yazma planı" kartı; açık profil ya da bir yedek için hangi baytların değişeceğini ve gönderilecek paketleri gösterir (x68Write.js, saf, G/Ç yok). Gönder düğmesi kilitli
 - [ ] 3. Tuş atama verisini X68 biçimine çevirme
 - [ ] 4. Üst çubukta gerçek klavye (pil, mod)
 - [ ] 5. Bağımsız kod incelemesi
 - [ ] 6. Küçük cilalar (sürüm 0.2.0, Yenilikler)
+- [x] Tema adları resmi sürümlere göre: Retro (krem), Back in the Game (mor), ve Gece hâlleri
+- [x] İkinci kılavuz (VGN): Fn+Boşluk renk, pil süresi, hızlı şarj uyarısı → ARASTIRMA.md

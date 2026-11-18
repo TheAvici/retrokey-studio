@@ -1,6 +1,11 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Tema adları:** Retro (krem), Retro Gece, Back in the Game (mor), Back in the Game Gece.
+- **Yazmaya hazırlık (kilitli):** Cihaz sayfasında "Klavyeye yazma planı" kartı var. Klavyeden okunan durumu (ya da bir
+  yedeği) temel alıp, açık profil yazılsaydı **hangi ayarın neye değişeceğini** tablo hâlinde gösteriyor; "Bir yedeğe dön"
+  seçeneği de var. Gönderilecek paketler görülebiliyor ama **"Klavyeye yaz" düğmesi kilitli**, hiçbir şey gönderilmiyor.
+  İlk gerçek yazma testi (okunan bloğu hiç değiştirmeden geri yazmak) için onayın lazım.
 - **Klavye modeli fotoğraflara göre düzeltildi:** sağ üstte Insert / PgUp / Delete / PgDn, ekran Enter'ın sağında,
   tuşlar artık yüksek (gerçek tuş başlığı gibi). Krem tema beyaz X68'in renklerinde, Salon tema mor X68'in.
 - **Fn katmanı:** Fn+sayılar F1–F12, Fn+Win Win kilidi, Fn+sağdaki 4 tuş ışık ayarları.

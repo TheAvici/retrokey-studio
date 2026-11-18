@@ -2,7 +2,8 @@
 // HID tanımlayıcısı okuma ve cihaz komut günlüğü.
 import { $, h, esc, icon, call, toast, modal, segmented } from '../components/ui.js';
 import { hex, hexDump, shortenPath, formatTime } from '../lib/pageHelpers.js';
-import { EFFECT_BY_ID } from '../../shared/effects.js';
+import { EFFECT_BY_ID, EFFECT_BY_MODE } from '../../shared/effects.js';
+import { applyProfile, diffBlocks, planBlockWrite, describePackets } from '../../device/protocol/x68Write.js';
 
 const CONN = { usb: 'Kablolu (USB)', '2.4g': '2.4 GHz alıcı', bt: 'Bluetooth' };
 const MODE_NAME = { usb: 'Kablolu', '2.4g': '2.4G alıcı' };
@@ -26,6 +27,23 @@ export default {
           <div data-ref="params"></div>
           <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki ayar okuma paketi ve bir pil sorgusu gönderilir; klavyede hiçbir ayar değişmez.
           Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edildi, <span class="tag-h">VGN HUB</span> resmi yazılımdaki anlamla aynı.</p>
+        </div>
+
+        <div class="card span-12 wp">
+          <h2>Klavyeye yazma planı <span class="right"><span class="badge wp-lock">${icon('lock')}KİLİTLİ</span></span></h2>
+          <div class="wp-bar">
+            <label class="wp-sel"><span class="label">Neyi yazacağız?</span><span data-ref="wpMode"></span></label>
+            <label class="wp-sel"><span class="label">Klavyedeki durum (temel)</span><select class="input" data-ref="wpBase"></select></label>
+            <label class="wp-sel" data-ref="wpTargetBox" hidden><span class="label">Geri dönülecek yedek</span><select class="input" data-ref="wpTarget"></select></label>
+          </div>
+          <div data-ref="wpBody"></div>
+          <div class="row wp-actions">
+            <button class="btn primary" type="button" disabled title="Kilitli: gerçek yazma için kullanıcının açık onayı gerekiyor">${icon('lock')}<span>Klavyeye yaz</span></button>
+            <button class="btn sm" type="button" data-act="wpPackets">Gönderilecek paketleri göster</button>
+          </div>
+          <p class="hint">Bu kart yalnızca <b>plan</b> gösterir: klavyedeki ayar bloğu temel alınır, yalnızca değişecek baytlar değiştirilir,
+          bilinmeyen baytlar (saat, ekran, yan ışık) korunur. Yazma kilitli; hiçbir paket gönderilmez.
+          Tuş tuş renkler, tuş atamaları ve makrolar bu bloğun parçası değildir.</p>
         </div>
 
         <div class="card span-5">
@@ -244,6 +262,7 @@ export default {
         lastParams = await call(api.device.readParams());
         if (!alive) return;
         renderParams();
+        renderBaseOptions(); ref('wpBase').value = 'last'; renderPlan(); loadBackups();
         toast(`Klavye ayarları okundu: ${lastParams.decoded.modeName}${lastParams.battery ? ` · pil %${lastParams.battery.level}` : ''}`, 'ok');
       } catch { /* bildirim call() içinde */ }
       finally { if (alive) btn.disabled = false; }
@@ -256,6 +275,97 @@ export default {
       store.update('settings', (s) => Object.assign(s, patch.settings));
       toast('Okunan ayarlar profile aktarıldı (kaydetmeyi unutmayın)', 'ok');
     }
+
+    // ---- Yazma planı (yalnızca gösterim; gönderme kilitli) ----
+    let wpMode = 'profile';
+    let backups = [];
+    const hexToBytes = (hx) => Uint8Array.from(hx.match(/../g).map((x) => parseInt(x, 16)));
+    const wpModeSeg = segmented([{ id: 'profile', name: 'Açık profil' }, { id: 'restore', name: 'Bir yedeğe dön' }], wpMode, (v) => { wpMode = v; renderPlan(); });
+    ref('wpMode').appendChild(wpModeSeg);
+
+    function fmtValue(off, v) {
+      if (off === 0x01) return EFFECT_BY_MODE[v]?.name || `0x${v.toString(16)}`;
+      if (off === 0x02) return `${v}/4`;
+      if (off === 0x03) return v <= 4 ? `${4 - v}/4` : String(v);
+      if (off === 0x04) return v ? 'Ters' : 'Normal';
+      if (off === 0x05 || off === 0x13 || off === 0x15) return v ? 'Açık' : 'Kapalı';
+      if (off === 0x14) return v ? 'Tüm tuşlar' : '6 tuş';
+      if (off === 0x16) return ({ 0: '1000 Hz', 1: '500 Hz', 2: '250 Hz', 3: '125 Hz' })[v] || String(v);
+      if (off === 0x1c) return v ? 'Kapalı' : 'Açık';
+      return `0x${v.toString(16).padStart(2, '0')}`;
+    }
+    function renderBaseOptions() {
+      const sel = ref('wpBase');
+      const prev = sel.value;
+      const opts = [];
+      if (lastParams) opts.push(`<option value="last">Son okuma · ${esc(formatTime(lastParams.time))}${lastParams.mode ? ` · ${esc(lastParams.mode)}` : ''}</option>`);
+      backups.forEach((b, i) => opts.push(`<option value="b${i}">Yedek · ${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`));
+      sel.innerHTML = opts.join('') || '<option value="">Önce "Klavyeden oku" (ya da yedek yok)</option>';
+      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      ref('wpTarget').innerHTML = backups.map((b, i) => `<option value="b${i}">${esc(b.created.replace('T', ' ').slice(0, 19))}${b.mode ? ` · ${esc(b.mode)}` : ''}</option>`).join('') || '<option value="">Yedek yok</option>';
+    }
+    const blockOf = (v) => (v === 'last' && lastParams ? hexToBytes(lastParams.decoded.hex) : v?.startsWith('b') && backups[+v.slice(1)] ? hexToBytes(backups[+v.slice(1)].hex) : null);
+    function currentPlan() {
+      const base = blockOf(ref('wpBase').value);
+      if (!base) return null;
+      const target = wpMode === 'profile' ? applyProfile(base, store.profile) : blockOf(ref('wpTarget').value);
+      if (!target) return null;
+      return { base, target, diff: diffBlocks(base, target) };
+    }
+    function renderPlan() {
+      ref('wpTargetBox').hidden = wpMode !== 'restore';
+      const body = ref('wpBody');
+      const plan = currentPlan();
+      if (!plan) { body.innerHTML = '<div class="list-empty">Plan için klavyedeki durumu seçin: önce "Klavyeden oku" ya da kayıtlı bir yedek.</div>'; return; }
+      if (!plan.diff.length) { body.innerHTML = '<div class="list-empty">Fark yok: klavyeye yazılacak bir değişiklik olmazdı.</div>'; return; }
+      body.innerHTML = `
+        <table class="tbl wp-tbl">
+          <thead><tr><th>Bayt</th><th>Alan</th><th>Klavyede</th><th></th><th>Yazılacak</th></tr></thead>
+          <tbody>${planRows(plan).map((r) => `
+            <tr><td class="mono">${esc(r.at)}</td><td>${esc(r.name)}</td>
+            <td>${r.before}</td><td class="muted">→</td><td><b>${r.after}</b></td></tr>`).join('')}
+          </tbody>
+        </table>
+        <p class="hint">${plan.diff.length} bayt değişirdi. Gönderim sırası: BAŞLA (01) → AYAR YAZ (06) × 2 → BİTİR (02).</p>`;
+    }
+    /** Fark satırlarını okunur hâle getirir: renk (3 bayt) ve uyku süresi (2 bayt) tek satır. */
+    function planRows({ base, target, diff }) {
+      const rows = [];
+      const offs = new Set(diff.map((d) => d.offset));
+      const sw = (c) => `<span class="sw" style="background:${c}"></span><span class="mono">${c}</span>`;
+      const rgb = (b) => `#${[6, 7, 8].map((i) => b[i].toString(16).padStart(2, '0')).join('')}`;
+      const sleep = (b) => { const v = b[0x0d] | (b[0x0e] << 8); return v === 0xffff ? 'Kapalı' : v === 0 ? 'ayarsız (0)' : ({ 60: '1 dk', 180: '3 dk', 300: '5 dk', 600: '10 dk', 1800: '30 dk' })[v] || `${v} sn`; };
+      for (const d of diff) {
+        if (d.offset >= 6 && d.offset <= 8) {
+          if (d.offset === Math.min(...[6, 7, 8].filter((o) => offs.has(o)))) rows.push({ at: '0x06–08', name: 'Renk', before: sw(rgb(base)), after: sw(rgb(target)) });
+          continue;
+        }
+        if (d.offset === 0x0d || d.offset === 0x0e) {
+          if (d.offset === (offs.has(0x0d) ? 0x0d : 0x0e)) rows.push({ at: '0x0D–0E', name: 'Uyku süresi', before: esc(sleep(base)), after: esc(sleep(target)) });
+          continue;
+        }
+        rows.push({ at: `0x${d.offset.toString(16).padStart(2, '0')}`, name: d.name, before: esc(fmtValue(d.offset, d.before)), after: esc(fmtValue(d.offset, d.after)) });
+      }
+      return rows;
+    }
+    async function loadBackups() {
+      try { backups = await call(api.device.listBackups(), { quiet: true }) || []; } catch { backups = []; }
+      if (!alive) return;
+      renderBaseOptions();
+      renderPlan();
+    }
+    async function showPackets() {
+      const plan = currentPlan();
+      if (!plan) { toast('Önce bir temel durum seçin', 'info'); return; }
+      const rows = describePackets(planBlockWrite(plan.target));
+      const body = h(`<div class="desc">
+        <div class="desc-meta">Bu paketler <b>gönderilmez</b>; yalnızca inceleme içindir.</div>
+        <pre class="desc-pre hex">${esc(rows.map((r) => `${r.name.padEnd(9)} ${r.head}${r.data ? `\n          ${r.data}` : ''}`).join('\n'))}</pre>
+      </div>`);
+      await modal({ title: 'Yazma paketleri (gönderilmez)', body, buttons: [{ label: 'Kapat', kind: 'primary', value: true }], onOpen: (c) => c.closest('.modal').classList.add('pg-device-modal') });
+    }
+    ref('wpBase').addEventListener('change', renderPlan);
+    ref('wpTarget').addEventListener('change', renderPlan);
 
     // ---- Günlük ----
     const logEl = ref('log');
@@ -303,17 +413,22 @@ export default {
       else if (act === 'doc') call(api.app.openExternalDocs(btn.dataset.doc)).catch(() => {});
       else if (act === 'readParams') doReadParams(btn);
       else if (act === 'applyParams') applyParams();
+      else if (act === 'wpPackets') showPackets();
     });
 
     const unsub = store.subscribe((what) => {
       if (!alive) return;
       if (what === 'device' || what === 'all' || what === 'switched') renderDevice();
       if (what === 'scan' || what === 'all' || what === 'switched') renderScan();
+      if (['lighting', 'settings', 'all', 'switched'].includes(what) && wpMode === 'profile') renderPlan();
     });
 
     renderDevice();
     renderScan();
     renderParams();
+    renderBaseOptions();
+    renderPlan();
+    loadBackups();
     if (!store.device) store.refreshDevice();
 
     return () => { alive = false; unsub(); try { offLog?.(); } catch { /* yoksay */ } };

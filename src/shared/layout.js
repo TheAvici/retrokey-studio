@@ -91,6 +91,7 @@ export const KEY_BY_CODE = Object.fromEntries(KEYS.map((k) => [k.code, k]));
  * Varsayılan Fn katmanı. Kaynaklar:
  *  - Kullanıcı (2026-11-18): Fn + sayı satırı = F1–F12, Fn + Win = Win kilidi,
  *    Fn + sağdaki 4 tuş = ışık/renk ayarları.
+ *  - VGN X68 kılavuzu (manuals.plus/ae/1005007413345229, marka VGN): Fn + Boşluk = arka ışık rengi.
  *  - X68 kullanım kılavuzu sayfası (manuals.plus; genel/otomatik yazılmış görünüyor, güvenilirliği düşük):
  *    Fn + \ mod değiştir, Fn + ↑/↓ parlaklık, Fn + ←/→ hız, Fn + Delete renk.
  * Insert/PgUp/PgDn'nin tam işlevi doğrulanmadı.
@@ -102,4 +103,5 @@ export const DEFAULT_FN_LAYER = {
   bslash: 'NextEffect',
   up: 'BrightnessUp', down: 'BrightnessDown', left: 'EffectSpeedDown', right: 'EffectSpeedUp',
   del: 'NextColor', ins: 'NextEffect', pgup: 'BrightnessUp', pgdn: 'BrightnessDown',
+  space: 'NextColor',
 };
