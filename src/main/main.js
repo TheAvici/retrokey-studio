@@ -126,6 +126,7 @@ function wire() {
   handle('app:info', async () => ({
     version: app.getVersion(), electron: process.versions.electron, userData: app.getPath('userData'),
     mode: manager.mode,
+    capture: CAPTURE_ALLOWED && process.argv.includes('--capture'),
   }));
   handle('app:getSettings', readAppSettings);
   handle('app:setSettings', (patch) => (settingsWrite = settingsWrite.catch(() => {}).then(async () => {
@@ -138,6 +139,7 @@ function wire() {
     if (THEME_IDS.includes(patch?.theme)) next.theme = patch.theme;
     if (typeof patch?.closeToTray === 'boolean') next.closeToTray = patch.closeToTray;
     if (typeof patch?.autoBattery === 'boolean') next.autoBattery = patch.autoBattery;
+    if (typeof patch?.lastSeenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.lastSeenVersion)) next.lastSeenVersion = patch.lastSeenVersion;
     if (typeof patch?.launchAtLogin === 'boolean') {
       next.launchAtLogin = patch.launchAtLogin;
       // Yalnızca kullanıcı ayarı açıp kapatınca, yalnızca paketli sürümde (geliştirmede electron.exe kaydedilmesin)

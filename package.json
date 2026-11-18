@@ -1,7 +1,7 @@
 {
   "name": "retrokey-studio",
   "productName": "RetroKey Studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "VGN X68 (SUBOR X68) icin resmi olmayan retro temali klavye yapilandirma uygulamasi",
   "main": "src/main/main.js",
   "type": "module",

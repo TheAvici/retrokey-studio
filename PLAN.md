@@ -72,6 +72,6 @@
   yazma planında ayarsız uyku baytlarına dokunma, bayrakla kapalı ışıklarda kayıtlı modu koruma, pil uyarısının takılı kalması,
   yedek seçiminin listeyle kayması, yeniden takınca eski arabirim listesi, taşınabilir sürümde açılışta başlatma yolu,
   Windows kapanırken tepsiye saklanma, paketli sürümde --capture tek kopya istisnası, ayar dosyası doğrulama, yedek dosya boyut sınırı
-- [ ] 6. Küçük cilalar (sürüm 0.2.0, Yenilikler)
+- [x] 6. Sürüm 0.2.0; "Yenilikler" penceresi (yeni sürümde bir kez kendiliğinden, sonra sol alttaki sürüm numarası ya da Ayar → Hakkında); Hakkında'daki güvenli mod metni güncellendi
 - [x] Tema adları resmi sürümlere göre: Retro (krem), Back in the Game (mor), ve Gece hâlleri
 - [x] İkinci kılavuz (VGN): Fn+Boşluk renk, pil süresi, hızlı şarj uyarısı → ARASTIRMA.md

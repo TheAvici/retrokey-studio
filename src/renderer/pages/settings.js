@@ -2,6 +2,7 @@
 import { $, h, esc, icon, call, toast, confirmBox, slider, segmented, toggle } from '../components/ui.js';
 import { POLLING_RATES, SLEEP_OPTIONS } from '../../shared/profile.js';
 import { THEMES, applyTheme } from '../lib/theme.js';
+import { showWhatsNew } from '../components/whatsNew.js';
 
 const DISPLAY_LIMITS = { min: 32, max: 480 };
 
@@ -100,7 +101,8 @@ export default {
               <div><div class="about-name">RETROKEY STUDIO</div><div class="muted mono" data-ref="ver">sürüm —</div></div>
             </div>
             <dl class="about-facts" data-ref="facts"></dl>
-            <div class="safe">${icon('lock')}<div><b>Güvenli mod.</b> Bu sürüm gerçek klavyeye hiçbir yazma komutu göndermez. Tüm ayarlar sahte (bellek içi) cihaza uygulanır; gerçek klavye yalnızca okunarak algılanır.</div></div>
+            <div class="safe">${icon('lock')}<div><b>Güvenli mod.</b> Bu sürüm gerçek klavyeye hiçbir yazma komutu göndermez; yalnızca okuma yapar (ayar bloğu ve pil). Değişiklikler sahte (bellek içi) cihaza uygulanır.</div></div>
+            <button class="btn sm" type="button" data-act="whatsNew">Yenilikler</button>
             <p class="hint">VGN X68 için resmi olmayan bir yapılandırma aracıdır; üreticiyle bağlantısı yoktur.</p>
           </div>
         </div>
@@ -216,6 +218,7 @@ export default {
     }).catch(() => {});
 
     // ---- Fabrika ayarı ----
+    $('[data-act="whatsNew"]', grid).addEventListener('click', () => showWhatsNew());
     $('[data-act="factory"]', grid).addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       const ok = await confirmBox('Fabrika ayarlarına dön',

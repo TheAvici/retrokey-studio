@@ -1,6 +1,9 @@
 # Günaydın! Gece neler oldu?
 
 ## En son (18.11.2026, sen okuldayken)
+- **Sürüm 0.2.0** ve uygulama içinde **"Yenilikler"** penceresi (yeni sürüm ilk açılınca bir kez çıkar; sol alttaki
+  sürüm numarasına ya da Ayar → Hakkında → Yenilikler'e tıklayarak tekrar açılır).
+- Klavyesiz yapılabilecek 6 maddenin hepsi bitti. Evde: `npm run dist` ile yeni `.exe` (0.2.0) derlenir.
 - **Bağımsız kod incelemesi yapıldı:** klavyeye yazma yapılabilecek **hiçbir yol yok** (her paket okuma kilidinden geçiyor).
   Bulunan 9 küçük/orta sorun düzeltildi (ör. iki okuma aynı anda başlayamıyor; yazma planı klavyede ayarlanmamış uyku
   süresine dokunmuyor; Windows kapanırken uygulama tepside takılı kalmıyor).

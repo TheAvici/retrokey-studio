@@ -47,7 +47,8 @@
 .nav button.active { background: var(--cream-100); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-sm); }
 .nav button.active svg { color: var(--orange); }
 .nav .grow { flex: 1; }
-.nav .ver { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--grey-300); }
+.nav .ver { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--grey-300); cursor: pointer; border-radius: 4px; padding: 3px 0; }
+.nav .ver:hover { color: var(--cream-100); background: var(--grey-500); }
 
 /* ---- Ana alan ---- */
 .main { display: grid; grid-template-rows: auto auto 1fr; min-height: 0; min-width: 0; }

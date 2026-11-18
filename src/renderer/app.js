@@ -7,6 +7,7 @@ import { $, $$, h, esc, icon, call, toast, confirmBox } from './components/ui.js
 import { store, initStore, rescan, readRealBattery } from './lib/store.js';
 import { PAGES } from './pages/index.js';
 import { applyTheme } from './lib/theme.js';
+import { showWhatsNew } from './components/whatsNew.js';
 
 const api = window.vgn;
 
@@ -234,7 +235,18 @@ async function main() {
   $('#deviceChip').addEventListener('click', chipClick);
   ctx.kb.setIndicators({ win: store.profile.settings.winLock });
   const info = await call(api.app.info(), { quiet: true }).catch(() => null);
-  if (info) $('#ver').textContent = `v${info.version}`;
+  if (info) {
+    const ver = $('#ver');
+    ver.textContent = `v${info.version}`;
+    ver.title = 'Yenilikler';
+    ver.addEventListener('click', () => showWhatsNew());
+    // Yeni sürüm ilk kez açıldıysa yenilikleri bir kez göster
+    if (!info.capture && store.appSettings.lastSeenVersion !== info.version) {
+      store.appSettings.lastSeenVersion = info.version;
+      call(api.app.setSettings({ lastSeenVersion: info.version }), { quiet: true }).catch(() => {});
+      if (!api.__shim) setTimeout(() => showWhatsNew(), 600);
+    }
+  }
   let last = 'lighting';
   try { last = localStorage.getItem('lastPage') || last; } catch { /* yok */ }
   await showPage(last);
