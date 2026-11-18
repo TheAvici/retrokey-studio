@@ -8,7 +8,8 @@ Electron ile yazılır, electron-builder ile `.exe` (kurulum + taşınabilir) ü
 1. Klavyeye **ASLA** firmware yükleme, flash, yazma komutu, output report veya
    feature report (set) gönderme. Gerçek cihazla yalnızca **okuma**: cihaz listeleme,
    HID tanımlayıcısı (report descriptor) okuma ve — kullanıcı 2026-11-18'de onayladı —
-   `src/device/x68Reader.js` içindeki izin listesinden geçen `05` ayar bloğu okuma paketleri.
+   `src/device/x68Reader.js` içindeki izin listesinden geçen `05` ayar bloğu okuma paketleri
+   ve `1A` pil sorgusu (kullanıcı onayı 2026-11-18).
    Başka bir komut (03/07/1B okumaları dahil) her biri için ayrı onay ister.
 2. Gerçek cihaz sürücüsündeki (`src/device/realDevice.js`) tüm yazma yöntemleri
    `WriteBlockedError` fırlatır. Bu kilit kullanıcının açık onayı olmadan kaldırılmaz.

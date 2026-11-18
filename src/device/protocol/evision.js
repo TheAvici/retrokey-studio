@@ -44,10 +44,11 @@ export const CMD = Object.freeze({
   WRITE_MACROS: 0x15, //     W: makro bloğu
   READ_LED_TABLE: 0x1b, //   R: slot -> LED dizini
   LIGHTING_RESUME: 0x1c, //  ışıkları yeniden başlat
+  GET_BATTERY: 0x1a, //      R: pil yüzdesi (VGN HUB; X68'de 2026-11-18 doğrulandı)
 });
 
 /** Yalnızca okuma yapan komutlar (ilk güvenli test bunlarla sınırlı tutulmalı). */
-export const READ_ONLY_COMMANDS = Object.freeze([CMD.READ_INFO, CMD.READ_CONFIG, CMD.READ_KEY_TABLE, CMD.READ_LED_TABLE]);
+export const READ_ONLY_COMMANDS = Object.freeze([CMD.READ_INFO, CMD.READ_CONFIG, CMD.READ_KEY_TABLE, CMD.READ_LED_TABLE, CMD.GET_BATTERY]);
 export const isReadOnlyCommand = (cmd) => READ_ONLY_COMMANDS.includes(cmd);
 
 export const INFO_LEN = 34;

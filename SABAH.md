@@ -15,7 +15,7 @@
   X68'in ışık modu numaraları da çıktı (özel mod 0x13, kapalı 0x14).
 - VGN HUB web sürümünde **ekran (resim/GIF) bölümü yok**; tuş çizimi de X68 için boş. Yani ekran
   protokolünü ve sağ üstteki 4 tuşu oradan öğrenemedim.
-- Pil seviyesi VGN HUB'da ayrı bir komutla (`0x1A`) okunuyor. Denemek için onayın lazım (yalnızca okuma).
+- **Pil seviyesi** artık okunuyor (onayınla, `0x1A` sorgusu): klavyen **%100** dedi. Cihaz → "Klavyeden oku" tablosunda görünüyor.
 - Klavyeye hiçbir şey **yazılmadı**; yalnızca onayladığın `05` okuma komutu kullanıldı.
 
 

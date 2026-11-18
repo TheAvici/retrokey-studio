@@ -54,3 +54,4 @@
 - [x] Sistem tepsisi: kapatınca tepside çalış, ikinci açılışta pencereyi geri getir, isteğe bağlı Windows açılışında başlat
 - [x] Işık sayfasına "Klavyeden al" (okuma), durum yazısı sahte cihazda "Sahte cihaza uygulandı"
 - [x] VGN HUB (Chrome) incelendi: X68 mod numaraları (özel 0x13, kapalı 0x14), pil komutu 0x1A, ekran bölümü yok
+- [x] Pil seviyesi okuma (`1A`, onaylı): %100 okundu; Cihaz → Klavyeden oku tablosunda

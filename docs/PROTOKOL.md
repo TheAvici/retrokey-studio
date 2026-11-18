@@ -353,8 +353,21 @@ X68 ışık modları (VGN HUB'daki sırayla): `06` Sabit, `01` Akış (dalga), `
 Not: Striker'da `14` "özel" idi; X68'de `13` özel, `14` kapalı.
 
 Diğer bulgular:
-- **Pil:** VGN HUB pili ayrı bir komutla (`0x1A`) soruyor; yanıtın ilk veri baytı yüzde. X68'de
-  henüz denenmedi (onay gerekir).
+- **Pil:** VGN HUB pili ayrı bir komutla (`0x1A`) soruyor; yanıtın ilk veri baytı yüzde (§12).
 - **Ekran (resim/GIF):** VGN HUB web sürümünde ekran bölümü **yok**. Ekran protokolü hâlâ bilinmiyor.
 - **Tuş düzeni:** VGN HUB X68'in tuş çizimini göstermiyor (genel cihaz olarak açılıyor); sağ üstteki
   4 tuşun işlevi buradan öğrenilemedi.
+
+## 12. Pil sorgusu `1A` (2026-11-18, kullanıcı onayıyla)
+
+2.4G alıcı üzerinden, tek paket:
+
+```
+TX: 04 1a 00 1a 00 00 00 00 | 00 × 56
+RX: 04 1a 00 1a 00 00 00 00 | 64 01 00 …      (39 ms)
+```
+
+- Başlık aynen yansıtılıyor; veri baytı 8 = `0x64` = **%100** (VGN HUB da %100 gösteriyordu). **DOĞRULANDI.**
+- Veri baytı 9 = `01`: anlamı bilinmiyor (şarj ya da bağlantı durumu olabilir).
+- Kablolu okumada ayar bloğunun `0x2A` baytı da `0x64` idi; pil yüzdesinin oraya da yansıtılıyor olması muhtemel (doğrulanmadı).
+- Uygulama: "Klavyeden oku" ayar bloğundan sonra bir kez `1A` gönderir; yanıt gelmezse pil "okunamadı" görünür, okuma yine başarılı sayılır.

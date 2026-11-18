@@ -71,6 +71,7 @@ test('x68: VGN HUB bayt haritası (kapalı, uyku, 6KRO, WASD, Mac)', () => {
 test('x68: izin listesi yalnızca blok içi 05 okumalarını kabul eder', () => {
   assertReadOnlyPacket(buildPacket(CMD.READ_CONFIG, { length: 56 }));
   assertReadOnlyPacket(buildPacket(CMD.READ_CONFIG, { offset: 56, length: 8 }));
+  assert.equal(Array.from(assertReadOnlyPacket(buildPacket(CMD.GET_BATTERY)).subarray(0, 8)).map((b) => b.toString(16).padStart(2, '0')).join(' '), '04 1a 00 1a 00 00 00 00');
   const bad = [
     buildPacket(CMD.WRITE_CONFIG, { data: [1, 2, 3] }),
     buildPacket(CMD.BEGIN),
@@ -78,6 +79,8 @@ test('x68: izin listesi yalnızca blok içi 05 okumalarını kabul eder', () => 
     buildPacket(CMD.READ_INFO, { length: 34 }),
     buildPacket(CMD.READ_CONFIG, { offset: 60, length: 8 }), // blok dışına taşar
     buildPacket(CMD.READ_CONFIG, { length: 0 }),
+    buildPacket(CMD.GET_BATTERY, { length: 1 }),
+    buildPacket(CMD.GET_BATTERY, { data: [1] }),
   ];
   for (const p of bad) assert.throws(() => assertReadOnlyPacket(p), /İzin verilmeyen/);
   const tampered = buildPacket(CMD.READ_CONFIG, { length: 8 }); tampered[20] = 1;
@@ -96,7 +99,7 @@ function fakeHid({ reply = true } = {}) {
       if (!reply) return arr.length;
       const r = Buffer.alloc(64);
       r.set(p.subarray(0, 8));
-      r.set(block.subarray(p[5], p[5] + p[4]), 8);
+      if (p[3] === 0x1a) { r[8] = 87; r[9] = 1; } else r.set(block.subarray(p[5], p[5] + p[4]), 8);
       queue.push(r);
       return arr.length;
     },
@@ -116,12 +119,13 @@ test('x68: okuyucu tam iki 05 paketi gönderir ve bloğu birleştirir', async ()
   const hid = fakeHid();
   const logs = [];
   const res = await readX68Params(hid, { log: (e) => logs.push(e) });
-  assert.equal(hid.written.length, 2);
-  assert.deepEqual(hid.written.map((p) => [p[3], p[4], p[5]]), [[5, 56, 0], [5, 8, 56]]);
+  assert.equal(hid.written.length, 3);
+  assert.deepEqual(hid.written.map((p) => [p[3], p[4], p[5]]), [[5, 56, 0], [5, 8, 56], [0x1a, 0, 0]]);
+  assert.deepEqual(res.battery, { level: 87, flag: 1 });
   assert.equal(res.decoded.hex, REAL);
   assert.equal(res.patch.lighting.effect, 'rainbow');
   assert.equal(hid.dev.closed, true);
-  assert.equal(logs.filter((l) => l.dir === 'out').length, 2);
+  assert.equal(logs.filter((l) => l.dir === 'out').length, 3);
 });
 
 test('x68: yanıt yoksa yeniden göndermez ve hata verir', async () => {

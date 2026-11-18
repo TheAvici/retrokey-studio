@@ -24,7 +24,7 @@ export default {
           <h2>Klavyedeki ayarlar <span class="right"><span class="muted" data-ref="paramsTime"></span>
             <button class="btn sm primary" data-act="readParams">${icon('download')}<span>Klavyeden oku</span></button></span></h2>
           <div data-ref="params"></div>
-          <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki okuma paketi gönderilir; klavyede hiçbir ayar değişmez.
+          <p class="hint">Kabloyla ya da 2.4G alıcıyla bağlı X68'e iki ayar okuma paketi ve bir pil sorgusu gönderilir; klavyede hiçbir ayar değişmez.
           Her okuma bir yedek olarak saklanır. <span class="tag-v">DOĞRULANDI</span> klavyede gözle teyit edildi, <span class="tag-h">VGN HUB</span> resmi yazılımdaki anlamla aynı.</p>
         </div>
 
@@ -212,6 +212,7 @@ export default {
       box.innerHTML = `
         <div class="params">
           <dl class="kv">
+            <dt>Pil</dt><dd>${res.battery ? `<span class="mono">%${res.battery.level}</span> <span class="tag-v">DOĞRULANDI</span>` : '<span class="muted">okunamadı</span>'}</dd>
             <dt>Işıklar</dt><dd>${onOff(d.lightOn !== false)}${v('lightOn')}</dd>
             <dt>Işık modu</dt><dd>${esc(d.modeName)} <span class="mono muted">0x${d.modeByte.toString(16).padStart(2, '0')}</span>${v('modeByte')}</dd>
             <dt>Uygulamadaki efekt</dt><dd>${esc(eff)}</dd>
@@ -242,7 +243,7 @@ export default {
         lastParams = await call(api.device.readParams());
         if (!alive) return;
         renderParams();
-        toast(`Klavye ayarları okundu: ${lastParams.decoded.modeName}`, 'ok');
+        toast(`Klavye ayarları okundu: ${lastParams.decoded.modeName}${lastParams.battery ? ` · pil %${lastParams.battery.level}` : ''}`, 'ok');
       } catch { /* bildirim call() içinde */ }
       finally { if (alive) btn.disabled = false; }
     }
