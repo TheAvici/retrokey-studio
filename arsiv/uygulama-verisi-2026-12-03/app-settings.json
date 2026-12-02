@@ -1,0 +1,13 @@
+{
+  "displayWidth": 160,
+  "displayHeight": 96,
+  "pixelFormat": "rgb565be",
+  "theme": "arcade-night",
+  "animations": true,
+  "closeToTray": true,
+  "launchAtLogin": false,
+  "autoBattery": false,
+  "displayMigrated": true,
+  "lastSeenVersion": "0.5.0",
+  "welcomed": true
+}
